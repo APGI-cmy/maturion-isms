@@ -17,6 +17,7 @@ from services.course_creator_runtime import Ledger, authenticate, digest, knowle
 
 PATH = '/api/v1/course-creator/controller'
 SHA = r'^[a-f0-9]{64}$'
+MAX_RESEARCH_PASSES = 5
 LU1_CONTINUATION = 'owner_authorised_lu1_continuation'
 LU1_F06_HANDOVER = 'qa16_and_bound_lu01_f06_recheck'
 F06_CASE = Path(__file__).resolve().parent.parent / 'course_creator' / 'lu1-f06-handover.json'
@@ -27,7 +28,7 @@ class Counters(BaseModel):
     rounds_completed: int = Field(ge=0, le=9)
     producer_calls: int = Field(ge=0, le=10)
     review_calls: int = Field(ge=0, le=16)
-    research_calls: int = Field(ge=0, le=2)
+    research_calls: int = Field(ge=0, le=MAX_RESEARCH_PASSES)
 
 
 class Command(BaseModel):
@@ -182,6 +183,13 @@ def controller(raw, headers, ledger=None):
             raise HTTPException(409, 'This request does not match the approved LU1 continuation')
     elif (task.counters.rounds_completed > 5 or task.counters.producer_calls > 5 or task.counters.review_calls > 10):
         raise HTTPException(422, 'Existing controller counter bounds still apply to other jobs')
+    counters = task.counters
+    if counters.research_calls > 2 and (
+            task.unit_id == 'COURSE'
+            or task.phase not in ('research', 'reviewer', 'diagnosis')
+            or counters.rounds_completed != 0 or counters.producer_calls != 0
+            or counters.review_calls > MAX_RESEARCH_PASSES):
+        raise HTTPException(422, 'Extended research counters are limited to the LU research workflow')
     if (not continuation and task.operation != 'capability' and registered_owner_chain(task)
             and not fifth_valid(task, ledger.client(client))):
         raise HTTPException(409, 'This owner-recovery chain cannot change authority or classification')
@@ -202,6 +210,7 @@ def controller(raw, headers, ledger=None):
                 'assurance_ref': register.get('controller_assurance_ref'),
                 'scope': 'Existing course controller; unchanged QA, finite loops and human sign-off',
                 'allowed_units': register.get('allowed_unit_ids', []),
+                'research_pass_limit': MAX_RESEARCH_PASSES,
                 'lu1_continuation': continuation}
     if task.operation == 'handover':
         result = task.result or {}

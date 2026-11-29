@@ -151,6 +151,39 @@ def test_finite_four_and_conditional_five(setup_controller, rounds, phase, fifth
         assert not ledger.rows
 
 
+@pytest.mark.parametrize('count', [3, 4, 5])
+def test_bounded_research_reserve_and_replay(setup_controller, count):
+    task, ledger, send = setup_controller
+    ledger.registration['allowed_unit_ids'].append('LU02')
+    task.update(unit_id='LU02', phase='research')
+    task['counters'].update(producer_calls=0, research_calls=count, review_calls=count - 1)
+    assert send(task)['execute'] is True
+    assert send(task)['execute'] is False
+    saved = ledger.rows[task['invocation_id']]['binding']['counters']
+    assert saved == task['counters']
+
+
+@pytest.mark.parametrize('count,phase,producer_calls', [(6, 'research', 0), (3, 'producer', 1)])
+def test_research_limit_does_not_expand_other_work(setup_controller, count, phase, producer_calls):
+    task, ledger, send = setup_controller
+    ledger.registration['allowed_unit_ids'].append('LU02')
+    task.update(unit_id='LU02', phase=phase)
+    task['counters'].update(producer_calls=producer_calls, research_calls=count, review_calls=2)
+    with pytest.raises(HTTPException) as raised:
+        send(task)
+    assert raised.value.status_code == 422
+    assert not ledger.rows
+
+
+def test_research_capability_is_read_only(setup_controller):
+    task, ledger, send = setup_controller
+    ledger.registration['allowed_unit_ids'].append('LU02')
+    task.update(unit_id='LU02', operation='capability', phase='research')
+    task['counters'].update(producer_calls=0, research_calls=3, review_calls=2)
+    assert send(task)['research_pass_limit'] == 5
+    assert not ledger.rows
+
+
 def test_handover_requires_current_independent_review(setup_controller):
     task, ledger, send = setup_controller
     review = {**task, 'phase': 'reviewer', 'candidate_sha256': 'c' * 64}
