@@ -1,0 +1,42 @@
+name: Deploy exact Course Creator incident fixture to Render staging
+
+on:
+  push:
+    branches: [codex/cc-amc-staging-incident-20261129]
+    paths: [.github/workflows/deploy-cc-amc-fixture-exact-render.yml]
+
+permissions: {}
+concurrency: cc-amc-fixture-render-staging
+
+jobs:
+  deploy:
+    if: github.repository == 'APGI-cmy/maturion-isms'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Deploy the reviewed staging revision only
+        env:
+          RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
+          STAGING_SERVICE: srv-d6ijosea2pns7396gkg0
+          STAGING_COMMIT: 436f2b3d2b09123aabfb65bd35241b0767a7ee67
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "$RENDER_API_KEY" ]]; then
+            echo 'The existing Render deployment credential is unavailable.'
+            exit 1
+          fi
+          staging_api="https://api.render.com/v1/services/$STAGING_SERVICE"
+          staging_service="$(curl --fail --silent --show-error --max-time 15 \
+            --header "Authorization: Bearer $RENDER_API_KEY" "$staging_api")"
+          if ! jq -e '.name == "maturion-mat-ai-gateway-staging" and .autoDeploy == "no"' \
+            >/dev/null <<<"$staging_service"; then
+            echo 'The expected staging service with auto-deploy off was not found.'
+            exit 1
+          fi
+          body="$(jq -nc --arg commit "$STAGING_COMMIT" '{commitId:$commit}')"
+          response="$(curl --fail --silent --show-error --max-time 20 \
+            --header "Authorization: Bearer $RENDER_API_KEY" \
+            --header "Content-Type: application/json" \
+            --data "$body" "$staging_api/deploys")"
+          jq -er '.id // .deploy.id' <<<"$response"
