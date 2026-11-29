@@ -73,6 +73,11 @@ app.include_router(kuc_router)
 from routers.course_creator_routes import router as course_creator_router  # noqa: E402
 app.include_router(course_creator_router)
 
+if os.environ.get("RENDER_SERVICE_ID") == "srv-d6ijosea2pns7396gkg0":
+    from routers.course_creator_incidents import router as course_creator_incident_router
+
+    app.include_router(course_creator_incident_router)
+
 
 # ---------------------------------------------------------------------------
 # Health endpoint — no authentication required
