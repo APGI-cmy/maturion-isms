@@ -314,3 +314,62 @@ def test_fifth_context_retains_completed_four_rounds(bridge_module, monkeypatch)
     worker.state.update(fifth_started=True, producer_calls=5, intervention={'sha256': 'c' * 64})
     after = m.worker_context(worker, Path('producer-5'))
     assert before['counters']['rounds_completed'] == after['counters']['rounds_completed'] == 4
+
+
+def lu02_supplemental_fixture(setup_controller, monkeypatch, tmp_path):
+    from services.course_creator_controller import LU02_RECHECK_CASE
+    task, ledger, send = setup_controller
+    actual = json.loads(LU02_RECHECK_CASE.read_text(encoding='utf-8'))
+    task = {**actual['task'], 'tenant_id': task['tenant_id'], 'user_id': task['user_id'],
+            'project_id': task['project_id'], 'bundle_sha256': task['bundle_sha256']}
+    ledger.registration['allowed_unit_ids'].append('LU02')
+    path = tmp_path/'registered.json'
+    path.write_text(json.dumps({**actual, 'client_id':'test-client', 'task':task}),encoding='utf-8')
+    monkeypatch.setitem(controller.__globals__, 'LU02_RECHECK_CASE', path)
+    evidence = task['fifth_evidence']
+    original_id=evidence['original_review_invocation_id']
+    ledger.rows[original_id] = {
+        'state':'completed','chain_id':task['chain_id'],'output_sha256':evidence['original_review_output_sha256'],
+        'binding':{**task,'counters':{**task['counters'],'review_calls':5}},
+    }
+    return task, ledger, send, original_id
+
+
+def test_lu02_exact_supplemental_qa_capability_reserve_replay_and_return(setup_controller, monkeypatch, tmp_path):
+    task, ledger, send, original = lu02_supplemental_fixture(setup_controller, monkeypatch, tmp_path)
+    assert send({**task,'operation':'capability'})['lu02_supplemental_recheck_ready']
+    assert set(ledger.rows)=={original}
+    reserved=send({**task,'operation':'reserve'})
+    assert reserved['execute']
+    assert not send({**task,'operation':'reserve'})['execute']
+    assert not send({**task,'operation':'capability'})['lu02_supplemental_recheck_ready']
+    receipt=send({**task,'operation':'return','invocation_sha256':reserved['request_sha256'],
+                  'output_sha256':'a'*64,'outcome':'completed','result':{'fixture':True}})
+    assert receipt['accepted']
+    assert len(ledger.rows)==2
+    assert ledger.rows[original]['binding']['counters']['review_calls']==5
+    assert ledger.rows[task['invocation_id']]['binding']['counters']=={
+        'rounds_completed':0,'producer_calls':0,'review_calls':6,'research_calls':5}
+
+
+@pytest.mark.parametrize('mutation', [
+    {'candidate_sha256':'1'*64}, {'payload_sha256':'2'*64}, {'phase':'research'},
+    {'invocation_id':'588aa4c3-808d-4121-b172-717428e0797e'}, {'fifth_evidence':None},
+    {'operation':'handover'}, {'unit_id':'LU01'}, {'qa_sha256':'3'*64},
+    {'counters':{'rounds_completed':0,'producer_calls':0,'review_calls':6,'research_calls':6}},
+    {'counters':{'rounds_completed':0,'producer_calls':0,'review_calls':5,'research_calls':5}},
+])
+def test_lu02_supplemental_wrong_bindings_cannot_reserve(setup_controller, monkeypatch, tmp_path, mutation):
+    task, ledger, send, original = lu02_supplemental_fixture(setup_controller, monkeypatch, tmp_path)
+    with pytest.raises(HTTPException):
+        send({**task,'operation':'reserve',**mutation})
+    assert set(ledger.rows)=={original}
+
+
+def test_lu02_supplemental_requires_original_completed_receipt(setup_controller, monkeypatch, tmp_path):
+    task, ledger, send, original = lu02_supplemental_fixture(setup_controller, monkeypatch, tmp_path)
+    ledger.rows[original]['output_sha256']='c'*64
+    with pytest.raises(HTTPException) as rejected:
+        send({**task,'operation':'capability'})
+    assert rejected.value.status_code==409
+    assert set(ledger.rows)=={original}

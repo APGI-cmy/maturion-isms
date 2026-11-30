@@ -18,6 +18,8 @@ from services.course_creator_runtime import Ledger, authenticate, digest, knowle
 PATH = '/api/v1/course-creator/controller'
 SHA = r'^[a-f0-9]{64}$'
 MAX_RESEARCH_PASSES = 5
+LU02_RECHECK = 'owner_authorised_lu02_supplemental_review'
+LU02_RECHECK_CASE = Path(__file__).resolve().parent.parent / 'course_creator' / 'lu02-supplemental-review.json'
 LU1_CONTINUATION = 'owner_authorised_lu1_continuation'
 LU1_F06_HANDOVER = 'qa16_and_bound_lu01_f06_recheck'
 F06_CASE = Path(__file__).resolve().parent.parent / 'course_creator' / 'lu1-f06-handover.json'
@@ -161,6 +163,39 @@ def reconcile_lu1_f06(task, client, ledger, prior_review, continuation):
             'counters': task.counters.model_dump()}
 
 
+def require_lu02_recheck(task, client, ledger):
+    try:
+        case = json.loads(LU02_RECHECK_CASE.read_text(encoding='utf-8'))
+    except (OSError, ValueError) as exc:
+        raise HTTPException(503, 'LU02 supplemental QA registration unavailable') from exc
+    binding = task.model_dump(
+        exclude={'operation', 'invocation_sha256', 'output_sha256', 'outcome', 'result'},
+        exclude_none=True)
+    if (case.get('schema') != 'course-creator-lu02-supplemental-review/1'
+            or case.get('client_id') != client or task.operation not in ('capability', 'reserve', 'return')
+            or binding != case.get('task') or task.phase != 'reviewer' or task.unit_id != 'LU02'
+            or task.counters.model_dump() != {
+                'rounds_completed': 0, 'producer_calls': 0, 'review_calls': 6, 'research_calls': 5}):
+        raise HTTPException(409, 'The request does not match the exact one-time LU02 recheck')
+    evidence = task.fifth_evidence
+    rows = ledger.request('GET', '/cc_controller_invocations', params={
+        'client_id': 'eq.' + client, 'invocation_id': 'eq.' + evidence['original_review_invocation_id'],
+        'chain_id': 'eq.' + task.chain_id, 'select': '*'})
+    previous = rows[0] if len(rows) == 1 else {}
+    prior = previous.get('binding', {})
+    counters = {'rounds_completed': 0, 'producer_calls': 0, 'review_calls': 5, 'research_calls': 5}
+    if (previous.get('state') != 'completed' or previous.get('chain_id') != task.chain_id
+            or previous.get('output_sha256') != evidence['original_review_output_sha256']
+            or prior.get('phase') != 'reviewer' or prior.get('counters') != counters
+            or any(prior.get(k) != getattr(task,k) for k in ('project_id','unit_id','parent_sha256','qa_sha256','bundle_sha256'))):
+        raise HTTPException(409, 'The exact fifth independent review receipt is required')
+    if task.operation == 'capability':
+        prior_launch = ledger.request('GET', '/cc_controller_invocations', params={
+            'client_id': 'eq.' + client, 'invocation_id': 'eq.' + task.invocation_id, 'select': 'state'})
+        return not prior_launch
+    return True
+
+
 def controller(raw, headers, ledger=None):
     if len(raw) > 32000:
         raise HTTPException(413, 'Controller receipt is too large')
@@ -175,7 +210,10 @@ def controller(raw, headers, ledger=None):
     _, bundle = knowledge()
     if task.bundle_sha256 != bundle:
         raise HTTPException(409, 'Agent knowledge version requires affected-version acceptance')
-    continuation = (task.fifth_evidence or {}).get('classification') == LU1_CONTINUATION
+    classification = (task.fifth_evidence or {}).get('classification')
+    supplemental = classification == LU02_RECHECK
+    supplemental_ready = require_lu02_recheck(task, client, ledger) if supplemental else False
+    continuation = classification == LU1_CONTINUATION
     if continuation:
         cases = json.loads((Path(__file__).resolve().parent.parent / 'course_creator' /
                             'lu1-continuation-authorisation.json').read_text(encoding='utf-8'))['cases']
@@ -188,7 +226,7 @@ def controller(raw, headers, ledger=None):
             task.unit_id == 'COURSE'
             or task.phase not in ('research', 'reviewer', 'diagnosis')
             or counters.rounds_completed != 0 or counters.producer_calls != 0
-            or counters.review_calls > MAX_RESEARCH_PASSES):
+            or counters.review_calls > MAX_RESEARCH_PASSES and not supplemental):
         raise HTTPException(422, 'Extended research counters are limited to the LU research workflow')
     if (not continuation and task.operation != 'capability' and registered_owner_chain(task)
             and not fifth_valid(task, ledger.client(client))):
@@ -211,6 +249,7 @@ def controller(raw, headers, ledger=None):
                 'scope': 'Existing course controller; unchanged QA, finite loops and human sign-off',
                 'allowed_units': register.get('allowed_unit_ids', []),
                 'research_pass_limit': MAX_RESEARCH_PASSES,
+                'lu02_supplemental_recheck_ready': supplemental_ready,
                 'lu1_continuation': continuation}
     if task.operation == 'handover':
         result = task.result or {}
@@ -300,7 +339,7 @@ def controller(raw, headers, ledger=None):
               'specialist', 'commissioning', 'candidate_sha256')
     if any(original.get(k) != actual.get(k) for k in fields):
         raise HTTPException(409, 'Return schema, role, parent or evidence differs from its reservation')
-    if continuation and original.get('fifth_evidence') != actual.get('fifth_evidence'):
+    if (continuation or supplemental) and original.get('fifth_evidence') != actual.get('fifth_evidence'):
         raise HTTPException(409, 'Return changed the exact continuation authority')
     if task.outcome == 'completed' and not task.output_sha256:
         raise HTTPException(422, 'Completed return requires verified saved output')

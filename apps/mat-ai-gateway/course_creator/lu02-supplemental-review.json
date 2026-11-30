@@ -1,0 +1,43 @@
+{
+  "schema": "course-creator-lu02-supplemental-review/1",
+  "client_id": "cc-johan-sscm-lu1-2075",
+  "task": {
+    "request_id": "59331102-4449-5755-97d6-8a047be11a97",
+    "invocation_id": "59331102-4449-5755-97d6-8a047be11a97",
+    "app": "course-creator",
+    "orchestrator": "maturion-agent",
+    "specialist": "course-creator-agent",
+    "tenant_id": "local-subscriber",
+    "user_id": "Johan",
+    "project_id": "6a3a0709-9fbb-4dda-8cef-c887c2bb545b",
+    "unit_id": "LU02",
+    "provider": "codex-chatgpt-local",
+    "chain_id": "f47c5e24b2ce410386356da50df1a082",
+    "qa_sha256": "1c90d8014ba57cb65c7ef196a23f78e3268a296a620b194e46733930fa87495d",
+    "controller_checked": true,
+    "owner_approved": false,
+    "change_QA_suite": false,
+    "commissioning": false,
+    "fifth_evidence": {
+      "classification": "owner_authorised_lu02_supplemental_review",
+      "packet_sha256": "9ab3ea6136b5d7c84696c6483638cfb972e8740caa3b6f761285f17d959f734c",
+      "original_review_invocation_id": "188e853b-8a57-5386-9269-071ed25464bd",
+      "original_review_output_sha256": "802637201d6239e780f8b0fe2a4d368fe33477e4ffcc05b9a0f4456ca8380efe",
+      "exact_finding_count": 34,
+      "allowance": 1
+    },
+    "parent_sha256": "d342c80ded6d6d74c5be57d2cc18330bcb5462c839dbf618b4a3439e6ff03f46",
+    "phase": "reviewer",
+    "payload_sha256": "a7445da1b8faff5e3a0cbd7411d88207ff5fcaf15585403a85519e71a398cff1",
+    "schema_sha256": "d526a512752ab9aec39eceef48ba6ec49dfd147e65789fb784ee133128acf8a1",
+    "instructions_sha256": "cf97a8df99794080b28b40d71d08eacb3f6712f9c4026eb1e6b1da8026eb5bbb",
+    "counters": {
+      "rounds_completed": 0,
+      "producer_calls": 0,
+      "review_calls": 6,
+      "research_calls": 5
+    },
+    "bundle_sha256": "dc1e983667249388d6c29da83ce713283699437358aee492dc4fea0b6b0ae57a",
+    "candidate_sha256": "9ab3ea6136b5d7c84696c6483638cfb972e8740caa3b6f761285f17d959f734c"
+  }
+}
