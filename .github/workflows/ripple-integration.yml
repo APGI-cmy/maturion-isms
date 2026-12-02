@@ -526,7 +526,6 @@ jobs:
             Files updated: ${{ steps.metadata.outputs.files_updated }}
             Agent files changed: false
           branch: ripple/layer-down-${{ github.run_id }}
-          force-push: true
           delete-branch: true
           draft: false
           title: '[Ripple] Propagate governance layer-down'
@@ -567,7 +566,6 @@ jobs:
             Files updated: ${{ steps.metadata.outputs.files_updated }}
             Agent files changed: true
           branch: ripple/layer-down-${{ github.run_id }}
-          force-push: true
           delete-branch: true
           draft: true
           title: '[Ripple][DRAFT — CS2 Required] Propagate governance layer-down'
