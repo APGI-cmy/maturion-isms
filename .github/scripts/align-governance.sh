@@ -25,6 +25,11 @@ SESSION_ID="align-$(date -u +"%Y%m%d-%H%M%S")"
 
 # Canonical source
 CANONICAL_REPO="APGI-cmy/maturion-foreman-governance"
+
+if [[ ! "${QA_CANONICAL_REF:-}" =~ ^[a-f0-9]{40}$ ]]; then
+    echo "A verified canonical revision is required for automatic governance alignment." >&2
+    exit 1
+fi
 CANONICAL_DIR="/tmp/maturion-foreman-governance-${SESSION_ID}"
 
 # Local governance paths
@@ -104,10 +109,10 @@ if [ -d "$CANONICAL_DIR" ]; then
 fi
 
 echo "Cloning $CANONICAL_REPO (authenticated)..."
-if ! git clone "https://github.com/${CANONICAL_REPO}.git" "$CANONICAL_DIR" --quiet; then
-    echo -e "${RED}❌ Failed to clone canonical governance repository (authenticated)${NC}"
-    exit 1
-fi
+git init -q "$CANONICAL_DIR"
+git -C "$CANONICAL_DIR" fetch -q --no-tags --depth=1 "https://github.com/$CANONICAL_REPO.git" "$QA_CANONICAL_REF"
+git -C "$CANONICAL_DIR" checkout -q --detach FETCH_HEAD
+test "$(git -C "$CANONICAL_DIR" rev-parse HEAD)" = "$QA_CANONICAL_REF"
 echo -e "${GREEN}✓ Canonical governance fetched${NC}"
 
 # Unset URL rewrite to prevent token propagation beyond the clone

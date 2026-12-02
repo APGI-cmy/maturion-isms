@@ -73,6 +73,11 @@ jobs:
   # Runs on every dispatch-eligible trigger (harmless if labels already exist)
   # ──────────────────────────────────────────────────────────────
   ensure-labels:
+    if: >-
+      !(github.event_name == 'issues' &&
+      startsWith(github.event.issue.title, '[QA Policy Task] #1422 ') &&
+      startsWith(github.event.issue.body, '<!-- qa-policy-task-only:1422:') &&
+      toJSON(github.event.issue.labels) == '[]')
     name: Ensure Layer-Up Labels Exist
     runs-on: ubuntu-latest
     steps:
