@@ -1,15 +1,15 @@
 {
   "name": "agent-bootstrap",
   "version": "1.0.0",
-  "description": "MCP server providing the agent_bootstrap tool — enforces constitutional preflight for all governed agents",
+  "description": "MCP server providing the agent_bootstrap tool \u00e2\u20ac\u201d enforces constitutional preflight for all governed agents",
   "main": "index.js",
   "scripts": {
     "start": "node index.js",
     "test": "node test-bootstrap.js"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.27.1",
-    "zod": "3.25.76"
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "zod": "4.6.6"
   },
   "engines": {
     "node": ">=18.0.0"

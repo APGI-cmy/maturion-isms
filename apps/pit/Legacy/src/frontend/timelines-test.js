@@ -455,7 +455,7 @@
       if(!applyBtn) out.push('Apply button missing during project setup workflow');
     }
 
-    const p=document.querySelector('[data-testid="TID-TLT-PROBLEMS"]'); if(p){ if(out.length){ p.innerHTML='<ul>'+out.map(s=>'<li>'+s+'</li>').join('')+'</ul>'; p.removeAttribute('hidden'); } else { p.setAttribute('hidden',''); p.innerHTML=''; } }
+    const p=document.querySelector('[data-testid="TID-TLT-PROBLEMS"]'); if(p){ if(out.length){ const list = document.createElement('ul'); out.forEach(message => { const item = document.createElement('li'); item.textContent = message; list.appendChild(item); }); p.replaceChildren(list); p.removeAttribute('hidden'); } else { p.setAttribute('hidden',''); p.innerHTML=''; } }
   }
 
   function snapByFilter(date){
@@ -526,8 +526,8 @@
       // Populate from stored projects
       if(window.projectsLoad){
         const projects = window.projectsLoad();
-        projSel.innerHTML = '<option>All Projects</option>' + 
-          projects.map((p, i) => `<option value="${i}">${p.name || 'Untitled'}</option>`).join('');
+        projSel.replaceChildren(new Option('All Projects', 'All Projects'),
+          ...projects.map((project, index) => new Option(project.name || 'Untitled', String(index))));
       }
       projSel.addEventListener('change', () => {
         if(projSel.value && projSel.value !== 'All Projects' && window.projectsLoad){

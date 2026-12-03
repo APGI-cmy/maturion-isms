@@ -1,3 +1,4 @@
+import { mergeUploadMetadata } from '../_shared/upload-metadata.ts';
 /**
  * Supabase Edge Function: mmm-upload-framework-source
  *
@@ -99,7 +100,7 @@ Deno.serve(async (req: Request) => {
       }
       const metaRaw = formData.get('metadata');
       if (metaRaw && typeof metaRaw === 'string') {
-        try { Object.assign(metadata, JSON.parse(metaRaw)); } catch { /* ignore */ }
+        try { mergeUploadMetadata(metadata, JSON.parse(metaRaw)); } catch { /* ignore invalid optional JSON */ }
       }
     } catch {
       metadata = {};

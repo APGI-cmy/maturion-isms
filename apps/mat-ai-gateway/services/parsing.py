@@ -20,7 +20,7 @@ import urllib.parse
 from typing import Any, TypedDict
 
 import httpx
-from PyPDF2 import PdfReader as PdfReader
+from pypdf import PdfReader as PdfReader
 from docx import Document as DocxDocument
 from fastapi import APIRouter, HTTPException
 from openai import OpenAI
@@ -155,7 +155,7 @@ class ParsedDomain(TypedDict, total=False):
 # ── Text extraction helpers ─────────────────────────────────────────────────────
 
 def _extract_text_from_pdf(content: bytes) -> str:
-    """Extract raw text from a PDF document using PyPDF2."""
+    """Extract raw text from a PDF document using pypdf."""
     reader = PdfReader(io.BytesIO(content))
     pages = []
     for page in reader.pages:

@@ -2,38 +2,27 @@ import "https://deno.land/x/xhr@0.1.0/mod.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
-// Dynamic CORS headers supporting both preview and prod origins
-const getAllowedOrigins = () => [
-  'https://3c69e685-8e54-4e6e-839f-825a37d4f745.lovableproject.com', // Preview
-  'https://dmhlxhatogrrrvuruayv.supabase.co', // Prod
-  'https://lovableproject.com', // Prod
-  'https://*.lovableproject.com' // Prod wildcard
-];
-
+// CORS is an origin boundary, independent of the authenticated tenant boundary below.
+const allowedOrigins = new Set([
+  'https://3c69e685-8e54-4e6e-839f-825a37d4f745.lovableproject.com',
+  'https://dmhlxhatogrrrvuruayv.supabase.co',
+  'https://lovableproject.com',
+]);
 const getCorsHeaders = (origin: string | null) => {
-  const allowedOrigins = getAllowedOrigins();
-  let allowedOrigin = '*';
-  
-  // Check exact matches first
-  if (origin && allowedOrigins.some(allowed => allowed === origin)) {
-    allowedOrigin = origin;
+  let allowed = false;
+  if (origin) {
+    try {
+      const url = new URL(origin);
+      allowed = url.origin === origin && url.protocol === 'https:' &&
+        !url.port && !url.username && !url.password &&
+        (allowedOrigins.has(origin) || url.hostname.endsWith('.lovableproject.com'));
+    } catch { /* Malformed origins receive no CORS permission. */ }
   }
-  // Check wildcard patterns
-  else if (origin && allowedOrigins.some(allowed => {
-    if (allowed.includes('*')) {
-      const pattern = allowed.replace('*', '.*');
-      return new RegExp(`^${pattern}$`).test(origin);
-    }
-    return false;
-  })) {
-    allowedOrigin = origin;
-  }
-  
   return {
-    'Access-Control-Allow-Origin': allowedOrigin,
+    ...(allowed ? { 'Access-Control-Allow-Origin': origin! } : {}),
     'Access-Control-Allow-Headers': 'authorization, apikey, content-type, x-client-info',
     'Access-Control-Allow-Methods': 'POST, OPTIONS',
-    'Vary': 'Origin'
+    'Vary': 'Origin',
   };
 };
 
@@ -41,6 +30,10 @@ serve(async (req) => {
   const origin = req.headers.get('origin');
   const corsHeaders = getCorsHeaders(origin);
   
+  if (origin && !('Access-Control-Allow-Origin' in corsHeaders)) {
+    return new Response(JSON.stringify({ error: 'Origin not allowed' }), { status: 403 });
+  }
+
   // CORS preflight
   if (req.method === 'OPTIONS') {
     return new Response(null, { 
@@ -91,17 +84,19 @@ serve(async (req) => {
       });
     }
 
-    // If only fileName provided, resolve to documentId within caller org
-    if (!documentId && fileName) {
-      const { data: orgCtx } = await supabaseAuthed.rpc('get_user_organization_context', {});
-      const orgId = Array.isArray(orgCtx) && orgCtx[0]?.organization_id ? orgCtx[0].organization_id : null;
-      if (!orgId) {
+    // Resolve tenant membership for both document-ID and filename requests.
+    const { data: orgCtx, error: orgError } = await supabaseAuthed.rpc('get_user_organization_context', {});
+    const orgId = Array.isArray(orgCtx) && typeof orgCtx[0]?.organization_id === 'string'
+      ? orgCtx[0].organization_id : null;
+    if (orgError || !orgId) {
         return new Response(JSON.stringify({ error: 'Could not resolve caller organization' }), {
           status: 400,
           headers: { ...corsHeaders, 'Content-Type': 'application/json' },
         });
-      }
+    }
 
+    // If only fileName provided, resolve to documentId within caller org.
+    if (!documentId && fileName) {
       const { data: docLookup, error: docLookupErr } = await supabase
         .from('ai_documents')
         .select('*')
@@ -125,6 +120,19 @@ serve(async (req) => {
       return new Response(JSON.stringify({ error: 'documentId or fileName is required' }), {
         status: 400,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
+    // Check caller-visible ownership before any service-role delete, update or storage call.
+    const { data: ownedDoc, error: ownershipError } = await supabaseAuthed
+      .from('ai_documents')
+      .select('id, organization_id')
+      .eq('id', documentId)
+      .eq('organization_id', orgId)
+      .maybeSingle();
+    if (ownershipError || !ownedDoc || ownedDoc.organization_id !== orgId) {
+      return new Response(JSON.stringify({ error: 'Document not found in caller organisation' }), {
+        status: 404, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
     }
 
@@ -155,6 +163,7 @@ serve(async (req) => {
         },
       })
       .eq('id', documentId)
+      .eq('organization_id', orgId)
       .select()
       .single();
     if (updateError) throw updateError;
@@ -207,6 +216,7 @@ serve(async (req) => {
               .from('ai_documents')
               .update({ file_path: expectedPath, updated_at: new Date().toISOString() })
               .eq('id', documentId)
+              .eq('organization_id', orgId)
               .select()
               .maybeSingle();
             if (patchErr) {

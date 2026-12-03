@@ -238,18 +238,22 @@ def functional(root,tools,out,env):
     if not executable.is_file():return {'check':'functional','status':'ERROR','error':'Install the application frozen lockfile before running its existing tests'}
     private=out/'vitest-private.json'
     guarded=dict(env,NODE_OPTIONS='--require '+str(HERE/'network-guard.cjs'),VITE_LIVE_DEPLOYMENT_URL='')
-    code,stdout,stderr=execute([toolpaths(tools)['node'],executable,'run','--config',root/'vitest.config.ts','--maxWorkers','2','--minWorkers','1','--reporter=json','--outputFile',private],root,guarded,600)
+    code,stdout,stderr=execute([toolpaths(tools)['node'],executable,'run','--config',root/'vitest.config.ts','--maxWorkers','2','--reporter=json','--outputFile',private],root,guarded,600)
     body=parsed(private.read_text(encoding='utf-8')) if private.exists() else None
     valid=isinstance(body,dict) and isinstance(body.get('testResults'),list)
     row={'check':'functional','status':'ERROR','exit_code':code,'external_node_network_blocked':True,'provider_credentials_supplied':False,'scope':'Existing root Vitest configuration, not every application test configuration or browser journey'}
     if valid:
-        row.update(total=body.get('numTotalTests'),passed=body.get('numPassedTests'),failed=body.get('numFailedTests'),pending=body.get('numPendingTests'),todo=body.get('numTodoTests',0),test_files=[{'path':clean_path(r['name'],root),'status':r['status']} for r in body['testResults']])
+        row.update(total=body.get('numTotalTests'),passed=body.get('numPassedTests'),failed=body.get('numFailedTests'),pending=body.get('numPendingTests'),todo=body.get('numTodoTests',0),test_files=[{'path':clean_path(r['name'],root),'status':r['status'],'collected':len(r.get('assertionResults',[])),'failed_assertions':sum(a.get('status')=='failed' for a in r.get('assertionResults',[]))} for r in body['testResults']])
         failures=[str(message) for r in body['testResults'] for assertion in r.get('assertionResults',[]) for message in assertion.get('failureMessages',[])]
         row['offline_network_failure_messages']=sum('APGI_OFFLINE_TEST' in message or 'External network disabled' in message for message in failures)
         row['reported_counter_gap']=body.get('numTotalTests',0)-sum(body.get(k,0) for k in ('numPassedTests','numFailedTests','numPendingTests','numTodoTests'))
+        row['collected_assertions']=sum(len(r.get('assertionResults',[])) for r in body['testResults'])
+        row['uncollected_failed_files']=[clean_path(r['name'],root) for r in body['testResults'] if r.get('status')=='failed' and not r.get('assertionResults')]
         if code in (0,1) and body.get('numTotalTests',0)>0:
             row['status']='FINDINGS' if body.get('numFailedTests') or body.get('numPendingTests') or body.get('numTodoTests') or code else 'PASS'
             if row['reported_counter_gap']:row['status']='ERROR'
+            if row['collected_assertions']!=body['numTotalTests']:row['status']='ERROR'
+            if row['uncollected_failed_files']:row['status']='ERROR'
     if private.exists():private.unlink()
     return row
 

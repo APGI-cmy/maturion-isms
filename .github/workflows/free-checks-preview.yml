@@ -3,7 +3,7 @@ name: Free checks preview
 # Evaluation only. Main/PR activation and required-check changes need a later decision.
 on:
   push:
-    branches: [codex/isms-free-checks-20261203]
+    branches: [codex/isms-free-checks-20261203, codex/isms-security-remediation-20261203]
   workflow_dispatch:
 
 permissions:
@@ -43,6 +43,15 @@ jobs:
           pnpm install --frozen-lockfile --ignore-scripts
       - name: Evaluate all replacement checks without accepting a baseline
         run: python tools/free-checks/run.py --tools "$APGI_FREE_CHECKS_TOOLS" --output "$RUNNER_TEMP/free-checks-results"
+      - name: Verify security fixes and existing controller safety behaviour
+        if: always()
+        run: node --test .github/scripts/security-remediation.test.cjs .github/scripts/pit-cs2-controller.test.js
+      - name: Verify gateway and real PDF/crypto compatibility
+        if: always()
+        run: |
+          python -m venv "$RUNNER_TEMP/gateway-security-tests"
+          "$RUNNER_TEMP/gateway-security-tests/bin/python" -m pip install --only-binary=:all: pip==26.3 pytest==9.2.0 -r apps/mat-ai-gateway/requirements.txt
+          "$RUNNER_TEMP/gateway-security-tests/bin/python" -m pytest apps/mat-ai-gateway/tests --tb=short -q
       - name: Retain sanitized metadata reports
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9

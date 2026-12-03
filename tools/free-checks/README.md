@@ -1,8 +1,9 @@
 # Free ISMS check proposal
 
 This is an evaluation candidate. It does not change CodeQL, repository visibility, ownership,
-billing, rulesets, deployments, or existing product tests. The preview workflow runs only on
-the dedicated proposal branch or manual dispatch. It is not a required merge check yet.
+billing, rulesets, or deployments. Product fixes and test-runner compatibility changes in the
+remediation candidate are separately described below. The preview runs only on the two
+dedicated proposal/remediation branches or manual dispatch. It is not a required merge check yet.
 
 ## Components
 
@@ -18,7 +19,7 @@ the dedicated proposal branch or manual dispatch. It is not a required merge che
   Raw match/secret values are never included in the distributable report.
 - ESLint9.39.1 with TypeScript-ESLint8.74.0 and TypeScript5.9.3 provides real lint and project
   checks. Existing root placeholders are replaced by actual commands; no product code is fixed.
-- pnpm9.12.0/npm audits scan declared Node lockfiles, including stale/non-primary locks. Their
+- pnpm9.12.0/npm audits scan the active workspace and standalone Node lockfiles. Their
   counts can overlap and must not be summed as distinct vulnerabilities. pip-audit2.10.1 checks
   wheel-only resolutions of the two ranged Python requirements. Those resolutions are possible
   current installations, not attestations of deployed Python versions; a production lock is needed.
@@ -54,8 +55,9 @@ installation is changed by the checker. Tool install manifests are copied to the
 
 After installation, `npm run lint`, `npm run type-check` and `npm run check:free` run the new
 commands. Output defaults under the user's Codex-Work directory and can be set explicitly.
-No source fixes, dependency upgrades, automatic advisory fixes, baselines, SARIF uploads,
-Semgrep login, Pro engine or paid API calls are requested.
+The checker itself does not rewrite source, upgrade packages, accept baselines, upload SARIF,
+log into Semgrep, use Pro or call paid provider APIs. The separately reviewable remediation
+changes include source fixes and tested dependency upgrades.
 
 ## Interpretation and evidence
 
@@ -95,3 +97,13 @@ consume those allowances. Semgrep CE's engine and the downloaded rule collection
 different licenses. The pinned rule collection is for internal use and is not redistributed
 in the repository or delivery: https://semgrep.dev/legal/rules-license/ . Gitleaks is the free
 CLI, not a hosted paid scanning integration. No third-party account is provisioned.
+
+## Security remediation candidate (3 December 2026)
+
+The pnpm workspace lock is authoritative for the root, ISMS portal, MMM, MAT frontend and legacy maturity application. Three obsolete duplicate npm locks were retired rather than continuing to describe incompatible, incomplete dependency graphs. Their originals remain in Git history. The standalone MCP bootstrap and PIT legacy npm locks are retained and audited. Package upgrades are candidate source changes only; they do not change deployed applications.
+
+The root suite uses Vitest 4.1.12 and the supported maxWorkers option. Security regression tests run separately with Node test. No baseline or scanner suppression is added. Historical credential findings continue to block acceptance until individually resolved.
+
+The transitive postcss-selector-parser floor is declared in both package.json (pinned pnpm 9 compatibility) and pnpm-workspace.yaml (newer pnpm configuration). Frozen installation and actual advisory results are verified; no advisory ignore list is used.
+
+The root React test dependencies and four jsdom annotations restore previously uncollected browser-component tests. The adapter test timeout uses the Vitest 4 options position; its assertions are unchanged. Functional checks reject failed/empty file collection and mismatches between reported totals and collected assertions.

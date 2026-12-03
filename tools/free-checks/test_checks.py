@@ -134,7 +134,7 @@ class FreeChecks(unittest.TestCase):
 
     def test_functional_todo_empty_and_incomplete_counters_cannot_pass(self):
         self.file('node_modules/vitest/vitest.mjs','// synthetic existence fixture; never executed\n')
-        body={'numTotalTests':2,'numPassedTests':1,'numFailedTests':0,'numPendingTests':0,'numTodoTests':1,'testResults':[]}
+        body={'numTotalTests':2,'numPassedTests':1,'numFailedTests':0,'numPendingTests':0,'numTodoTests':1,'testResults':[{'name':str(self.source/'sample.test.ts'),'status':'passed','assertionResults':[{'status':'passed'},{'status':'todo'}]}]}
         def fake_execution(*args,**kwargs):
             (self.output/'vitest-private.json').write_text(json.dumps(body),encoding='utf-8')
             return 0,'',''
@@ -152,5 +152,16 @@ class FreeChecks(unittest.TestCase):
         self.assertNotIn('OPENAI_API_KEY',env)
         self.assertNotIn('SEMGREP_APP_TOKEN',env)
         self.assertNotIn('GITHUB_TOKEN',env)
+
+    def test_failed_collection_cannot_hide_behind_passing_counters(self):
+        self.file('node_modules/vitest/vitest.mjs','// synthetic existence fixture; never executed\n')
+        body={'numTotalTests':1,'numPassedTests':1,'numFailedTests':0,'numPendingTests':0,'numTodoTests':0,'testResults':[{'name':str(self.source/'failed.test.ts'),'status':'failed','assertionResults':[]}]}
+        def fake_execution(*args,**kwargs):
+            (self.output/'vitest-private.json').write_text(json.dumps(body),encoding='utf-8')
+            return 1,'',''
+        with patch.object(check,'execute',side_effect=fake_execution):
+            row=check.functional(self.source,TOOLS,self.output,self.env)
+        self.assertEqual(row['status'],'ERROR')
+        self.assertEqual(row['uncollected_failed_files'],['failed.test.ts'])
 
 if __name__=='__main__':unittest.main(verbosity=2)
