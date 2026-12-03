@@ -132,4 +132,25 @@ class FreeChecks(unittest.TestCase):
         self.assertEqual(check.aggregate([{'status':'PASS'},{'status':'ERROR'}]),'ERROR')
         self.assertEqual(check.aggregate([{'status':'PASS'},{'status':'FINDINGS'}]),'FINDINGS')
 
+    def test_functional_todo_empty_and_incomplete_counters_cannot_pass(self):
+        self.file('node_modules/vitest/vitest.mjs','// synthetic existence fixture; never executed\n')
+        body={'numTotalTests':2,'numPassedTests':1,'numFailedTests':0,'numPendingTests':0,'numTodoTests':1,'testResults':[]}
+        def fake_execution(*args,**kwargs):
+            (self.output/'vitest-private.json').write_text(json.dumps(body),encoding='utf-8')
+            return 0,'',''
+        with patch.object(check,'execute',side_effect=fake_execution):
+            self.assertEqual(check.functional(self.source,TOOLS,self.output,self.env)['status'],'FINDINGS')
+            body['numTodoTests']=0
+            self.assertEqual(check.functional(self.source,TOOLS,self.output,self.env)['status'],'ERROR')
+            body.update(numTotalTests=0,numPassedTests=0)
+            self.assertEqual(check.functional(self.source,TOOLS,self.output,self.env)['status'],'ERROR')
+
+    def test_provider_credentials_are_not_inherited(self):
+        with patch.object(check.os,'environ',{'SYSTEMROOT':'C:/Windows','OPENAI_API_KEY':'synthetic-secret','SEMGREP_APP_TOKEN':'synthetic-secret','GITHUB_TOKEN':'synthetic-secret'}):
+            env=check.environment(TOOLS)
+        self.assertIn('SYSTEMROOT',env)
+        self.assertNotIn('OPENAI_API_KEY',env)
+        self.assertNotIn('SEMGREP_APP_TOKEN',env)
+        self.assertNotIn('GITHUB_TOKEN',env)
+
 if __name__=='__main__':unittest.main(verbosity=2)

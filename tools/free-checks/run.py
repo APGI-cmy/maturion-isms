@@ -112,7 +112,7 @@ def semgrep(root,tools,out,env,paths=None):
     for r in body.get('results',[]) if valid else []:
         found.append({'path':clean_path(r['path'],root),'line':r['start']['line'],'rule':r['check_id'],'severity':r['extra'].get('severity')})
     scanned=[clean_path(p,root) for p in body.get('paths',{}).get('scanned',[])] if valid else []
-    errors=[{'type':e.get('type'),'code':e.get('code'),'path':e.get('path')} for e in body.get('errors',[]) if isinstance(e,dict)] if valid else []
+    errors=[{'type':e.get('type',[None])[0] if isinstance(e.get('type'),list) else e.get('type'),'code':e.get('code'),'path':clean_path(e['path'],root) if e.get('path') else None} for e in body.get('errors',[]) if isinstance(e,dict)] if valid else []
     missing=sorted(set(paths or [])-set(scanned))
     row={'check':'semgrep','status':status(code,len(found),len(errors)+len(missing)+len(syntax_errors),valid),'exit_code':code,'findings':found,'errors':errors,'syntax_errors':syntax_errors,'rule_files':count,'scanned_files':len(scanned),'unscanned_expected_files':missing,'complete_expected_source':not missing and not syntax_errors and not errors,'metadata_only_report':True}
     if not valid:row['diagnostic']='No valid complete Semgrep JSON report; scanner output withheld from distributable report.'
@@ -245,7 +245,7 @@ def functional(root,tools,out,env):
         row['offline_network_failure_messages']=sum('APGI_OFFLINE_TEST' in message or 'External network disabled' in message for message in failures)
         row['reported_counter_gap']=body.get('numTotalTests',0)-sum(body.get(k,0) for k in ('numPassedTests','numFailedTests','numPendingTests','numTodoTests'))
         if code in (0,1) and body.get('numTotalTests',0)>0:
-            row['status']='FINDINGS' if body.get('numFailedTests') or body.get('numPendingTests') or code else 'PASS'
+            row['status']='FINDINGS' if body.get('numFailedTests') or body.get('numPendingTests') or body.get('numTodoTests') or code else 'PASS'
             if row['reported_counter_gap']:row['status']='ERROR'
     if private.exists():private.unlink()
     return row
