@@ -41,7 +41,7 @@ class FreeChecks(unittest.TestCase):
         self.file('bad.py','import subprocess\ndef unsafe(user_input):\n    subprocess.run(user_input, shell=True)\n')
         row=check.semgrep(self.source,TOOLS,self.output,self.env,['bad.js','bad.py'])
         self.assertEqual(row['status'],'FINDINGS',row)
-        self.assertTrue(any(x['path']=='bad.js' for x in row['findings']))
+        self.assertTrue(any(x['path']=='bad.js' for x in row['findings']),row)
         row=check.bandit(self.source,TOOLS,self.output,self.env,['bad.py'])
         self.assertEqual(row['status'],'FINDINGS',row)
         self.assertTrue(any(x['rule']=='B602' for x in row['findings']))
