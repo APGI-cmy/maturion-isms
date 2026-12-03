@@ -453,5 +453,19 @@
         "sha256": "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb"
       }
     }
+  },
+  "semgrep_native": {
+    "version": "1.188.0",
+    "mode": "Vendor experimental native CLI; same pinned OSS executable, no Python MCP/wcmatch installation",
+    "assets": {
+      "windows_x64": {
+        "url": "https://files.pythonhosted.org/packages/cb/46/e083e069c1257b7b3eb6e35b26e4f31cf10323c07fc53f269cf9f3888313/semgrep-1.188.0-cp310.cp311.cp312.cp313.cp314.py310.py311.py312.py313.py314-none-win_amd64.whl",
+        "sha256": "0dbff156fc6212c4d9975927c03b986fb61c1d04b1df15058977fb0e8ee9a6d9"
+      },
+      "linux_x64": {
+        "url": "https://files.pythonhosted.org/packages/ed/65/715c17c2935bb772091052a06addcf49988391eaebb6bf3375fb4ad41fe7/semgrep-1.188.0-cp310.cp311.cp312.cp313.cp314.py310.py311.py312.py313.py314-none-manylinux_2_34_x86_64.whl",
+        "sha256": "3f735055464fd2d3737b479d4e965d47e93803c59c872678efce552e84c69d9f"
+      }
+    }
   }
 }

@@ -6,7 +6,7 @@ the dedicated proposal branch or manual dispatch. It is not a required merge che
 
 ## Components
 
-- Semgrep Community Edition1.188.0, forced to `--oss-only`, with430 pinned JS/TS/Python
+- Semgrep Community Edition1.188.0 native OSS executable, forced to `--oss-only`, with430 pinned JS/TS/Python
   security-rule files. Rules are downloaded to an external internal-use cache at immutable
   sourcea5ad1714f00c9f7fde980cab0ea1d6dc6d414fd2, and every file hash is verified.
 - Python AST and TypeScript parser syntax checks supplement the security scanner's tolerant
@@ -27,15 +27,22 @@ the dedicated proposal branch or manual dispatch. It is not a required merge che
   incomplete counters and live/infrastructure-dependent cases remain visible. Browser journeys
   and other Vitest configurations are not automatically covered by the root suite.
 
+The vendor experimental native CLI is invoked through its own documented-in-source argv[0]
+dispatch, avoiding the unused Python MCP-server/wcmatch dependency stack. This packaging
+choice needs independent review before adoption. The wheel and every extracted rule are
+hash-pinned; there is no paid engine or Python fallback. pip26.3 is pinned in the isolated
+Python tool environment. Binary dependencies are not attested by a Python package audit.
+
 ## Local use
 
-Use Python3.12 and Node22. All dependencies, caches and temporary source snapshots must remain
+Use Python3.12 and Node22. Run local application installs only from an isolated Codex-Work
+checkout, never from a OneDrive project. All dependencies, caches and temporary source snapshots must remain
 outside OneDrive. The installer rejects known OneDrive roots after resolving paths/junctions.
 Do not install these tool dependencies in a synced checkout.
 
 ```powershell
-python tools/free-checks/install.py --tools "$env:USERPROFILE/Codex-Work/isms-free-checks-tools-v1"
-$env:APGI_FREE_CHECKS_TOOLS = "$env:USERPROFILE/Codex-Work/isms-free-checks-tools-v1"
+python tools/free-checks/install.py --tools "$env:USERPROFILE/Codex-Work/isms-free-checks-tools-v2"
+$env:APGI_FREE_CHECKS_TOOLS = "$env:USERPROFILE/Codex-Work/isms-free-checks-tools-v2"
 python tools/free-checks/test_checks.py
 pnpm install --frozen-lockfile --ignore-scripts
 python tools/free-checks/run.py --output "$env:USERPROFILE/Codex-Work/isms-free-checks-results"

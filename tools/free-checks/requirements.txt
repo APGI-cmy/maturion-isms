@@ -1,4 +1,4 @@
-# Free scanner CLIs. No Semgrep account or Pro engine is used.
-semgrep==1.188.0
+# Free Python scanner CLIs. Native Semgrep is installed separately without MCP extras.
+pip==26.3
 bandit==1.9.4
 pip-audit==2.10.1

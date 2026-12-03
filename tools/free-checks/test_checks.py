@@ -102,7 +102,7 @@ class FreeChecks(unittest.TestCase):
     def test_invalid_actual_semgrep_configuration_is_error(self):
         config=self.base/'invalid.yaml';config.write_text('rules: [not-a-rule]\n',encoding='utf-8')
         self.file('good.py','value = 1\n')
-        code,stdout,stderr=check.execute([check.toolpaths(TOOLS)['semgrep'],'scan','--oss-only','--json','--metrics=off','--disable-version-check','--strict','--config',config,self.source],self.source,self.env,120)
+        code,stdout,stderr=check.execute([*check.semgrep_command(TOOLS),'scan','--json','--metrics=off','--disable-version-check','--strict','--config',config,self.source],self.source,self.env,120)
         body=check.parsed(stdout)
         self.assertNotEqual(code,0)
         self.assertEqual(check.status(code,len(body.get('results',[])) if body else 0,len(body.get('errors',[])) if body else 1,valid=bool(body)),'ERROR')

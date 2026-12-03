@@ -86,6 +86,9 @@ def toolpaths(tools):
     node=os.environ.get('APGI_FREE_CHECKS_NODE') or shutil.which('node')
     return {'semgrep':scripts/('semgrep'+extension),'bandit':scripts/('bandit'+extension),'pip_audit':scripts/('pip-audit'+extension),'python':scripts/('python'+extension),'node':node or 'missing-node','eslint':tools/'tools-node/node_modules/eslint/bin/eslint.js','tsc':tools/'tools-node/node_modules/typescript/bin/tsc','gitleaks':tools/'gitleaks'/('gitleaks'+extension)}
 
+def semgrep_command(tools):
+    return [sys.executable,HERE/'native_semgrep.py','--tools',tools]
+
 def semgrep(root,tools,out,env,paths=None):
     count=rule_integrity(tools)
     selected=paths or [p.relative_to(root).as_posix() for p in root.rglob('*') if p.is_file() and p.suffix in SCOPE['source_extensions']]
@@ -104,10 +107,10 @@ def semgrep(root,tools,out,env,paths=None):
         else:
             syntax_errors.extend(dict(e,path=clean_path(e['path'],root)) for e in syntax['errors'])
         syntax_input.unlink()
-    args=[toolpaths(tools)['semgrep'],'scan','--oss-only','--strict','--error','--metrics=off','--disable-version-check','--no-git-ignore','--max-target-bytes=0','--timeout=20','--timeout-threshold=0','--json','--config',tools/'community-rules',root]
+    args=[*semgrep_command(tools),'scan','--strict','--error','--metrics=off','--disable-version-check','--no-git-ignore','--max-target-bytes=0','--timeout=20','--timeout-threshold=0','--json','--config',tools/'community-rules',root]
     code,stdout,stderr=execute(args,root,env,600)
     body=parsed(stdout)
-    valid=isinstance(body,dict) and isinstance(body.get('results'),list) and isinstance(body.get('errors'),list)
+    valid=isinstance(body,dict) and isinstance(body.get('results'),list) and isinstance(body.get('errors'),list) and body.get('version')=='1.188.0'
     found=[]
     for r in body.get('results',[]) if valid else []:
         found.append({'path':clean_path(r['path'],root),'line':r['start']['line'],'rule':r['check_id'],'severity':r['extra'].get('severity')})
@@ -283,7 +286,7 @@ def run(root,tools,out,suite):
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--root',type=Path,default=ROOT)
-    p.add_argument('--tools',type=Path,default=os.environ.get('APGI_FREE_CHECKS_TOOLS',str(Path.home()/'Codex-Work/isms-free-checks-tools-v1')))
+    p.add_argument('--tools',type=Path,default=os.environ.get('APGI_FREE_CHECKS_TOOLS',str(Path.home()/'Codex-Work/isms-free-checks-tools-v2')))
     p.add_argument('--output',type=Path,default=os.environ.get('APGI_FREE_CHECKS_OUTPUT',str(Path.home()/'Codex-Work/isms-free-checks-results'/datetime.now(timezone.utc).strftime('%Y%m%d-%H%M%S'))))
     p.add_argument('--suite',choices=['all','security','quality','lint','types','dependencies','functional'],default='all')
     a=p.parse_args()
