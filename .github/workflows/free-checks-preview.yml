@@ -19,7 +19,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
-      APGI_FREE_CHECKS_TOOLS: ${{ runner.temp }}/isms-free-checks-tools
       PYTHONDONTWRITEBYTECODE: '1'
     steps:
       - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
@@ -32,6 +31,8 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
           node-version: '22.23.5'
+      - name: Select the external tool cache
+        run: echo "APGI_FREE_CHECKS_TOOLS=$RUNNER_TEMP/isms-free-checks-tools" >> "$GITHUB_ENV"
       - name: Install pinned free tools outside the source tree
         run: python tools/free-checks/install.py --tools "$APGI_FREE_CHECKS_TOOLS"
       - name: Prove clean, bad and unavailable-tool cases
