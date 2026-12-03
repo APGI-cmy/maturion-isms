@@ -45,7 +45,16 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  qa-policy-source-hold:
+    uses: ./.github/workflows/qa-policy-source-hold.yml
+    secrets:
+      canonical_reader: ${{ secrets.MATURION_BOT_TOKEN }}
+
   ripple-sync:
+    needs: qa-policy-source-hold
+    if: needs.qa-policy-source-hold.outputs.reference != ''
+    env:
+      QA_CANONICAL_REF: ${{ needs.qa-policy-source-hold.outputs.reference }}
     name: Governance Ripple Sync
     runs-on: ubuntu-latest
 

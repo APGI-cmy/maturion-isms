@@ -57,6 +57,11 @@ permissions:
 
 jobs:
   control-one-work-item:
+    if: >-
+      !(github.event_name == 'issues' &&
+      startsWith(github.event.issue.title, '[QA Policy Task] #1422 ') &&
+      startsWith(github.event.issue.body, '<!-- qa-policy-task-only:1422:') &&
+      toJSON(github.event.issue.labels) == '[]')
     name: cs2/pit-controller
     runs-on: ubuntu-latest
     # Strategy §5.1 two-hour maximum total runtime ceiling for this work item.

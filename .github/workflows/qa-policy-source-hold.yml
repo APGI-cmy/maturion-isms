@@ -1,0 +1,36 @@
+name: QA policy source hold
+
+on:
+  workflow_call:
+    secrets:
+      canonical_reader:
+        required: true
+    outputs:
+      reference:
+        value: ${{ jobs.check.outputs.reference }}
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Check the closed QA rollout boundary
+    runs-on: ubuntu-latest
+    outputs:
+      reference: ${{ steps.source.outputs.reference }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Resolve and inspect exactly one canonical revision
+        id: source
+        env:
+          GH_TOKEN: ${{ secrets.canonical_reader }}
+        run: |
+          status=0
+          reference=$(python3 .github/scripts/qa-policy-source-hold.py) || status=$?
+          case "$status" in
+            0) printf 'reference=%s\n' "$reference" >> "$GITHUB_OUTPUT" ;;
+            75) echo "QA policy rollout is held for this canonical revision." ;;
+            *) exit "$status" ;;
+          esac
