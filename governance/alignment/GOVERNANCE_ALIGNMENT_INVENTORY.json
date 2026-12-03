@@ -3,7 +3,7 @@
   "repository": "APGI-cmy/maturion-isms",
   "canonical_source": "APGI-cmy/maturion-foreman-governance",
   "description": "Consumer-side governance alignment inventory — tracks alignment status of layered-down governance artifacts in this repository against the canonical source",
-  "last_updated": "2026-09-23",
+  "last_updated": "2026-12-03",
   "last_ripple_commit": "52ce157bb5b2971256cbe5e4123c576dc65fabbb",
   "last_ripple_timestamp": "2026-07-28T08:45:58Z",
   "alignment_summary": {
@@ -23,10 +23,10 @@
       "canonical_version": "1.7.0",
       "local_version": "1.7.0",
       "canonical_hash_sha256": "4b1fc80de6258b782995a1b31eb5d7f321dbf0ff641ca564c4109fa4fc605ba1",
-      "local_hash_sha256": "4b1fc80de6258b782995a1b31eb5d7f321dbf0ff641ca564c4109fa4fc605ba1",
+      "local_hash_sha256": "74139c69e00a031f618a907fdc495525c298654326a77398c59287a55fa13f96",
       "alignment_status": "ALIGNED",
       "layer_down_status": "PUBLIC_API",
-      "last_verified": "2026-04-29T13:31:54Z",
+      "last_verified": "2026-12-03T12:26:48Z",
       "change_note": "v1.7.0 (canonical commit d99e68e8): §4.3g Scope-Refresh and Evidence-Exactness Gate added; global scope declaration replaced with per-PR artifact. Layered down via CI ripple PR #1517 (canonical commit d99e68e8759af5f619851116e583d768c4f4c1e1)."
     },
     {

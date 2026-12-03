@@ -1,8 +1,9 @@
 # AGENT_HANDOVER_AUTOMATION
 
-**Status**: CANONICAL | **Version**: 1.7.0 | **Authority**: CS2  
+**Status**: CANONICAL | **Version**: 1.8.0 | **Authority**: CS2
 **Date**: 2026-02-24  
-**Amended**: 2026-04-29 — v1.7.0: Updated §4.3d Scope-Declaration Parity Gate — Required Checks table split into two rows (diff count vs bullet entries, numeric field integrity); gate script extended with Check 4b validating FILES_CHANGED: N numeric field against bullet entry count; §4.3e Check B updated to use per-PR scope file (.agent-admin/scope-declarations/pr-${PR_NUMBER}.md) with fallback discovery, removing deprecated governance/scope-declaration.md check; AAP-04 updated to reference per-PR path and include numeric field check; authority: CS2 — issue #1359 (per-PR immutable scope declaration model — PR review feedback closure).  
+**Amended**: 2026-12-03 — v1.8.0: Corrected §4.3e active-bundle selection, exact completed-checklist wording, and committed token/session binding for the CS2-authorized gate correction.
+**Previous amendment**: 2026-04-29 — v1.7.0: Updated §4.3d Scope-Declaration Parity Gate — Required Checks table split into two rows (diff count vs bullet entries, numeric field integrity); gate script extended with Check 4b validating FILES_CHANGED: N numeric field against bullet entry count; §4.3e Check B updated to use per-PR scope file (.agent-admin/scope-declarations/pr-${PR_NUMBER}.md) with fallback discovery, removing deprecated governance/scope-declaration.md check; AAP-04 updated to reference per-PR path and include numeric field check; authority: CS2 — issue #1359 (per-PR immutable scope declaration model — PR review feedback closure).
 **Amended**: 2026-04-21 — v1.6.0: Added §4.3e Check L (active-bundle token/session coherence) — scopes wave-tracker contradiction check to the wave declared in the PREHANDOVER proof (L1); validates that `iaa_audit_token` is not a placeholder and that the exact referenced token file is committed to the branch with a matching PR reference (L2); verifies `active_bundle_iaa_coherence` field (L3); added AAP-23 and AAP-24 to auto-fail rule table; updated Handover Validation Checklist to include coherence check; aligned with ISMS merged hardening baseline (parity catch-up wave); authority: CS2 — governance-repo ECAP/IAA parity catch-up issue.  
 **Amended**: 2026-04-19 — v1.5.0: Hardened §4.3e Admin Ceremony Compliance Gate with gate-inventory checks (Check H), pre-final instruction wording denylist (Check I), cross-artifact final-state consistency with active-bundle scoping (Check J), and carried-forward claim verification (Check K); updated auto-fail rule table with AAP-15 through AAP-21; active-bundle scoping rule clarified to prevent false positives from historical archive; authority: CS2 — governance-repo hardening wave (gate-inventory + post-token normalization hardening).  
 **Amended**: 2026-04-17 — v1.4.1: Tightened §4.3e Check C stale-wording scan to final-state artifact set only — superseded pre-token proofs retained immutably under the append-only model are now explicitly exempt; updated AAP-01 auto-fail rule to document final-state scope and superseded-proof exemption; authority: CS2 — PR review feedback on §4.3e canon collision with append-only proof retention.  
@@ -912,411 +913,71 @@ Non-governance PRs (application code only, documentation only) are exempt from �
 
 **Trigger**: This gate is **MANDATORY and BLOCKING** for every job where an `execution-ceremony-admin-agent` was appointed (i.e., any job that used ECAP ceremony administration). It is also the prescribed gate for Foreman Quality-of-Process (QP) admin-compliance verification per `FOREMAN_AUTHORITY_AND_SUPERVISION_MODEL.md §14.6`.
 
+The invoking role supplies the repository, PR, wave, trusted base, and pinned evidence head from the authorized job. Read the exact committed evidence at that head. The selected proof, reconciliation, producer memory, ECAP memory, gate-results inventory, and applicable wave checklist are the sole inputs for artifact-dependent checks. Never substitute the repository’s latest file for an absent active-wave artifact. More than one active artifact of a required class blocks the gate. A supersession chain stays within its artifact class, PR, and wave.
+
+New artifacts identify their PR and wave with dedicated fields. For prior artifacts that lack those fields, the invoking authority may supply an external receipt after verifying their existing recorded provenance. The receipt contains `repository`, `pr`, `wave`, `base`, `head`, and a `blobs` map of relative paths to SHA-256 values. The reader must verify the scoped identity and exact committed bytes. A receipt cannot override conflicting native fields and may not be supplied by the candidate under assessment.
+
+A wave checklist must use its canonical committed path. The only excluded `pending` marker is the single structural `pending: none` line in the selected proof’s Wave Checklist section. This exclusion requires `ALL_TICKED` and a consistent committed checklist with real dispositions, no open work, and matching descopes. Provisional wording elsewhere, including an extra marker outside that section, remains a blocker. The stand-alone case follows the existing applicability exemption in `IAA_PRE_BRIEF_PROTOCOL.md`, with CS2 as the authority for invoking it.
+
+A parity assertion must name gate results at the trusted, earlier candidate evidence head selected by the invoking role. Evidence from an older source can be retained as clearly identified carried-forward evidence without claiming gate parity for a later candidate. `NOT_ISSUED` is truthful in a pre-IAA proof. A `COMPLETE` proof still requires one committed IAA assurance token for the same PR, a matching session reference, and `VERIFIED` coherence. The separately hosted proof-specific historical token resolution is unchanged.
+
+| Check | Local evidence |
+|-------|----------------|
+| A | One committed and attributable artifact for each required bundle role |
+| B | Exact per-PR committed scope path list and file count at the trusted base and head |
+| C | Normalized active artifact wording and coherent Wave Checklist field |
+| D | Foreman QP version-consistency review per §14.6 |
+| E | Bound bundle identity, exact artifact paths, and an explicit IAA token state field |
+| F | Existing full canonical inventory hash and provenance validator |
+| G | Changed canon requires an inventory update and recorded ripple assessment through ECAP |
+| H | Bound per-gate inventory for parity claims and no provisional gate-pass wording |
+| I | No template leakage and no blank or placeholder terminal assurance references |
+| J | Consistent non-final or final disposition in the selected proof and reconciliation |
+| K | Committed source resolution for carried-forward claims plus required ownership review |
+| L | Consistent active-wave task dispositions and committed same-PR/session assurance for a COMPLETE claim |
+
+Only the published and governed validator may make an operative gate decision. The invoking authority verifies the adopted canonical version and exact executable digest through its trusted route. A pending validator correction cannot authorize or assure its own use.
+
+Run from the repository root after §§4.3c and 4.3d. Populate the uppercase inputs from the invoking authority. `CEREMONY_MODE` is `foreman-wave` or the CS2-authorized `standalone-ga` case. Supply `CEREMONY_GATE_HEAD` for any claimed candidate gate parity. `CEREMONY_LEGACY_RECEIPT` is optional and points outside this candidate checkout. Use Python 3.10 or later for the bundle checks and complete Git history for the existing inventory provenance validator.
+
 ```bash
-#!/bin/bash
-# §4.3e Admin Ceremony Compliance Gate (BLOCKING — ECAP-involved jobs)
-# Priority: Producer_H (Foreman or execution-ceremony-admin-agent)
-# Authority: EXECUTION_CEREMONY_ADMINISTRATION_PROTOCOL.md v1.1.0 + AGENT_HANDOVER_AUTOMATION.md v1.4.0
+#!/usr/bin/env bash
+set -euo pipefail
 
-echo "🔍 §4.3e ADMIN CEREMONY COMPLIANCE GATE (BLOCKING)"
+: "${CEREMONY_REPOSITORY:?trusted repository is required}"
+: "${PR_NUMBER:?trusted PR number is required}"
+: "${CEREMONY_WAVE:?trusted wave is required}"
+: "${CEREMONY_BASE:?trusted base commit is required}"
+: "${CEREMONY_HEAD:?trusted evidence head is required}"
+: "${CEREMONY_MODE:?trusted checklist applicability is required}"
 
-ACC_FAILURES=()
-
-# ─────────────────────────────────────────────────────────────────────────────
-# CHECK A: Artifact Completeness
-# ─────────────────────────────────────────────────────────────────────────────
-echo "  [A] Artifact Completeness..."
-
-# A1: PREHANDOVER proof committed
-PREHANDOVER_COUNT=$(git ls-files --error-unmatch .agent-admin/prehandover/proof-*.md 2>/dev/null | wc -l || echo 0)
-[ "${PREHANDOVER_COUNT}" -eq 0 ] && \
-  ACC_FAILURES+=("A1: PREHANDOVER proof not found or not committed")
-
-# A2: Session memory committed
-SESSION_MEMORY_COUNT=$(git ls-files --error-unmatch .agent-workspace/*/memory/session-*.md 2>/dev/null | wc -l || echo 0)
-[ "${SESSION_MEMORY_COUNT}" -eq 0 ] && \
-  ACC_FAILURES+=("A2: Session memory not found or not committed")
-
-# A3: Gate results (JSON) committed
-GATE_RESULTS_COUNT=$(git ls-files --error-unmatch .agent-admin/gates/gate-results-*.json 2>/dev/null | wc -l || echo 0)
-[ "${GATE_RESULTS_COUNT}" -eq 0 ] && \
-  ACC_FAILURES+=("A3: Gate results JSON not found or not committed (ECAP-CCI-01)")
-
-# ─────────────────────────────────────────────────────────────────────────────
-# CHECK B: Scope Declaration Parity (ECAP-CCI-05 — no stale counts)
-# Uses per-PR immutable scope file (issue #1359 — global governance/scope-declaration.md abolished)
-# PR_NUMBER must be set in the environment (export from CI context or §4.3d invocation)
-# ─────────────────────────────────────────────────────────────────────────────
-echo "  [B] Scope Declaration Parity..."
-
-PER_PR_SCOPE_FILE=""
-if [ -n "${PR_NUMBER:-}" ]; then
-  PER_PR_SCOPE_FILE=".agent-admin/scope-declarations/pr-${PR_NUMBER}.md"
-else
-  # Fallback: discover from committed files when PR_NUMBER is unavailable
-  PER_PR_SCOPE_FILE=$(git ls-files '.agent-admin/scope-declarations/pr-*.md' 2>/dev/null | sort -V | tail -1 || echo "")
-fi
-
-if [ -n "${PER_PR_SCOPE_FILE}" ] && [ -f "${PER_PR_SCOPE_FILE}" ]; then
-  DECLARED_COUNT=$(grep -E "^FILES_CHANGED:" "${PER_PR_SCOPE_FILE}" | awk '{print $2}')
-  BULLET_COUNT=$(awk '/^## FILES_CHANGED/{found=1; next} found && /^- /{count++} found && /^##/{if(!/FILES_CHANGED/)found=0} END{print count+0}' "${PER_PR_SCOPE_FILE}")
-  ACTUAL_COUNT=$(git diff --name-only origin/main...HEAD | wc -l | tr -d ' ')
-  if [ -n "${DECLARED_COUNT}" ] && [ "${DECLARED_COUNT}" != "${ACTUAL_COUNT}" ]; then
-    ACC_FAILURES+=("B1: Scope declaration FILES_CHANGED=${DECLARED_COUNT} but actual changed files=${ACTUAL_COUNT} (ECAP-CCI-05)")
-  fi
-  if [ -n "${DECLARED_COUNT}" ] && [ "${DECLARED_COUNT}" != "${BULLET_COUNT}" ]; then
-    ACC_FAILURES+=("B2: Scope declaration FILES_CHANGED: ${DECLARED_COUNT} numeric field does not match bullet entry count ${BULLET_COUNT} (ECAP-CCI-05)")
-  fi
-else
-  ACC_FAILURES+=("B1: Per-PR scope declaration not found — expected at .agent-admin/scope-declarations/pr-${PR_NUMBER:-<PR_NUMBER>}.md (ECAP-CCI-05)")
-fi
-
-# ─────────────────────────────────────────────────────────────────────────────
-# CHECK C: Status Normalization (ECAP-CCI-03 / ECAP-CCI-04)
-# Scans only FINAL-STATE artifacts — superseded (pre-token) proofs that are
-# retained immutably under the append-only model are excluded from this scan.
-# A proof is superseded when any other committed proof declares it via a
-# "Supersedes: <filename>" line.  Session memories: only the latest per
-# agent workspace is evaluated.
-# ─────────────────────────────────────────────────────────────────────────────
-echo "  [C] Status Normalization — scanning final-state ceremony artifacts for prohibited provisional wording..."
-
-# Build superseded-file set: collect all basenames declared in "Supersedes:" lines
-SUPERSEDED_SET=()
-for f in $(git ls-files .agent-admin/prehandover/proof-*.md 2>/dev/null); do
-  while IFS= read -r SUPERSEDES_NAME; do
-    [ -n "${SUPERSEDES_NAME}" ] && SUPERSEDED_SET+=(".agent-admin/prehandover/${SUPERSEDES_NAME}")
-  done < <(grep -oP '(?i)(?<=Supersedes: )\S+' "${f}" 2>/dev/null || true)
-done
-
-STALE_WORDING_FILES=()
-
-# Scan PREHANDOVER proofs — skip superseded originals
-for f in $(git ls-files .agent-admin/prehandover/proof-*.md 2>/dev/null); do
-  IS_SUPERSEDED=false
-  for s in "${SUPERSEDED_SET[@]}"; do
-    [ "${f}" = "${s}" ] && IS_SUPERSEDED=true && break
-  done
-  ${IS_SUPERSEDED} && continue
-  if grep -qiE "\bTODO\b|\bTBD\b|\bin[ _-]?progress\b|\bPENDING\b" "${f}" 2>/dev/null; then
-    STALE_WORDING_FILES+=("${f}")
-  fi
-done
-
-# Scan session memories — only the latest file per agent workspace
-for WORKSPACE_DIR in $(git ls-files '.agent-workspace/*/memory/session-*.md' 2>/dev/null | \
-    sed 's|/memory/session-.*||' | sort -u); do
-  LATEST_SESSION=$(git ls-files "${WORKSPACE_DIR}/memory/session-*.md" 2>/dev/null | sort | tail -1)
-  if [ -n "${LATEST_SESSION}" ] && \
-     grep -qiE "\bTODO\b|\bTBD\b|\bin[ _-]?progress\b|\bPENDING\b" "${LATEST_SESSION}" 2>/dev/null; then
-    STALE_WORDING_FILES+=("${LATEST_SESSION}")
-  fi
-done
-
-[ ${#STALE_WORDING_FILES[@]} -gt 0 ] && \
-  ACC_FAILURES+=("C1: Provisional/stale wording found in final-state ceremony artifacts: ${STALE_WORDING_FILES[*]} (ECAP-CCI-03)")
-
-# ─────────────────────────────────────────────────────────────────────────────
-# CHECK D: Version Normalization (ECAP-CCI-04)
-# ─────────────────────────────────────────────────────────────────────────────
-echo "  [D] Version normalization check skipped (manual review required for mixed version labels)"
-# Mixed version labels are a manual review item — cannot be machine-checked generically.
-# The Foreman QP checkpoint (§14.6) is the human verification layer for version consistency.
-
-# ─────────────────────────────────────────────────────────────────────────────
-# CHECK E: Token / Session / Path / Issue / PR / Wave Consistency (§3.7)
-# ─────────────────────────────────────────────────────────────────────────────
-echo "  [E] Token / session / path consistency (spot check)..."
-# Machine check: PREHANDOVER proof must declare iaa_audit_token field
-LATEST_PROOF=$(ls -t .agent-admin/prehandover/proof-*.md 2>/dev/null | head -1)
-if [ -n "${LATEST_PROOF}" ]; then
-  if ! grep -q "iaa_audit_token" "${LATEST_PROOF}"; then
-    ACC_FAILURES+=("E1: PREHANDOVER proof missing iaa_audit_token field (§3.7 token consistency)")
-  fi
-fi
-
-# ─────────────────────────────────────────────────────────────────────────────
-# CHECK F: Inventory / Hash / Amended-Date Correctness (ECAP-QC-003, ECAP-QC-004)
-# ─────────────────────────────────────────────────────────────────────────────
-echo "  [F] CANON_INVENTORY amended_date and hash correctness..."
-TODAY=$(date -u +"%Y-%m-%d")
-# Run existing validate-canon-hashes.sh if present
-if [ -f ".github/scripts/validate-canon-hashes.sh" ]; then
-  bash .github/scripts/validate-canon-hashes.sh > /tmp/canon-hash-check.txt 2>&1
-  HASH_FAILURES=$(grep -c "FAIL\|MISMATCH\|ERROR" /tmp/canon-hash-check.txt || true)
-  [ "${HASH_FAILURES}" -gt 0 ] && \
-    ACC_FAILURES+=("F1: validate-canon-hashes.sh reported ${HASH_FAILURES} failure(s) — see /tmp/canon-hash-check.txt")
-fi
-
-# ─────────────────────────────────────────────────────────────────────────────
-# CHECK G: Ripple / Registry Readiness (§3.9)
-# ─────────────────────────────────────────────────────────────────────────────
-echo "  [G] Ripple / registry readiness..."
-# Machine check: if governance/canon/ files changed, CANON_INVENTORY must also be changed
-CANON_CHANGES=$(git diff --name-only origin/main...HEAD | grep "^governance/canon/" | wc -l | tr -d ' ')
-INVENTORY_CHANGED=$(git diff --name-only origin/main...HEAD | grep -c "^governance/CANON_INVENTORY.json" || true)
-if [ "${CANON_CHANGES}" -gt 0 ] && [ "${INVENTORY_CHANGED}" -eq 0 ]; then
-  ACC_FAILURES+=("G1: Canon files changed but CANON_INVENTORY.json not updated — ripple/registry obligation unmet (§3.9)")
-fi
-
-# ─────────────────────────────────────────────────────────────────────────────
-# CHECK H: Gate Evidence Inventory (AAP-15, AAP-16)
-# When gate parity is claimed, an explicit per-gate inventory must exist.
-# ─────────────────────────────────────────────────────────────────────────────
-echo "  [H] Gate evidence inventory and provisional gate-pass wording check..."
-
-# H1: Per-gate inventory enforcement — only when gate parity is claimed in the active bundle
-GATE_PARITY_CLAIMED=false
-for f in $(git ls-files .agent-admin/prehandover/proof-*.md 2>/dev/null); do
-  IS_SUPERSEDED=false
-  for s in "${SUPERSEDED_SET[@]}"; do
-    [ "${f}" = "${s}" ] && IS_SUPERSEDED=true && break
-  done
-  ${IS_SUPERSEDED} && continue
-  if grep -qiE "gate.parity|merge_gate_verdict|all.*gates.*pass" "${f}" 2>/dev/null; then
-    GATE_PARITY_CLAIMED=true
-    break
-  fi
-done
-LATEST_GATE=$(ls -t .agent-admin/gates/gate-results-*.json 2>/dev/null | head -1)
-if ${GATE_PARITY_CLAIMED}; then
-  if [ -z "${LATEST_GATE}" ]; then
-    ACC_FAILURES+=("H1: Gate parity claimed in active bundle but no gate-results JSON found (AAP-15)")
-  else
-    GATE_COUNT=$(python3 -c "import json,sys; d=json.load(open('${LATEST_GATE}')); print(len(d.get('gates',{})))" 2>/dev/null || echo 0)
-    if [ "${GATE_COUNT}" -eq 0 ]; then
-      ACC_FAILURES+=("H1: Gate parity claimed but gate results JSON has no individual gate entries — per-gate inventory required (AAP-15)")
-    fi
-  fi
-fi
-
-# H2: No provisional gate-pass wording in active-bundle final-state artifacts
-# Scope: latest non-superseded proof + current ECAP reconciliation + latest session memories
-PROVISIONAL_GATE_FILES=()
-H2_ACTIVE_BUNDLE=()
-# Add latest non-superseded proof
-for f in $(git ls-files .agent-admin/prehandover/proof-*.md 2>/dev/null); do
-  IS_SUPERSEDED=false
-  for s in "${SUPERSEDED_SET[@]}"; do
-    [ "${f}" = "${s}" ] && IS_SUPERSEDED=true && break
-  done
-  ${IS_SUPERSEDED} && continue
-  H2_ACTIVE_BUNDLE+=("${f}")
-done
-# Add current ECAP reconciliation
-LATEST_H2_RECON=$(git ls-files '.agent-admin/prehandover/ecap-reconciliation-*.md' 2>/dev/null | sort | tail -1)
-[ -n "${LATEST_H2_RECON}" ] && H2_ACTIVE_BUNDLE+=("${LATEST_H2_RECON}")
-# Add latest session memory per workspace
-for WDIR in $(git ls-files '.agent-workspace/*/memory/session-*.md' 2>/dev/null | \
-    sed 's|/memory/session-.*||' | sort -u); do
-  LATEST_H2_SM=$(git ls-files "${WDIR}/memory/session-*.md" 2>/dev/null | sort | tail -1)
-  [ -n "${LATEST_H2_SM}" ] && H2_ACTIVE_BUNDLE+=("${LATEST_H2_SM}")
-done
-for f in "${H2_ACTIVE_BUNDLE[@]}"; do
-  [ -f "${f}" ] || continue
-  if grep -qiE "expected to pass|parity to be confirmed|pending.*verification|gate.*deferred|to be confirmed" "${f}" 2>/dev/null; then
-    PROVISIONAL_GATE_FILES+=("${f}")
-  fi
-done
-[ ${#PROVISIONAL_GATE_FILES[@]} -gt 0 ] && \
-  ACC_FAILURES+=("H2: Provisional gate-pass wording found in active-bundle artifacts: ${PROVISIONAL_GATE_FILES[*]} (AAP-16)")
-
-# ─────────────────────────────────────────────────────────────────────────────
-# CHECK I: Pre-Final Instruction Wording / Template Instruction Leakage (AAP-17, AAP-18, AAP-21)
-# Denylist of template-instruction patterns that must not appear in committed
-# final-state artifacts.
-# ─────────────────────────────────────────────────────────────────────────────
-echo "  [I] Pre-final instruction wording / template instruction leakage check..."
-
-INSTRUCTION_LEAK_FILES=()
-
-# Build the active final-state bundle (same superseded logic as Check C)
-for f in $(git ls-files .agent-admin/prehandover/proof-*.md 2>/dev/null); do
-  IS_SUPERSEDED=false
-  for s in "${SUPERSEDED_SET[@]}"; do
-    [ "${f}" = "${s}" ] && IS_SUPERSEDED=true && break
-  done
-  ${IS_SUPERSEDED} && continue
-  if grep -qiE "\[fill in\]|\[instruction\]|replace this with|EXAMPLE TEXT|\[PLACEHOLDER\]|\[YOUR TEXT HERE\]|ASSEMBLY_TIME_ONLY|REMOVE BEFORE COMMIT|TEMPLATE INSTRUCTION" "${f}" 2>/dev/null; then
-    INSTRUCTION_LEAK_FILES+=("${f}")
-  fi
-  # I2: Check for blank/placeholder iaa_audit_token or iaa_session_reference while final_state is COMPLETE (AAP-18)
-  if grep -qE "^final_state:[[:space:]]*COMPLETE[[:space:]]*$" "${f}" 2>/dev/null; then
-    if grep -qE "iaa_audit_token:[[:space:]]*(none|<[^>]+>|\[.*\]|TBD|PENDING)" "${f}" 2>/dev/null; then
-      INSTRUCTION_LEAK_FILES+=("${f} [iaa_audit_token placeholder while final_state=COMPLETE]")
-    fi
-    if grep -qE "iaa_session_reference:[[:space:]]*(none|<[^>]+>|\[.*\]|TBD|PENDING)" "${f}" 2>/dev/null; then
-      INSTRUCTION_LEAK_FILES+=("${f} [iaa_session_reference placeholder while final_state=COMPLETE]")
-    fi
-  fi
-done
-
-# Scan latest session memories
-for WORKSPACE_DIR in $(git ls-files '.agent-workspace/*/memory/session-*.md' 2>/dev/null | \
-    sed 's|/memory/session-.*||' | sort -u); do
-  LATEST_SESSION=$(git ls-files "${WORKSPACE_DIR}/memory/session-*.md" 2>/dev/null | sort | tail -1)
-  if [ -n "${LATEST_SESSION}" ] && \
-     grep -qiE "\[fill in\]|\[instruction\]|replace this with|EXAMPLE TEXT|\[PLACEHOLDER\]|ASSEMBLY_TIME_ONLY|REMOVE BEFORE COMMIT" "${LATEST_SESSION}" 2>/dev/null; then
-    INSTRUCTION_LEAK_FILES+=("${LATEST_SESSION}")
-  fi
-done
-
-[ ${#INSTRUCTION_LEAK_FILES[@]} -gt 0 ] && \
-  ACC_FAILURES+=("I1: Template instruction leakage / pre-final instruction wording in final-state artifacts: ${INSTRUCTION_LEAK_FILES[*]} (AAP-17, AAP-18, AAP-21)")
-
-# ─────────────────────────────────────────────────────────────────────────────
-# CHECK J: Cross-Artifact Final-State Consistency — Active-Bundle Scoped (AAP-19, AAP-22)
-# Compares final_state across PREHANDOVER proof and ECAP reconciliation summary.
-# Scoped to ACTIVE final-state bundle only — historical archive is NOT scanned.
-# ─────────────────────────────────────────────────────────────────────────────
-echo "  [J] Cross-artifact final-state consistency (active-bundle scoped)..."
-
-LATEST_PROOF=$(git ls-files .agent-admin/prehandover/proof-*.md 2>/dev/null | sort | tail -1)
-LATEST_RECONCILIATION=$(git ls-files .agent-admin/prehandover/ecap-reconciliation-*.md 2>/dev/null | sort | tail -1)
-
-if [ -n "${LATEST_PROOF}" ] && [ -n "${LATEST_RECONCILIATION}" ]; then
-  PROOF_FINAL=$(grep -E "^final_state:" "${LATEST_PROOF}" | awk '{print $2}' | head -1)
-  RECON_FINAL=$(grep -iE "^\*\*Final State\*\*:|^Final State:" "${LATEST_RECONCILIATION}" | grep -v "^#" | head -1 | sed 's/.*://' | tr -d ' `*')
-  # Only fail if both values exist and they differ (symmetric comparison)
-  if [ -n "${PROOF_FINAL}" ] && [ -n "${RECON_FINAL}" ]; then
-    PROOF_NORM=$(echo "${PROOF_FINAL}" | tr '[:lower:]' '[:upper:]' | tr -d ' ')
-    RECON_NORM=$(echo "${RECON_FINAL}" | tr '[:lower:]' '[:upper:]' | tr -d ' ')
-    if [ "${PROOF_NORM}" != "${RECON_NORM}" ]; then
-      ACC_FAILURES+=("J1: Cross-artifact contradiction — PREHANDOVER final_state=${PROOF_FINAL} but ECAP reconciliation says: ${RECON_FINAL} (AAP-19)")
-    fi
-  fi
-fi
-
-# ─────────────────────────────────────────────────────────────────────────────
-# CHECK K: Carried-Forward Claim Resolvability (AAP-20) — spot-check only
-# Full carried-forward verification is a manual Foreman QP check (AAP-20).
-# Machine check: verify that any "carried forward from" reference names a file
-# that actually exists on the branch.
-# ─────────────────────────────────────────────────────────────────────────────
-echo "  [K] Carried-forward claim file-existence spot-check..."
-
-UNRESOLVABLE_CF=()
-# Active bundle: non-superseded proofs + latest reconciliation (avoids false positives from historical archive)
-CF_SCAN_FILES=()
-for f in $(git ls-files .agent-admin/prehandover/proof-*.md 2>/dev/null); do
-  IS_SUPERSEDED=false
-  for s in "${SUPERSEDED_SET[@]}"; do
-    [ "${f}" = "${s}" ] && IS_SUPERSEDED=true && break
-  done
-  ${IS_SUPERSEDED} || CF_SCAN_FILES+=("${f}")
-done
-[ -n "${LATEST_RECONCILIATION}" ] && CF_SCAN_FILES+=("${LATEST_RECONCILIATION}")
-
-for f in "${CF_SCAN_FILES[@]}"; do
-  while IFS= read -r CF_SOURCE; do
-    CF_SOURCE_CLEAN=$(echo "${CF_SOURCE}" | tr -d '"' | sed 's/^[[:space:]]*//' | sed 's/[[:space:]]*$//')
-    [ -z "${CF_SOURCE_CLEAN}" ] && continue
-    # Only check if it looks like a file path (contains /)
-    echo "${CF_SOURCE_CLEAN}" | grep -q "/" || continue
-    if ! git ls-files --error-unmatch "${CF_SOURCE_CLEAN}" > /dev/null 2>&1; then
-      UNRESOLVABLE_CF+=("${f}: carried forward from '${CF_SOURCE_CLEAN}' — file not found on branch")
-    fi
-  done < <(grep -iE "carried forward from |verbatim from " "${f}" 2>/dev/null | \
-    sed -E 's/.*(carried forward from|verbatim from)[[:space:]]+([^[:space:],;]+).*/\2/' || true)
-done
-
-[ ${#UNRESOLVABLE_CF[@]} -gt 0 ] && \
-  ACC_FAILURES+=("K1: Carried-forward source file(s) not found on branch: ${UNRESOLVABLE_CF[*]} (AAP-20)")
-
-# ─────────────────────────────────────────────────────────────────────────────
-# CHECK L: Active-Bundle Token/Session Coherence (ACR-15, ACR-16, AAP-23, AAP-24)
-# Verifies that the active final-state bundle is mutually coherent:
-#   L1: Wave task-tracker does not contradict the declared job final state (ACR-15, AAP-23)
-#   L2: iaa_audit_token reference resolves to an actual committed token file (ACR-16, AAP-24)
-#   L3: active_bundle_iaa_coherence field is present and set to VERIFIED (ACR-16, AAP-24)
-# ─────────────────────────────────────────────────────────────────────────────
-echo "  [L] Active-bundle token/session coherence check..."
-
-# L1: Wave task-tracker contradiction check
-# Convention: wave tracker files follow naming `.agent-admin/waves/wave-<ID>-current-tasks.md`
-# Scoped to the wave declared in the PREHANDOVER proof — tasks for other jobs/PRs in different
-# waves are not in active-bundle scope and must not cause false-positive failures.
-LATEST_PROOF_L=$(git ls-files .agent-admin/prehandover/proof-*.md 2>/dev/null | sort | tail -1)
-if [ -n "${LATEST_PROOF_L}" ]; then
-  PROOF_FINAL_L=$(grep -E "^final_state:" "${LATEST_PROOF_L}" | awk '{print $2}' | head -1)
-  if [ "${PROOF_FINAL_L}" = "COMPLETE" ]; then
-    # Extract wave ID from proof to scope the tracker lookup to this job's wave
-    WAVE_ID=$(grep -E "^wave:" "${LATEST_PROOF_L}" | sed 's/wave:[[:space:]]*//' | awk '{print $1}' | head -1)
-    JOB_WAVE_TRACKER=""
-    if [ -n "${WAVE_ID}" ]; then
-      # Look for the tracker file matching this job's wave ID exactly
-      JOB_WAVE_TRACKER=$(git ls-files ".agent-admin/waves/wave-${WAVE_ID}-current-tasks.md" 2>/dev/null | head -1)
-    fi
-    # Fall back to alphabetically-last tracker only when no wave-scoped match is found
-    if [ -z "${JOB_WAVE_TRACKER}" ]; then
-      JOB_WAVE_TRACKER=$(git ls-files '.agent-admin/waves/wave-*-current-tasks.md' 2>/dev/null | sort | tail -1)
-    fi
-    if [ -n "${JOB_WAVE_TRACKER}" ]; then
-      # Check for open [ ] entries not annotated with [~] in the job-scoped wave tracker
-      OPEN_TASKS=$(grep -c "^\- \[ \]" "${JOB_WAVE_TRACKER}" 2>/dev/null || echo 0)
-      if [ "${OPEN_TASKS}" -gt 0 ]; then
-        ACC_FAILURES+=("L1: Wave task-tracker '${JOB_WAVE_TRACKER}' has ${OPEN_TASKS} open [ ] task(s) while PREHANDOVER declares final_state=COMPLETE — active-bundle contradiction (ACR-15, AAP-23). Tick tasks or annotate with [~] + reason.")
-      fi
-    fi
-  fi
-fi
-
-# L2: iaa_audit_token must resolve to an actual committed token file (if final_state=COMPLETE)
-if [ -n "${LATEST_PROOF_L}" ]; then
-  PROOF_FINAL_L=$(grep -E "^final_state:" "${LATEST_PROOF_L}" | awk '{print $2}' | head -1)
-  if [ "${PROOF_FINAL_L}" = "COMPLETE" ]; then
-    IAA_TOKEN_REF=$(grep -E "^iaa_audit_token:" "${LATEST_PROOF_L}" | sed 's/iaa_audit_token:[[:space:]]*//; s/^[[:space:]]*//' | head -1)
-    # Check that it's not a placeholder (all known placeholder patterns)
-    if echo "${IAA_TOKEN_REF}" | grep -qE "^(<|none|\[|TBD|PENDING|TODO|N/A|null|\")" 2>/dev/null || [ -z "${IAA_TOKEN_REF}" ]; then
-      ACC_FAILURES+=("L2: PREHANDOVER proof final_state=COMPLETE but iaa_audit_token is a placeholder value '${IAA_TOKEN_REF}' — no actual token reference (ACR-16, AAP-24)")
-    else
-      # Determine whether the reference is a file path or a token ID string
-      RESOLVED_TOKEN_FILE=""
-      if echo "${IAA_TOKEN_REF}" | grep -qE "^\.agent-admin/|^agent-admin/|\.md$" 2>/dev/null; then
-        # Reference looks like a file path — validate the exact file is committed
-        if git ls-files --error-unmatch "${IAA_TOKEN_REF}" >/dev/null 2>&1; then
-          RESOLVED_TOKEN_FILE="${IAA_TOKEN_REF}"
-        else
-          ACC_FAILURES+=("L2: PREHANDOVER proof declares iaa_audit_token='${IAA_TOKEN_REF}' but this exact file path is not committed to the branch (ACR-16, AAP-24)")
-        fi
-      else
-        # Reference is a token ID — locate a committed token file that contains it
-        RESOLVED_TOKEN_FILE=$(grep -rlF "${IAA_TOKEN_REF}" .agent-admin/assurance/iaa-token-*.md 2>/dev/null | head -1 || true)
-        if [ -z "${RESOLVED_TOKEN_FILE}" ]; then
-          ACC_FAILURES+=("L2: PREHANDOVER proof declares iaa_audit_token='${IAA_TOKEN_REF}' but no committed token file in .agent-admin/assurance/ contains this token ID (ACR-16, AAP-24)")
-        fi
-      fi
-      # Cross-check: token file must reference the same PR declared in the PREHANDOVER proof
-      if [ -n "${RESOLVED_TOKEN_FILE}" ]; then
-        PROOF_PR=$(grep -E "^pr:" "${LATEST_PROOF_L}" | awk '{print $2}' | grep -oE '[0-9]+' | head -1)
-        if [ -n "${PROOF_PR}" ] && ! grep -qiE "(^|[^0-9])(PR|pull[[:space:]]request)[[:space:]#:-]*${PROOF_PR}([^0-9]|$)" "${RESOLVED_TOKEN_FILE}" 2>/dev/null; then
-          ACC_FAILURES+=("L2: Token file '${RESOLVED_TOKEN_FILE}' does not reference PR #${PROOF_PR} declared in the PREHANDOVER proof — token/proof PR mismatch (ACR-16, AAP-24)")
-        fi
-      fi
-    fi
-    # L3: active_bundle_iaa_coherence field must be present and VERIFIED
-    if ! grep -qE "^active_bundle_iaa_coherence:[[:space:]]*VERIFIED" "${LATEST_PROOF_L}" 2>/dev/null; then
-      ACC_FAILURES+=("L3: PREHANDOVER proof final_state=COMPLETE but active_bundle_iaa_coherence field is absent, blank, or not set to VERIFIED (ACR-16, AAP-24). Add 'active_bundle_iaa_coherence: VERIFIED' after performing L1 and L2 checks.")
-    fi
-  fi
-fi
-
-# ─────────────────────────────────────────────────────────────────────────────
-# GATE RESULT
-# ─────────────────────────────────────────────────────────────────────────────
-if [ ${#ACC_FAILURES[@]} -gt 0 ]; then
-  echo ""
-  echo "❌ §4.3e ADMIN CEREMONY COMPLIANCE GATE FAILED — IAA MUST NOT BE INVOKED"
-  echo "Failures:"
-  for f in "${ACC_FAILURES[@]}"; do echo "  - ${f}"; done
-  echo ""
-  echo "ACTION: Return bundle to ECAP for normalization. Fix all failures, re-run §4.3c + §4.3d + §4.3e, then invoke IAA."
+current_head=$(git rev-parse --verify HEAD)
+changed=$(git status --porcelain --untracked-files=normal)
+if [[ "$current_head" != "$CEREMONY_HEAD" || -n "$changed" ]]; then
+  echo "§4.3e BLOCKED: checkout differs from the exact committed evidence head" >&2
   exit 1
 fi
 
-echo ""
-echo "✅ §4.3e ADMIN CEREMONY COMPLIANCE GATE PASSED"
-echo "✅ Admin-compliance readiness confirmed. Foreman may accept bundle and proceed to IAA invocation."
+bundle_args=(
+  --repository "$CEREMONY_REPOSITORY" --pr "$PR_NUMBER" --wave "$CEREMONY_WAVE"
+  --base "$CEREMONY_BASE" --head "$CEREMONY_HEAD" --mode "$CEREMONY_MODE"
+)
+if [[ -n "${CEREMONY_GATE_HEAD:-}" ]]; then
+  bundle_args+=(--gate-head "$CEREMONY_GATE_HEAD")
+fi
+if [[ -n "${CEREMONY_LEGACY_RECEIPT:-}" ]]; then
+  bundle_args+=(--legacy-receipt "$CEREMONY_LEGACY_RECEIPT")
+fi
+"${CEREMONY_PYTHON:-python3}" governance/scripts/validate-admin-ceremony-bundle.py "${bundle_args[@]}"
+bash .github/scripts/validate-canon-hashes.sh
+current_head=$(git rev-parse --verify HEAD)
+changed=$(git status --porcelain --untracked-files=normal)
+if [[ "$current_head" != "$CEREMONY_HEAD" || -n "$changed" ]]; then
+  echo "§4.3e BLOCKED: checkout changed during validation" >&2
+  exit 1
+fi
+echo '§4.3e ADMIN CEREMONY COMPLIANCE GATE PASSED (automated checks)'
+echo 'Foreman must confirm the manual checks and evidence before IAA invocation.'
 ```
 
 ### Auto-Fail Rules for Known Admin Anti-Patterns (§4.3e)
@@ -1325,10 +986,10 @@ The following conditions are **auto-fail** for the §4.3e gate regardless of oth
 
 | ID | Anti-Pattern | Auto-Fail Trigger |
 |----|-------------|-------------------|
-| AAP-01 | Issued token but pending/in-progress wording remains | Any of: `PENDING`, `in progress`, `in-progress` in the **final-state** PREHANDOVER proof or latest session memory where a PASS/COMPLETE is the required state. Pre-token proofs retained immutably under the append-only model (i.e., superseded by a post-token proof that declares `Supersedes: <filename>`) are **exempt** from this check. |
+| AAP-01 | Issued token but pending/in-progress wording remains | Any of: `PENDING`, `in progress`, `in-progress` in the **final-state** PREHANDOVER proof or latest session memory where a PASS/COMPLETE is the required state. Pre-token proofs retained immutably under the append-only model (i.e., superseded in the same PR and wave by a proof that declares `Supersedes: <filename>`) are **exempt** from this check. The one structural `pending: none` field is allowed after verified checklist completion. |
 | AAP-02 | Mixed internal version labels | Multiple different version strings for the same artifact within a single document (e.g., "v1.2.0" and "v1.3.0" both appear as the current version of the same file) |
 | AAP-03 | Stale artifact path references | A declared path in PREHANDOVER proof or session memory that does not exist as a committed file on the branch |
-| AAP-04 | Stale scope declaration after file changes | `FILES_CHANGED: N` in `.agent-admin/scope-declarations/pr-${PR_NUMBER}.md` does not match actual `git diff --name-only origin/main...HEAD` count, or numeric field does not match bullet entry count |
+| AAP-04 | Stale scope declaration after file changes | `FILES_CHANGED: N` in `.agent-admin/scope-declarations/pr-${PR_NUMBER}.md` does not match the actual trusted base-to-head paths and count, or numeric field does not match the bullet entry count |
 | AAP-05 | Stale hash after file finalization | A declared SHA256 hash in PREHANDOVER proof or CANON_INVENTORY for a file that was modified after the hash was recorded |
 | AAP-06 | Requested vs completed assurance session mismatch | PREHANDOVER proof cites a specific IAA session ID that does not match the IAA session that issued the token in the token file |
 | AAP-07 | Declared file/artifact count mismatch | A declared count of files, artifacts, or changed items in any ceremony artifact does not match the actual count |
@@ -1808,7 +1469,7 @@ When the `execution-ceremony-admin-agent` returns the ceremony bundle to the For
 
 ---
 
-**Version**: 1.6.0  
-**Last Updated**: 2026-04-21  
+**Version**: 1.8.0
+**Last Updated**: 2026-12-03
 **Authority**: CS2 (Johan Ras)  
 **Living Agent System**: v6.2.0
