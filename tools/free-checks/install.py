@@ -68,13 +68,21 @@ def main():
     with zipfile.ZipFile(io.BytesIO(wheel)) as archive:
         for member in archive.infolist():
             rel=PurePosixPath(member.filename)
-            if not member.is_dir() and (rel.name in ('semgrep-core','semgrep-core.exe') or rel.suffix=='.dll' or '.so' in rel.name):
-                target=tools/'semgrep/bin'/rel.name;target.parent.mkdir(parents=True,exist_ok=True)
+            native_file=rel.name in ('semgrep-core','semgrep-core.exe') or rel.suffix=='.dll' or '.so' in rel.name
+            if not member.is_dir() and native_file:
+                # manylinux wheels use $ORIGIN-relative semgrep.libs directories.
+                # Preserve that native library layout instead of flattening it.
+                anchor=next((i for i,part in enumerate(rel.parts) if part=='semgrep' or part.endswith('.libs')),None)
+                if anchor is None:raise RuntimeError('Unexpected native wheel layout')
+                relative=PurePosixPath(*rel.parts[anchor:])
+                if '..' in relative.parts:raise RuntimeError('Unsafe native wheel path')
+                target=tools/relative;target.parent.mkdir(parents=True,exist_ok=True)
                 target.write_bytes(archive.read(member));target.chmod(0o755)
             elif '.dist-info/' in member.filename and ('/licenses/' in member.filename or rel.name.startswith('LICENSE')) and not member.is_dir():
                 target=tools/'semgrep/licenses'/rel.name;target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes(archive.read(member))
     native_binary=tools/'semgrep/bin'/('semgrep-core.exe' if os.name=='nt' else 'semgrep-core')
     if not native_binary.is_file():raise RuntimeError('Pinned wheel did not provide the required native scanner')
+    subprocess.run([str(native_binary),'-version'],check=True)
     asset=lock['gitleaks']['assets'][key]
     data=download(asset['url'],asset['sha256'])
     directory=tools/'gitleaks';directory.mkdir(exist_ok=True)
