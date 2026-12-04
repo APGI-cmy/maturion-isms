@@ -8,6 +8,51 @@ const ts = require('../../node_modules/typescript');
 const root = path.resolve(__dirname, '../..');
 const payload = '<img src=x onerror="window.pwned=true"><svg onload="window.pwned=true">';
 
+async function sanitizer() {
+  const { JSDOM } = await import('../../node_modules/jsdom/lib/api.js');
+  const { createRequire } = require('node:module');
+  const requireLegacy = createRequire(path.join(root, 'apps/maturion-maturity-legacy/package.json'));
+  const dom = new JSDOM('<!doctype html><body></body>');
+  return { dom, purify: requireLegacy('dompurify')(dom.window) };
+}
+
+test('application HTML sanitizer preserves formatting and removes active content', async () => {
+  const { dom, purify } = await sanitizer();
+  try {
+    const source = fs.readFileSync(path.join(root, 'apps/maturion-maturity-legacy/src/lib/security.ts'), 'utf8');
+    const exports = {};
+    vm.runInNewContext(ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText, {
+      exports,
+      require: name => { assert.equal(name, 'dompurify'); return { default: purify }; },
+    });
+    const clean = exports.sanitizeHtml('<p onclick="bad()">Useful <strong>formatting</strong></p>' + payload + '<script>bad()</script><a href="javascript:bad()">link</a>');
+    dom.window.document.body.innerHTML = clean;
+    assert.equal(dom.window.document.querySelector('script,img,svg,a,[onclick],[onerror],[onload]'), null);
+    assert.equal(dom.window.document.querySelector('strong').textContent, 'formatting');
+    assert.ok(dom.window.document.body.textContent.includes('Useful'));
+  } finally { dom.window.close(); }
+});
+
+test('DOMPurify template boundaries remain safe after HTML reparsing', async () => {
+  // Inert variants of the upstream GHSA-hrxw-jjj6-2g2j and GHSA-qm7q-q8h9-jg8q cases.
+  // The application does not enable SAFE_FOR_TEMPLATES; this tests the dependency repair.
+  const { dom, purify } = await sanitizer();
+  try {
+    for (const html of [
+      '<form><div>{</form><form>{APGI_TEMPLATE_BOUNDARY}</form>}',
+      '<b><i>}<x></x>}{</i>{APGI_TEMPLATE_BOUNDARY}</b>}',
+      '<p>{{APGI_TEMPLATE_BOUNDARY}}</p>',
+    ]) {
+      let output = purify.sanitize(html, { SAFE_FOR_TEMPLATES: true });
+      for (let reparse = 0; reparse < 3; reparse++) {
+        dom.window.document.body.innerHTML = output;
+        assert.doesNotMatch(dom.window.document.body.textContent, /\{\{|\}\}/);
+        output = dom.window.document.body.innerHTML;
+      }
+    }
+  } finally { dom.window.close(); }
+});
+
 function typescriptExports(file) {
   const source = fs.readFileSync(path.join(root, file), 'utf8');
   const exports = {};

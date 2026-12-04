@@ -92,7 +92,7 @@ in this evaluation applies that proposal or represents an IAA/ECAP acceptance to
 
 The tool versions listed have no additional scanner subscription fee. GitHub Actions usage
 and storage still follow the existing account's allowances; a later private repository can
-consume those allowances. Semgrep CE's engine and the downloaded rule collection have
+consume those allowances. The OpenGrep engine and the downloaded rule collection have
 different licenses. The pinned rule collection is for internal use and is not redistributed
 in the repository or delivery: https://semgrep.dev/legal/rules-license/ . Gitleaks is the free
 CLI, not a hosted paid scanning integration. No third-party account is provisioned.
@@ -135,3 +135,10 @@ Credential validation and any live retirement are separate. No provider security
 legacy-key enablement, JWT signing key, billing setting, CodeQL setting or production secret
 is changed by these source checks. Native executable dependencies are hash-verified, not
 attested by the Python/Node package audit. Independent review remains required.
+
+The fresh dependency scan found two DOMPurify template-reparse advisories, including a
+new 3.5.0 minimum patch. The legacy application is pinned to 3.5.0 in its package and
+canonical pnpm lock. A real sanitizer test preserves safe formatting while rejecting active
+HTML; a separate inert test checks both upstream template-boundary shapes after repeated
+HTML reparsing. The application does not enable SAFE_FOR_TEMPLATES, so these advisories
+are dependency findings, not evidence of a confirmed exploit in this application.
