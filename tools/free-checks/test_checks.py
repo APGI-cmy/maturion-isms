@@ -13,6 +13,7 @@ sys.dont_write_bytecode=True
 
 SPEC=importlib.util.spec_from_file_location('free_checks',Path(__file__).with_name('run.py'))
 check=importlib.util.module_from_spec(SPEC);SPEC.loader.exec_module(check)
+sys.path.insert(0,str(Path(__file__).resolve().parent))
 TOOLS=Path(os.environ['APGI_FREE_CHECKS_TOOLS']).resolve()
 
 class FreeChecks(unittest.TestCase):
@@ -32,19 +33,25 @@ class FreeChecks(unittest.TestCase):
         self.file('good.ts','export const enabled: boolean = true;\n')
         self.file('good.py','def add(a: int, b: int) -> int:\n    return a + b\n')
         paths=['good.js','good.ts','good.py']
-        self.assertEqual(check.semgrep(self.source,TOOLS,self.output,self.env,paths)['status'],'PASS')
+        self.assertEqual(check.sast(self.source,TOOLS,self.output,self.env,paths)['status'],'PASS')
         self.assertEqual(check.bandit(self.source,TOOLS,self.output,self.env,paths)['status'],'PASS')
         self.assertEqual(check.eslint(self.source,TOOLS,self.output,self.env,paths)['status'],'PASS')
 
     def test_js_and_python_injection_fixtures_are_detected(self):
         self.file('bad.js','export function unsafe(userInput) { return eval(userInput); }\n')
         self.file('bad.py','import subprocess\ndef unsafe(user_input):\n    subprocess.run(user_input, shell=True)\n')
-        row=check.semgrep(self.source,TOOLS,self.output,self.env,['bad.js','bad.py'])
+        row=check.sast(self.source,TOOLS,self.output,self.env,['bad.js','bad.py'])
         self.assertEqual(row['status'],'FINDINGS',row)
-        self.assertTrue(any(x['path']=='bad.js' for x in row['findings']),row)
+        self.assertTrue(any(x['path']=='bad.js' and x['rule'].endswith('eval-detected') for x in row['findings']),row)
         row=check.bandit(self.source,TOOLS,self.output,self.env,['bad.py'])
         self.assertEqual(row['status'],'FINDINGS',row)
         self.assertTrue(any(x['rule']=='B602' for x in row['findings']))
+
+    def test_inline_sast_ignore_cannot_hide_injection(self):
+        self.file('bad.js','export function unsafe(input) { return eval(input); } // nosemgrep\n')
+        row=check.sast(self.source,TOOLS,self.output,self.env,['bad.js'])
+        self.assertEqual(row['status'],'FINDINGS',row)
+        self.assertTrue(any(r['rule'].endswith('eval-detected') for r in row['findings']),row)
 
     def test_lint_rejects_undefined_symbol(self):
         self.file('bad.js','export const value = neverDefined;\n')
@@ -99,17 +106,17 @@ class FreeChecks(unittest.TestCase):
         (fake/'community-rules/unpinned.yaml').write_text('rules: []\n',encoding='utf-8')
         with self.assertRaises(RuntimeError):check.rule_integrity(fake)
 
-    def test_invalid_actual_semgrep_configuration_is_error(self):
+    def test_invalid_actual_sast_configuration_is_error(self):
         config=self.base/'invalid.yaml';config.write_text('rules: [not-a-rule]\n',encoding='utf-8')
         self.file('good.py','value = 1\n')
-        code,stdout,stderr=check.execute([*check.semgrep_command(TOOLS),'scan','--json','--metrics=off','--disable-version-check','--strict','--config',config,self.source],self.source,self.env,120)
+        code,stdout,stderr=check.execute([*check.scanner_command(TOOLS),'scan','--json','--strict','--config',config,self.source],self.source,self.env,120)
         body=check.parsed(stdout)
         self.assertNotEqual(code,0)
         self.assertEqual(check.status(code,len(body.get('results',[])) if body else 0,len(body.get('errors',[])) if body else 1,valid=bool(body)),'ERROR')
 
-    def test_semgrep_parser_failure_cannot_report_pass(self):
+    def test_sast_parser_failure_cannot_report_pass(self):
         self.file('bad.py','def broken(:\n    pass\n')
-        row=check.semgrep(self.source,TOOLS,self.output,self.env,['bad.py'])
+        row=check.sast(self.source,TOOLS,self.output,self.env,['bad.py'])
         self.assertEqual(row['status'],'ERROR',row)
 
     def test_actual_timeout_cannot_report_pass(self):
@@ -163,5 +170,31 @@ class FreeChecks(unittest.TestCase):
             row=check.functional(self.source,TOOLS,self.output,self.env)
         self.assertEqual(row['status'],'ERROR')
         self.assertEqual(row['uncollected_failed_files'],['failed.test.ts'])
+
+    def test_public_anon_keys_and_private_placeholders_are_valid_examples(self):
+        from env_credentials import scan
+        import base64
+        payload=base64.urlsafe_b64encode(json.dumps({'role':'anon'}).encode()).decode().rstrip('=')
+        self.file('.env.example','SUPABASE_SERVICE_ROLE_KEY=YOUR_SUPABASE_SERVICE_ROLE_KEY\nAIMC_SERVICE_TOKEN=""\nPIT_SERVICE_TOKEN=${PIT_TOKEN}\nVITE_SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiJ9.'+payload+'.signature\n')
+        self.assertEqual(scan(self.source,['.env.example'])['status'],'PASS')
+
+    def test_privileged_key_and_interservice_literals_are_blocked_without_value_export(self):
+        from env_credentials import scan
+        import base64
+        payload=base64.urlsafe_b64encode(json.dumps({'role':'service_role'}).encode()).decode().rstrip('=')
+        token='eyJhbGciOiJIUzI1NiJ9.'+payload+'.syntheticSignature'
+        self.file('.env.example','VITE_SUPABASE_ANON_KEY='+token+'\nAIMC_SERVICE_TOKEN='+('ab12'*8)+'\nPIT_SERVICE_TOKEN='+('cd34'*8)+'\n')
+        row=scan(self.source,['.env.example'])
+        self.assertEqual(row['status'],'FINDINGS')
+        self.assertEqual(len(row['findings']),3)
+        self.assertNotIn(token,json.dumps(row))
+        self.assertNotIn('ab12'*8,json.dumps(row))
+
+    def test_modern_server_key_and_malformed_environment_cannot_pass(self):
+        from env_credentials import scan
+        self.file('.env.production','VITE_PUBLIC_KEY=sb_secret_syntheticFixtureOnly\n')
+        self.assertEqual(scan(self.source,['.env.production'])['status'],'FINDINGS')
+        self.file('.env.production','AIMC_SERVICE_TOKEN="unterminated\n')
+        self.assertEqual(scan(self.source,['.env.production'])['status'],'ERROR')
 
 if __name__=='__main__':unittest.main(verbosity=2)

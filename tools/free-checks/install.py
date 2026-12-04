@@ -63,26 +63,21 @@ def main():
     if platform.machine().lower() not in ('amd64','x86_64'):raise RuntimeError('This pinned proposal supports x64 runners only')
     key='windows_x64' if os.name=='nt' else 'linux_x64' if sys.platform.startswith('linux') else None
     if not key:raise RuntimeError('This pinned proposal supports Windows/Linux only')
-    native=lock['semgrep_native']['assets'][key]
-    wheel=download(native['url'],native['sha256'])
-    with zipfile.ZipFile(io.BytesIO(wheel)) as archive:
-        for member in archive.infolist():
-            rel=PurePosixPath(member.filename)
-            native_file=rel.name in ('semgrep-core','semgrep-core.exe') or rel.suffix=='.dll' or '.so' in rel.name
-            if not member.is_dir() and native_file:
-                # manylinux wheels use $ORIGIN-relative semgrep.libs directories.
-                # Preserve that native library layout instead of flattening it.
-                anchor=next((i for i,part in enumerate(rel.parts) if part=='semgrep' or part.endswith('.libs')),None)
-                if anchor is None:raise RuntimeError('Unexpected native wheel layout')
-                relative=PurePosixPath(*rel.parts[anchor:])
-                if '..' in relative.parts:raise RuntimeError('Unsafe native wheel path')
-                target=tools/relative;target.parent.mkdir(parents=True,exist_ok=True)
-                target.write_bytes(archive.read(member));target.chmod(0o755)
-            elif '.dist-info/' in member.filename and ('/licenses/' in member.filename or rel.name.startswith('LICENSE')) and not member.is_dir():
-                target=tools/'semgrep/licenses'/rel.name;target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes(archive.read(member))
-    native_binary=tools/'semgrep/bin'/('semgrep-core.exe' if os.name=='nt' else 'semgrep-core')
-    if not native_binary.is_file():raise RuntimeError('Pinned wheel did not provide the required native scanner')
-    subprocess.run([str(native_binary),'-version'],check=True)
+    native=lock['opengrep']['assets'][key]
+    directory=tools/'opengrep';directory.mkdir(exist_ok=True)
+    binary=directory/('opengrep.exe' if os.name=='nt' else 'opengrep')
+    data=download(native['url'],native['sha256'])
+    if os.name=='nt':
+        with zipfile.ZipFile(io.BytesIO(data)) as archive:
+            for member in archive.infolist():
+                relative=PurePosixPath(member.filename)
+                if relative.is_absolute() or '..' in relative.parts:raise ValueError('Unsafe native archive path')
+                if not member.is_dir() and relative.suffix in ('.exe','.dll'):
+                    (directory/relative.name).write_bytes(archive.read(member))
+    else:
+        binary.write_bytes(data);binary.chmod(0o755)
+    version=subprocess.run([str(binary),'--version'],check=True,capture_output=True,text=True).stdout.strip()
+    if version!=lock['opengrep']['version']:raise RuntimeError('Unexpected native SAST engine version')
     asset=lock['gitleaks']['assets'][key]
     data=download(asset['url'],asset['sha256'])
     directory=tools/'gitleaks';directory.mkdir(exist_ok=True)

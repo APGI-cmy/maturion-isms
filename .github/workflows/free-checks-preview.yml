@@ -35,7 +35,7 @@ jobs:
         run: echo "APGI_FREE_CHECKS_TOOLS=$RUNNER_TEMP/isms-free-checks-tools" >> "$GITHUB_ENV"
       - name: Install pinned free tools outside the source tree
         run: python tools/free-checks/install.py --tools "$APGI_FREE_CHECKS_TOOLS"
-      - name: Probe native scanner profiles with a fixed 20-scan bound
+      - name: Probe OpenGrep detector profiles with a fixed 20-scan bound
         id: scanner-probes
         run: python tools/free-checks/probe_scanner.py --tools "$APGI_FREE_CHECKS_TOOLS" --output "$RUNNER_TEMP/scanner-probes.json"
       - name: Prove clean, bad and unavailable-tool cases
@@ -68,9 +68,10 @@ jobs:
           path: |
             ${{ runner.temp }}/scanner-probes.json
             ${{ runner.temp }}/free-checks-results/summary.json
-            ${{ runner.temp }}/free-checks-results/semgrep.json
+            ${{ runner.temp }}/free-checks-results/sast.json
             ${{ runner.temp }}/free-checks-results/bandit.json
             ${{ runner.temp }}/free-checks-results/gitleaks.json
+            ${{ runner.temp }}/free-checks-results/credential_examples.json
             ${{ runner.temp }}/free-checks-results/eslint.json
             ${{ runner.temp }}/free-checks-results/typescript.json
             ${{ runner.temp }}/free-checks-results/dependencies.json

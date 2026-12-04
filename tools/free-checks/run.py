@@ -84,12 +84,12 @@ def toolpaths(tools):
     scripts=tools/'tools-python'/('Scripts' if os.name=='nt' else 'bin')
     extension='.exe' if os.name=='nt' else ''
     node=os.environ.get('APGI_FREE_CHECKS_NODE') or shutil.which('node')
-    return {'semgrep':scripts/('semgrep'+extension),'bandit':scripts/('bandit'+extension),'pip_audit':scripts/('pip-audit'+extension),'python':scripts/('python'+extension),'node':node or 'missing-node','eslint':tools/'tools-node/node_modules/eslint/bin/eslint.js','tsc':tools/'tools-node/node_modules/typescript/bin/tsc','gitleaks':tools/'gitleaks'/('gitleaks'+extension)}
+    return {'sast':tools/'opengrep'/('opengrep'+extension),'bandit':scripts/('bandit'+extension),'pip_audit':scripts/('pip-audit'+extension),'python':scripts/('python'+extension),'node':node or 'missing-node','eslint':tools/'tools-node/node_modules/eslint/bin/eslint.js','tsc':tools/'tools-node/node_modules/typescript/bin/tsc','gitleaks':tools/'gitleaks'/('gitleaks'+extension)}
 
-def semgrep_command(tools):
-    return [sys.executable,HERE/'native_semgrep.py','--tools',tools]
+def scanner_command(tools):
+    return [toolpaths(tools)['sast']]
 
-def semgrep(root,tools,out,env,paths=None):
+def sast(root,tools,out,env,paths=None):
     count=rule_integrity(tools)
     selected=paths or [p.relative_to(root).as_posix() for p in root.rglob('*') if p.is_file() and p.suffix in SCOPE['source_extensions']]
     syntax_errors=[]
@@ -107,18 +107,24 @@ def semgrep(root,tools,out,env,paths=None):
         else:
             syntax_errors.extend(dict(e,path=clean_path(e['path'],root)) for e in syntax['errors'])
         syntax_input.unlink()
-    args=[*semgrep_command(tools),'scan','--strict','--error','--metrics=off','--disable-version-check','--no-git-ignore','--max-target-bytes=0','--timeout=20','--timeout-threshold=0','--json','--config',tools/'community-rules',root]
+    args=[*scanner_command(tools),'scan','--strict','--error','--disable-nosem','--max-target-bytes=0','--timeout=20','--timeout-threshold=0','--json','--config',tools/'community-rules',root]
     code,stdout,stderr=execute(args,root,env,600)
     body=parsed(stdout)
-    valid=isinstance(body,dict) and isinstance(body.get('results'),list) and isinstance(body.get('errors'),list) and body.get('version')=='1.188.0'
+    valid=isinstance(body,dict) and isinstance(body.get('results'),list) and isinstance(body.get('errors'),list) and body.get('version')=='2.1.0'
     found=[]
     for r in body.get('results',[]) if valid else []:
         found.append({'path':clean_path(r['path'],root),'line':r['start']['line'],'rule':r['check_id'],'severity':r['extra'].get('severity')})
     scanned=[clean_path(p,root) for p in body.get('paths',{}).get('scanned',[])] if valid else []
     errors=[{'type':e.get('type',[None])[0] if isinstance(e.get('type'),list) else e.get('type'),'code':e.get('code'),'path':clean_path(e['path'],root) if e.get('path') else None} for e in body.get('errors',[]) if isinstance(e,dict)] if valid else []
     missing=sorted(set(paths or [])-set(scanned))
-    row={'check':'semgrep','status':status(code,len(found),len(errors)+len(missing)+len(syntax_errors),valid),'exit_code':code,'findings':found,'errors':errors,'syntax_errors':syntax_errors,'rule_files':count,'scanned_files':len(scanned),'unscanned_expected_files':missing,'complete_expected_source':not missing and not syntax_errors and not errors,'metadata_only_report':True}
-    if not valid:row['diagnostic']='No valid complete Semgrep JSON report; scanner output withheld from distributable report.'
+    skipped_rules=body.get('skipped_rules',[]) if valid else []
+    skipped_count=len(skipped_rules) if isinstance(skipped_rules,list) else 1
+    ignored=sum(bool(r.get('extra',{}).get('is_ignored')) for r in body.get('results',[])) if valid else 0
+    # OpenGrep includes ignored matches in JSON but can exit zero. Our policy blocks
+    # those matches too; other zero/findings contradictions remain errors.
+    policy_code=1 if code==0 and found and ignored==len(found) else code
+    row={'check':'sast','engine':'OpenGrep','engine_version':body.get('version') if valid else None,'status':status(policy_code,len(found),len(errors)+len(missing)+len(syntax_errors)+skipped_count,valid),'exit_code':code,'policy_exit_code':policy_code,'engine_ignored_matches_blocked':ignored,'findings':found,'errors':errors,'syntax_errors':syntax_errors,'rule_files':count,'skipped_rule_count':skipped_count,'scanned_files':len(scanned),'unscanned_expected_files':missing,'complete_expected_source':not missing and not syntax_errors and not errors and not skipped_count,'metadata_only_report':True}
+    if not valid:row['diagnostic']='No valid complete OpenGrep JSON report; scanner output withheld from distributable report.'
     return row
 
 def bandit(root,tools,out,env,paths=None):
@@ -262,6 +268,7 @@ def run(root,tools,out,suite):
     env=environment(tools)
     names,excluded=tracked(root)
     rows=[]
+    from env_credentials import scan as credential_examples
     with tempfile.TemporaryDirectory(prefix='isms-free-source-',dir=out) as temporary:
         snapshot=Path(temporary)
         (snapshot/'.semgrepignore').write_text('',encoding='utf-8')
@@ -269,7 +276,7 @@ def run(root,tools,out,suite):
             dest=snapshot/name;dest.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(root/name,dest)
         selected={'all','security'}
         calls=[]
-        if suite in selected:calls+=[('semgrep',lambda:semgrep(snapshot,tools,out,env,names)),('bandit',lambda:bandit(snapshot,tools,out,env,names)),('gitleaks',lambda:secrets(root,tools,out,env))]
+        if suite in selected:calls+=[('sast',lambda:sast(snapshot,tools,out,env,names)),('bandit',lambda:bandit(snapshot,tools,out,env,names)),('gitleaks',lambda:secrets(root,tools,out,env)),('credential_examples',lambda:credential_examples(root))]
         if suite in ('all','quality','lint'):calls+=[('eslint',lambda:eslint(snapshot,tools,out,env,names))]
         if suite in ('all','quality','types'):calls+=[('typescript',lambda:typecheck(root,tools,out,env))]
         if suite in ('all','dependencies'):calls+=[('dependencies',lambda:dependencies(root,tools,out,env))]

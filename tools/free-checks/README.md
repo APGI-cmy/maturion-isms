@@ -2,14 +2,15 @@
 
 This is an evaluation candidate. It does not change CodeQL, repository visibility, ownership,
 billing, rulesets, or deployments. Product fixes and test-runner compatibility changes in the
-remediation candidate are separately described below. The preview runs only on the two
+remediation candidate are separately described below. The preview runs only on the named
 dedicated proposal/remediation branches or manual dispatch. It is not a required merge check yet.
 
 ## Components
 
-- Semgrep Community Edition1.188.0 native OSS executable, forced to `--oss-only`, with430 pinned JS/TS/Python
-  security-rule files. Rules are downloaded to an external internal-use cache at immutable
-  sourcea5ad1714f00c9f7fde980cab0ea1d6dc6d414fd2, and every file hash is verified.
+- OpenGrep 2.1.0 native executable, hash-pinned on Windows and Linux, with the same 430
+  immutable Semgrep community security-rule files. No account, paid engine, remote registry
+  configuration or Python MCP stack is used. The SAST report is `sast.json` and records the
+  actual engine/version. Rules stay in an external internal-use cache and every hash is checked.
 - Python AST and TypeScript parser syntax checks supplement the security scanner's tolerant
   parser. Partial parses, missing coverage and syntax/configuration errors cannot produce PASS.
 - Bandit1.9.4 scans the exact selected Python file set, including `.github`. No `nosec`
@@ -18,7 +19,7 @@ dedicated proposal/remediation branches or manual dispatch. It is not a required
 - Gitleaks CLI8.30.1 checks complete reachable Git history. A shallow checkout is an error.
   Raw match/secret values are never included in the distributable report.
 - ESLint9.39.1 with TypeScript-ESLint8.74.0 and TypeScript5.9.3 provides real lint and project
-  checks. Existing root placeholders are replaced by actual commands; no product code is fixed.
+  checks. The checker reports findings without rewriting product code.
 - pnpm9.12.0/npm audits scan the active workspace and standalone Node lockfiles. Their
   counts can overlap and must not be summed as distinct vulnerabilities. pip-audit2.10.1 checks
   wheel-only resolutions of the two ranged Python requirements. Those resolutions are possible
@@ -28,11 +29,9 @@ dedicated proposal/remediation branches or manual dispatch. It is not a required
   incomplete counters and live/infrastructure-dependent cases remain visible. Browser journeys
   and other Vitest configurations are not automatically covered by the root suite.
 
-The vendor experimental native CLI is invoked through its own documented-in-source argv[0]
-dispatch, avoiding the unused Python MCP-server/wcmatch dependency stack. This packaging
-choice needs independent review before adoption. The wheel and every extracted rule are
-hash-pinned; there is no paid engine or Python fallback. pip26.3 is pinned in the isolated
-Python tool environment. Binary dependencies are not attested by a Python package audit.
+The native executable and all rule files are hash-pinned. This packaging choice and engine
+change need independent review before adoption. Binary dependencies are not attested by a
+Python package audit; the Python/Node tool environments are audited separately.
 
 ## Local use
 
@@ -107,3 +106,32 @@ The root suite uses Vitest 4.1.12 and the supported maxWorkers option. Security 
 The transitive postcss-selector-parser floor is declared in both package.json (pinned pnpm 9 compatibility) and pnpm-workspace.yaml (newer pnpm configuration). Frozen installation and actual advisory results are verified; no advisory ignore list is used.
 
 The root React test dependencies and four jsdom annotations restore previously uncollected browser-component tests. The adapter test timeout uses the Vitest 4 options position; its assertions are unchanged. Functional checks reject failed/empty file collection and mismatches between reported totals and collected assertions.
+
+## 4 December scanner correction and credential verification
+
+The former experimental native Semgrep Linux path missed the required JavaScript eval
+fixture in all 20 bounded reproduction scans, although it listed the file as scanned and
+reported no errors. Serial execution and disabled optimisations did not correct it. That
+engine is replaced rather than retried into acceptance; its failed evidence and installer
+hashes remain available in Git history and the previous review package.
+
+OpenGrep is tested against the unchanged pinned rule set and the same JS/Python fixtures,
+with twenty fixed scans (normal and serial profiles). All attempts remain in the report;
+any miss blocks the full source scan. There is no retry-until-pass policy. Invalid config,
+parser errors, omitted selected files, skipped rules and malformed reports remain errors.
+
+Inline `nosemgrep` findings remain blocking. OpenGrep may label these results ignored and
+exit zero even with `--disable-nosem`; the adapter records the raw exit and converts this
+known all-ignored result case to policy FINDINGS. Other zero-exit/findings contradictions
+remain ERROR. No ignored result is converted to PASS.
+
+A separate `credential_examples.json` check covers tracked environment files for the three
+confirmed private variable names, service_role JWT claims and modern server-key prefixes.
+Only explicit placeholders/references or empty private example values are accepted. This
+prevents recurrence of the example-file exposures; it does not replace full-history Gitleaks
+or establish that historical credentials are revoked. No credential value is exported.
+
+Credential validation and any live retirement are separate. No provider security setting,
+legacy-key enablement, JWT signing key, billing setting, CodeQL setting or production secret
+is changed by these source checks. Native executable dependencies are hash-verified, not
+attested by the Python/Node package audit. Independent review remains required.

@@ -454,17 +454,17 @@
       }
     }
   },
-  "semgrep_native": {
-    "version": "1.188.0",
-    "mode": "Vendor experimental native CLI; same pinned OSS executable, no Python MCP/wcmatch installation",
+  "opengrep": {
+    "version": "2.1.0",
+    "release": "https://github.com/opengrep/opengrep/releases/tag/v2.1.0",
     "assets": {
       "windows_x64": {
-        "url": "https://files.pythonhosted.org/packages/cb/46/e083e069c1257b7b3eb6e35b26e4f31cf10323c07fc53f269cf9f3888313/semgrep-1.188.0-cp310.cp311.cp312.cp313.cp314.py310.py311.py312.py313.py314-none-win_amd64.whl",
-        "sha256": "0dbff156fc6212c4d9975927c03b986fb61c1d04b1df15058977fb0e8ee9a6d9"
+        "url": "https://github.com/opengrep/opengrep/releases/download/v2.1.0/opengrep_windows_x86.zip",
+        "sha256": "de250811f7209619e4fdafff55e5f13cb24a70c9cb0ea86435c2c92393ea04ab"
       },
       "linux_x64": {
-        "url": "https://files.pythonhosted.org/packages/ed/65/715c17c2935bb772091052a06addcf49988391eaebb6bf3375fb4ad41fe7/semgrep-1.188.0-cp310.cp311.cp312.cp313.cp314.py310.py311.py312.py313.py314-none-manylinux_2_34_x86_64.whl",
-        "sha256": "3f735055464fd2d3737b479d4e965d47e93803c59c872678efce552e84c69d9f"
+        "url": "https://github.com/opengrep/opengrep/releases/download/v2.1.0/opengrep_linux_x86",
+        "sha256": "d6a68a84c01a3d8ee933f60847decf1b4d0fd7791a26833b32b95922baf28974"
       }
     }
   }
