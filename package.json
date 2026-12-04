@@ -10,8 +10,9 @@
     "test:mat:red": "vitest run --config vitest.config.ts",
     "supabase:mmm:set-secrets": "powershell -ExecutionPolicy Bypass -File scripts/setup-mmm-edge-secrets.ps1",
     "supabase:mmm:validate-ai-linkage": "powershell -ExecutionPolicy Bypass -File scripts/validate-mmm-ai-linkage.ps1",
-    "lint": "echo 'Linting placeholder - to be configured with eslint/biome'",
-    "type-check": "echo 'Type checking placeholder - to be configured with tsc'"
+    "lint": "python tools/free-checks/run.py --suite lint",
+    "type-check": "python tools/free-checks/run.py --suite types",
+    "check:free": "python tools/free-checks/run.py"
   },
   "keywords": [
     "monorepo",
@@ -26,23 +27,26 @@
   },
   "dependencies": {
     "@maturion/ai-centre": "workspace:*",
-    "@supabase/supabase-js": "^2.98.0"
+    "@supabase/supabase-js": "2.99.0"
   },
   "devDependencies": {
-    "@testing-library/react": "^16.3.2",
-    "@types/node": "^22.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@types/node": "^22.20.7",
     "jsdom": "^29.1.1",
-    "playwright": "^1.60.0",
-    "typescript": "^5.3.3",
-    "vitest": "^3.0.0"
+    "playwright": "^1.65.2",
+    "typescript": "^5.9.3",
+    "vitest": "4.1.12",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "react-router-dom": "7.18.5",
+    "@tanstack/react-query": "5.108.4"
   },
   "overrides": {
     "rollup": ">=4.59.0"
   },
   "pnpm": {
     "overrides": {
-      "rollup": ">=4.59.0",
-      "esbuild": ">=0.25.0"
+      "postcss-selector-parser@<6.1.5": "6.1.6"
     }
   }
 }

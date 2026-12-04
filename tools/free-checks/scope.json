@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "source_extensions": [
+    ".js",
+    ".jsx",
+    ".mjs",
+    ".cjs",
+    ".ts",
+    ".tsx",
+    ".mts",
+    ".cts",
+    ".py"
+  ],
+  "excluded_directory_names": [
+    "node_modules",
+    ".git",
+    "dist",
+    "build",
+    "coverage",
+    "__pycache__"
+  ],
+  "exclusion_reason": "Vendored dependencies are audited separately; generated build/coverage/cache outputs are not first-party source. Legacy modules and existing tests are included.",
+  "typecheck_projects": [
+    "api/tsconfig.json",
+    "packages/ai-centre/tsconfig.json",
+    "apps/isms-portal/tsconfig.json",
+    "apps/isms-portal/tsconfig.node.json",
+    "apps/mmm/tsconfig.json",
+    "apps/maturion-maturity-legacy/tsconfig.json",
+    "modules/mat/frontend/tsconfig.json",
+    "modules/mat/frontend/tsconfig.node.json",
+    "apps/maturion-maturity-legacy/tsconfig.app.json",
+    "apps/maturion-maturity-legacy/tsconfig.node.json"
+  ],
+  "python_requirements": [
+    "apps/mat-ai-gateway/requirements.txt",
+    "apps/pit/Legacy/requirements.txt"
+  ],
+  "node_lockfiles": [
+    "pnpm-lock.yaml",
+    "apps/pit/Legacy/package-lock.json",
+    "mcp-servers/agent-bootstrap/package-lock.json"
+  ],
+  "functional_tests": "Existing root Vitest suite; separately observed with external provider credentials removed and a Node network guard. No test assertions or test configuration are weakened.",
+  "not_equivalent_to_codeql": "Community rules do not reproduce every CodeQL query, dataflow capability, native alert/triage view or merge-rule integration. No native SARIF upload is attempted.",
+  "retired_duplicate_locks": {
+    "files": [
+      "package-lock.json",
+      "apps/isms-portal/package-lock.json",
+      "modules/mat/frontend/package-lock.json"
+    ],
+    "reason": "pnpm-lock.yaml is the root packageManager/deployment authority for these workspace applications. The old npm locks omitted workspace dependencies or represented obsolete graphs. They remain available in Git history; separate npm MCP/PIT packages retain audited npm locks."
+  }
+}

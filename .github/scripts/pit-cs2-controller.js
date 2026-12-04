@@ -167,7 +167,7 @@ function validateRegister(register) {
 
 function parseRegister(body) {
   if (!body || !body.includes(REGISTER_MARKER)) return null;
-  const match = body.match(/<!-- pit-cs2-work-register:v1 -->\s*```json\s*([\s\S]*?)\s*```/);
+  const match = body.match(new RegExp('<!-- pit-cs2-work-register:v1 -->\\s*```json\\s*([\\s\\S]*?)\\s*```'));
   if (!match) throw new Error('PIT work-register marker does not contain JSON.');
   return validateRegister(JSON.parse(match[1]));
 }
@@ -929,7 +929,7 @@ function renderControllerState(state) {
 
 function parseControllerState(body) {
   if (!body || !body.includes(CONTROLLER_STATE_MARKER)) return null;
-  const match = body.match(/<!-- pit-cs2-safety-state:v1 -->\s*```json\s*([\s\S]*?)\s*```/);
+  const match = body.match(new RegExp('<!-- pit-cs2-safety-state:v1 -->\\s*```json\\s*([\\s\\S]*?)\\s*```'));
   if (!match) throw new Error('PIT controller-state marker does not contain JSON.');
   const state = JSON.parse(match[1]);
   const validation = validateControllerState(state);

@@ -1,6 +1,9 @@
+import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
+  // Root browser-component tests exercise MMM and mock this same canonical alias.
+  resolve: { alias: { '@': fileURLToPath(new URL('./apps/mmm/src/', import.meta.url)) } },
   test: {
     include: [
       'modules/mat/tests/**/*.test.ts',

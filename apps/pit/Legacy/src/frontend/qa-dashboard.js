@@ -4,6 +4,14 @@
 (function() {
   'use strict';
 
+  // Encode untrusted report text for both HTML text and quoted attributes.
+  function escapeHTML(value) {
+    return String(value ?? '').replace(/[&<>"']/g, character => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    })[character]);
+  }
+
+
   // QA State
   const qaState = {
     lastRun: null,
@@ -295,10 +303,10 @@
           ${test.passed ? '✅' : '❌'}
         </div>
         <div class="qa-test-content">
-          <div class="qa-test-id">${test.id}</div>
-          <div class="qa-test-name">${test.name}</div>
-          <div class="qa-test-description">${test.description}</div>
-          <span class="qa-test-category ${test.category}">${getCategoryLabel(test.category)}</span>
+          <div class="qa-test-id">${escapeHTML(test.id)}</div>
+          <div class="qa-test-name">${escapeHTML(test.name)}</div>
+          <div class="qa-test-description">${escapeHTML(test.description)}</div>
+          <span class="qa-test-category ${escapeHTML(test.category)}">${escapeHTML(getCategoryLabel(test.category))}</span>
         </div>
       </div>
     `).join('');
@@ -339,7 +347,7 @@
     if (!actionsList) return;
 
     // Group by category
-    const byCategory = {};
+    const byCategory = Object.create(null);
     failedTests.forEach(test => {
       if (!byCategory[test.category]) {
         byCategory[test.category] = [];
@@ -349,9 +357,9 @@
 
     actionsList.innerHTML = Object.entries(byCategory).map(([category, tests]) => `
       <div class="qa-action-item">
-        <div class="qa-action-title">${getCategoryLabel(category)}: ${tests.length} issue(s)</div>
+        <div class="qa-action-title">${escapeHTML(getCategoryLabel(category))}: ${tests.length} issue(s)</div>
         <ul class="qa-action-steps">
-          ${tests.slice(0, 3).map(test => `<li>${test.name}</li>`).join('')}
+          ${tests.slice(0, 3).map(test => `<li>${escapeHTML(test.name)}</li>`).join('')}
           ${tests.length > 3 ? `<li><em>...and ${tests.length - 3} more</em></li>` : ''}
         </ul>
       </div>

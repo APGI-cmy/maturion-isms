@@ -125,7 +125,9 @@ server.tool(
       };
     }
 
-    const contractRelPath = AGENT_CONTRACT_PATHS[agentId];
+    const contractRelPath = Object.hasOwn(AGENT_CONTRACT_PATHS, agentId)
+      ? AGENT_CONTRACT_PATHS[agentId]
+      : undefined;
     if (!contractRelPath) {
       return {
         content: [

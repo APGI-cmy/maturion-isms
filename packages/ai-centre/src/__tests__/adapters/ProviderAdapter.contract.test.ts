@@ -230,6 +230,7 @@ describe('ProviderAdapter contract tests', () => {
       it(
         // GRS-005 | AAD §9.2
         "healthCheck() completes within 5000ms",
+        { timeout: 6000 },
         async () => {
           const start = Date.now();
 
@@ -238,7 +239,6 @@ describe('ProviderAdapter contract tests', () => {
           const elapsed = Date.now() - start;
           expect(elapsed).toBeLessThanOrEqual(5000);
         },
-        { timeout: 6000 },
       );
 
       it(

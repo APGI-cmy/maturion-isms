@@ -1,3 +1,4 @@
+import { checkoutRedirectUrl } from '@/lib/checkoutRedirect';
 
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -69,7 +70,7 @@ export const CheckoutForm = ({
 
       if (data?.url) {
         // Redirect to Stripe Checkout
-        window.location.href = data.url;
+        window.location.href = checkoutRedirectUrl(data.url);
       }
     } catch (error: any) {
       console.error('Checkout error:', error);

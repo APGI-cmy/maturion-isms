@@ -4,6 +4,14 @@
 (function() {
   'use strict';
 
+  // Encode untrusted report text for both HTML text and quoted attributes.
+  function escapeHTML(value) {
+    return String(value ?? '').replace(/[&<>"']/g, character => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    })[character]);
+  }
+
+
   // State and persistence management
   window.appState = {
     user: null,
@@ -153,7 +161,7 @@
       reportDisplay.innerHTML = `
         <div class="filter-card" style="background: #fee; border-left: 4px solid #ef4444;">
           <h3 style="color: #991b1b; margin-top: 0;">Error Running Health Check</h3>
-          <p style="color: #7f1d1d;">${error.message}</p>
+          <p style="color: #7f1d1d;">${escapeHTML(error.message)}</p>
           <p style="color: #7f1d1d; margin-bottom: 0;">Please ensure the QA system is properly configured and accessible.</p>
         </div>
       `;
@@ -176,20 +184,20 @@
           <h3 style="color: ${status === 'GREEN' ? '#065f46' : '#991b1b'}; margin: 0;">
             ${statusIcon} QA Status: ${status}
           </h3>
-          <span style="color: #64748b; font-size: 0.875rem;">${report.timestamp || 'Unknown'}</span>
+          <span style="color: #64748b; font-size: 0.875rem;">${escapeHTML(report.timestamp || 'Unknown')}</span>
         </div>
         <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 16px;">
           <div>
             <div style="font-size: 0.75rem; color: #64748b; text-transform: uppercase;">Total Checks</div>
-            <div style="font-size: 1.5rem; font-weight: bold; color: #1e293b;">${summary.total}</div>
+            <div style="font-size: 1.5rem; font-weight: bold; color: #1e293b;">${escapeHTML(summary.total)}</div>
           </div>
           <div>
             <div style="font-size: 0.75rem; color: #64748b; text-transform: uppercase;">Passed</div>
-            <div style="font-size: 1.5rem; font-weight: bold; color: #10b981;">${summary.passed}</div>
+            <div style="font-size: 1.5rem; font-weight: bold; color: #10b981;">${escapeHTML(summary.passed)}</div>
           </div>
           <div>
             <div style="font-size: 0.75rem; color: #64748b; text-transform: uppercase;">Failed</div>
-            <div style="font-size: 1.5rem; font-weight: bold; color: #ef4444;">${summary.failed}</div>
+            <div style="font-size: 1.5rem; font-weight: bold; color: #ef4444;">${escapeHTML(summary.failed)}</div>
           </div>
         </div>
         <p style="margin: 0; color: ${status === 'GREEN' ? '#065f46' : '#991b1b'};">
@@ -209,7 +217,7 @@
         html += `
           <details class="filter-card" style="margin-bottom: 12px;" ${categoryFailed > 0 ? 'open' : ''}>
             <summary style="cursor: pointer; font-weight: bold; padding: 8px; background: #f1f5f9; border-radius: 4px;">
-              ${category} (${categoryPassed}/${results.length} passed)
+              ${escapeHTML(category)} (${categoryPassed}/${results.length} passed)
             </summary>
             <div style="padding: 12px 8px;">
         `;
@@ -223,9 +231,9 @@
               <div style="display: flex; align-items: start; gap: 8px;">
                 <span style="color: ${checkColor}; font-weight: bold;">${checkIcon}</span>
                 <div style="flex: 1;">
-                  <div style="font-weight: 500; color: #1e293b;">${check.id}: ${check.name}</div>
-                  <div style="font-size: 0.875rem; color: #64748b; margin-top: 4px;">${check.message}</div>
-                  <div style="font-size: 0.75rem; color: #94a3b8; margin-top: 4px;">Severity: ${check.severity.toUpperCase()}</div>
+                  <div style="font-weight: 500; color: #1e293b;">${escapeHTML(check.id)}: ${escapeHTML(check.name)}</div>
+                  <div style="font-size: 0.875rem; color: #64748b; margin-top: 4px;">${escapeHTML(check.message)}</div>
+                  <div style="font-size: 0.75rem; color: #94a3b8; margin-top: 4px;">Severity: ${escapeHTML(check.severity.toUpperCase())}</div>
                 </div>
               </div>
             </div>

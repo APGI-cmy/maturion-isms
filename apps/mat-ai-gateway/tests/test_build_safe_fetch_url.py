@@ -55,14 +55,14 @@ def _make_stub(name: str, **attrs) -> types.ModuleType:
 def _install_stubs():
     """
     Install lightweight stubs for production deps that are not available in
-    the test/CI environment (PyPDF2 and openai).  All other dependencies
+    the test/CI environment (pypdf and openai).  All other dependencies
     (fastapi, httpx, docx, pydantic) are genuinely installed and must NOT be
     stubbed to avoid corrupting the shared test session.
     """
-    # PyPDF2 — only PdfReader is referenced at import time
-    if "PyPDF2" not in sys.modules:
-        pypdf2 = _make_stub("PyPDF2", PdfReader=type("PdfReader", (), {}))
-        sys.modules["PyPDF2"] = pypdf2
+    # pypdf — only PdfReader is referenced at import time
+    if "pypdf" not in sys.modules:
+        pypdf2 = _make_stub("pypdf", PdfReader=type("PdfReader", (), {}))
+        sys.modules["pypdf"] = pypdf2
 
     # openai — only OpenAI class is referenced at import time
     if "openai" not in sys.modules:

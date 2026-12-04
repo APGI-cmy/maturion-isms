@@ -1,3 +1,4 @@
+/** @vitest-environment jsdom */
 /**
  * QA-to-Red: Organisation-context mixed-document ingestion (issue #2025, PR #2026, task #2027).
  *
