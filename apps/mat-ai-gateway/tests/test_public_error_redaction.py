@@ -29,7 +29,15 @@ def test_upload_extraction_does_not_return_internal_exception(test_client, monke
     app.include_router(routes.router)
     with TestClient(app) as client:
         for url in ['/api/upload/framework-source', '/api/upload/evidence']:
-            response = client.post(url, data={'document_role':'evidence','organisation_id':'fixture-org','user_id':'fixture-user'}, files={'file':('fixture.pdf',b'fixture','application/pdf')})
+            response = client.post(
+                url,
+                data={
+                    'document_role': 'evidence',
+                    'organisation_id': 'fixture-org',
+                    'user_id': 'fixture-user',
+                },
+                files={'file': ('fixture.pdf', b'fixture', 'application/pdf')},
+            )
             assert response.status_code == 200
             assert response.json()['metadata']['extraction_error'] == 'Document text extraction failed.'
             assert 'synthetic-private-diagnostic' not in response.text

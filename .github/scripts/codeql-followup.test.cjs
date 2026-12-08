@@ -49,7 +49,9 @@ test('PIT project names create option text and cannot become markup', async () =
     dom.window.document.querySelector('input').value = injected;
     Object.assign(dom.window, {projectsUpsert(){},projectsPopulateSelectors(){},renderProjectHierarchy(){},closeProjectSetup(){},navigateTo(){}});
     const html = fs.readFileSync(path.join(root,'apps/pit/Legacy/src/frontend/index.html'),'utf8');
-    const script = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script\s*>/gi)].map(match=>match[1]).join('\n');
+    const sourceDocument = new JSDOM(html);
+    const script = [...sourceDocument.window.document.scripts].map(node=>node.textContent).join('\n');
+    sourceDocument.window.close();
     vm.runInContext(declaration('inline.js','saveProject',script)+'\nsaveProject();',dom.getInternalVMContext());
     assert.equal(dom.window.document.querySelector('img,[onerror]'), null);
     const option = dom.window.document.querySelector('select option');

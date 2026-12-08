@@ -668,7 +668,7 @@ class DocumentParser:
                 "document_url": document_url,
                 "tenant_id": tenant_id,
             }
-        except Exception as exc:
+        except Exception:
             logger.exception("DocumentParser.parse failed for tenant=%s", tenant_id)
             return {
                 "status": "failed",
