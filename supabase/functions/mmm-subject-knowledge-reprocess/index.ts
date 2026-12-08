@@ -1,3 +1,4 @@
+import { getSupabaseServerKey } from '../_shared/supabase-keys.ts';
 /**
  * Supabase Edge Function: mmm-subject-knowledge-reprocess
  *
@@ -29,7 +30,7 @@ import {
 } from '../_shared/mmm-subject-knowledge-resource-budget.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL') ?? '';
-const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
+const SUPABASE_SERVICE_ROLE_KEY = getSupabaseServerKey();
 const AI_GATEWAY_URL = (Deno.env.get('AI_GATEWAY_URL') ?? '').replace(/\/+$/, '');
 const KUC_BASE_URL = (Deno.env.get('KUC_BASE_URL') ?? '').replace(/\/+$/, '');
 

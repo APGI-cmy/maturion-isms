@@ -1,3 +1,4 @@
+import { getSupabaseServerKey } from '../_shared/supabase-keys.ts';
 /**
  * Supabase Edge Function: mmm-upload-evidence
  *
@@ -34,7 +35,7 @@ import { corsHeaders, jsonResponse, validateJWT } from '../_shared/mmm-auth.ts';
 import { uploadToKuc } from '../_shared/mmm-kuc-client.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL') ?? '';
-const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
+const SUPABASE_SERVICE_ROLE_KEY = getSupabaseServerKey();
 
 Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') {

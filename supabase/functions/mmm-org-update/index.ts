@@ -1,3 +1,4 @@
+import { getSupabaseServerKey } from '../_shared/supabase-keys.ts';
 /**
  * Supabase Edge Function: mmm-org-update
  * Route: PUT /api/organisations/:id — FR-060
@@ -8,7 +9,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { validateJWT, requireRole, jsonResponse, corsHeaders } from '../_shared/mmm-auth.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL') ?? '';
-const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
+const SUPABASE_SERVICE_ROLE_KEY = getSupabaseServerKey();
 console.log(`[mmm-org-update] SUPABASE_URL configured: ${SUPABASE_URL ? 'YES' : 'NO (MISSING)'}`);
 
 Deno.serve(async (req: Request) => {

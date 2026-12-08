@@ -1,3 +1,4 @@
+import { getSupabaseServerKey } from '../_shared/supabase-keys.ts';
 /**
  * Supabase Edge Function: mmm-ai-chat-user
  *
@@ -10,7 +11,7 @@ import { corsHeaders, jsonResponse, validateJWT } from '../_shared/mmm-auth.ts';
 import { callAimc } from '../_shared/mmm-aimc-client.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL') ?? '';
-const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
+const SUPABASE_SERVICE_ROLE_KEY = getSupabaseServerKey();
 const AIMC_BASE_URL = (
   Deno.env.get('AIMC_BASE_URL') ??
   Deno.env.get('AI_GATEWAY_URL') ??

@@ -53,7 +53,7 @@ jobs:
         run: python tools/free-checks/run.py --tools "$APGI_FREE_CHECKS_TOOLS" --output "$RUNNER_TEMP/free-checks-results"
       - name: Verify security fixes and existing controller safety behaviour
         if: always() && steps.application-install.outcome == 'success'
-        run: node --test .github/scripts/security-remediation.test.cjs .github/scripts/codeql-followup.test.cjs .github/scripts/pit-cs2-controller.test.js
+        run: node --test .github/scripts/security-remediation.test.cjs .github/scripts/codeql-followup.test.cjs .github/scripts/supabase-key-migration.test.cjs .github/scripts/pit-cs2-controller.test.js
       - name: Verify gateway and real PDF/crypto compatibility
         if: always()
         run: |

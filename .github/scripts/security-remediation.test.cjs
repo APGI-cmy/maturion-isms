@@ -143,7 +143,14 @@ function onboarding({ profile = { organisation_id: 'org-1', role: 'ADMIN' }, pro
   vm.runInNewContext(compiled, {
     exports: {}, Request, Response, console: { log() {}, error() {} },
     Deno: { env: { get: () => 'test-only-config' }, serve: callback => { handler = callback; } },
-    require: name => name.startsWith('https://') ? { createClient: () => db } : { corsHeaders: () => ({}), jsonResponse: (data, status) => Response.json(data, { status }) },
+    require: name => {
+      if (name.startsWith('https://')) return { createClient: () => db };
+      if (name.includes('supabase-keys')) return {
+        getSupabaseServerKey: () => typescriptExports('supabase/functions/_shared/supabase-keys.ts')
+          .getSupabaseServerKey(key => key === 'SUPABASE_SERVICE_ROLE_KEY' ? 'test-only-config' : undefined),
+      };
+      return { corsHeaders: () => ({}), jsonResponse: (data, status) => Response.json(data, { status }) };
+    },
   });
   return { calls, send: (body, auth = true) => handler(new Request('https://example.invalid', { method: 'POST', headers: auth ? { Authorization: 'Bearer synthetic-token' } : {}, body: JSON.stringify(body) })) };
 }

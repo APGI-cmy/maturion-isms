@@ -1,3 +1,4 @@
+import { getSupabaseServerKey } from '../_shared/supabase-keys.ts';
 /**
  * Supabase Edge Function: mmm-pit-export-send
  *
@@ -38,7 +39,7 @@ import { corsHeaders, jsonResponse, validateJWT, requireRole } from '../_shared/
 import { isCircuitClosed, recordSuccess, recordFailure, buildFallbackResponse } from '../_shared/mmm-circuit-breaker.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL') ?? '';
-const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
+const SUPABASE_SERVICE_ROLE_KEY = getSupabaseServerKey();
 /** PIT import endpoint base URL — provisioned via SB-003 */
 const PIT_BASE_URL = Deno.env.get('PIT_BASE_URL') ?? '';
 /** PIT service-to-service token — provisioned via SB-003 */

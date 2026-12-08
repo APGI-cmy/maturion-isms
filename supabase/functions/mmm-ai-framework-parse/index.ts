@@ -1,3 +1,4 @@
+import { getSupabaseServerKey } from '../_shared/supabase-keys.ts';
 /**
  * Supabase Edge Function: mmm-ai-framework-parse
  *
@@ -33,7 +34,7 @@ import { callAimc } from '../_shared/mmm-aimc-client.ts';
 import { buildFallbackFrameworkStructure, insertProposedFrameworkStructure, toFallbackSourceType } from '../_shared/mmm-fallback-framework.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL') ?? '';
-const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
+const SUPABASE_SERVICE_ROLE_KEY = getSupabaseServerKey();
 
 /** Derive a DB-safe code slug from a name if the AI response omits the 'code' field. */
 function toCode(n: string, idx: number): string {

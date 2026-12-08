@@ -170,3 +170,13 @@ main rulesets, production credentials and deployment targets are unchanged. The 
 independent-review/provenance holds remain; no retrospective appointment or waiver is
 represented as obtained. Activation/private cutover still requires the separately
 reviewable coverage/ruleset decision and human approval.
+
+The owner-authorised CLI sign-in and a read-only compressed-bundle fallback recovered
+all 44 deployed functions on 8 December. Their 51 original source files match main
+(after line-ending normalization). The draft now adds modern server/public key
+selection with fail-closed malformed-configuration handling; 15 new offline cases
+bring the security/controller group to 128 passing tests. Authentication settings
+and role/tenant checks were not changed. This is not a production migration or key
+retirement. The current PIT return authentication gap, remaining consumer coverage,
+canary requirements and owner sequence are recorded in
+[the credential migration candidate](../../docs/supabase/ISMS_CREDENTIAL_MIGRATION_20261208.md).
