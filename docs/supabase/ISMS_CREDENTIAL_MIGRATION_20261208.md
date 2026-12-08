@@ -92,7 +92,8 @@ No production key was created or retired during this preparation. The separately
 approved CLI sign-in created a management token in the operating-system credential
 store; its value was not exported, committed or included in evidence. The read-only
 fallback used that credential only in process memory for the named project's source.
-No deployment, database mutation, verification-switch change or main merge occurred.
+No production deployment, database mutation, verification-switch change or main merge occurred.
+Existing PR automation may create previews; that is not production acceptance or cutover.
 
 ## Primary guidance
 

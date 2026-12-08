@@ -96,5 +96,10 @@ for (const endpoint of ['mmm-approval-decision-submit','mmm-approval-invite-acce
     const response = vm.runInNewContext("caught(new Error('synthetic-private-diagnostic'))",sandbox);
     assert.equal(response.status,500);
     assert.equal(JSON.stringify(await response.json()),'{"error":"Internal server error"}');
+    for (const status of [401,403]) {
+      const explicit = Response.json({error:status===401?'Invalid or expired JWT':'Insufficient role'},{status});
+      sandbox.explicit = explicit;
+      assert.equal(vm.runInNewContext('caught(explicit)',sandbox),explicit);
+    }
   });
 }

@@ -180,3 +180,38 @@ and role/tenant checks were not changed. This is not a production migration or k
 retirement. The current PIT return authentication gap, remaining consumer coverage,
 canary requirements and owner sequence are recorded in
 [the credential migration candidate](../../docs/supabase/ISMS_CREDENTIAL_MIGRATION_20261208.md).
+
+### Independent coding-review corrections
+
+The owner authorised separate coding reviews of 57798f7c. They found no introduced
+blocking defect in the scoped security/modern-key changes, but reproduced scanner
+adoption blockers: Gitleaks repository/inline suppressions, incomplete Python audit
+coverage, and executable JavaScript embedded in HTML outside the selected scope.
+These are producer corrections, not formal IAA acceptance or a governance waiver.
+
+Gitleaks now uses only the pinned binary's default configuration, ignores inline
+allow comments, and refuses a source-root `.gitleaksignore` (even empty). The tool
+always reads that source-root ignore file, so an alternate ignore path alone would
+not close the gap. Three real regression cases first reproduce false PASS, then
+require findings or an explicit ERROR. Historical findings are not accepted away.
+
+Python dependency reports retain canonical sorted name/version graphs and SHA-256
+hashes. Auditor coverage must exactly match the resolved graph. Empty, missing,
+duplicate, malformed, mismatched or skipped records cannot report PASS. Only names
+and versions are retained; private download URLs and environment data are omitted.
+
+Seven tracked HTML files are included in source selection. A read-only HTML parser
+extracts executable script blocks, event-handler function bodies and JavaScript URLs
+into an external temporary directory. Syntax and SAST coverage of every extracted
+context are required; raw HTML being listed by OpenGrep is not proof that embedded
+JavaScript was scanned. The current inventory has four script blocks and 93 handlers
+(97 contexts), plus eight external-script references. Source locations map to the
+HTML file; attribute findings point to the containing start tag. Unsupported nested
+srcdoc/data documents and unclosed/invalid executable scripts fail closed. No source
+is executed or fetched. Remote code, HTML/CSS behavior and every CodeQL capability
+are not attested by these checks. Standalone JS/TS remains the ESLint scope.
+
+The obsolete MAT `.eslintignore` is removed; its broad page exclusion is not restored.
+This documents the broader page coverage under ESLint9. The actual gateway `/parse`
+HTTP500 redaction and existing MMM 401/403 Response passthrough are now regression
+checked. The complete Node security group remains128; the gateway suite is243.

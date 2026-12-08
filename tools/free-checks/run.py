@@ -17,6 +17,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from html_sources import extract_html_sources
 
 HERE=Path(__file__).resolve().parent
 ROOT=HERE.parent.parent
@@ -90,14 +91,25 @@ def scanner_command(tools):
     return [toolpaths(tools)['sast']]
 
 def sast(root,tools,out,env,paths=None):
+    selected=paths or [p.relative_to(root).as_posix() for p in root.rglob('*') if p.is_file() and p.suffix in SCOPE['source_extensions']]
+    with tempfile.TemporaryDirectory(prefix='isms-html-source-') as directory:
+        mapping,inventory,errors=extract_html_sources(root,[p for p in selected if p.endswith('.html')],Path(directory))
+        return _sast(root,tools,out,env,selected,mapping,inventory,errors,Path(directory))
+
+
+def _sast(root,tools,out,env,paths,mapping,html_inventory,html_errors,html_directory):
     count=rule_integrity(tools)
     selected=paths or [p.relative_to(root).as_posix() for p in root.rglob('*') if p.is_file() and p.suffix in SCOPE['source_extensions']]
-    syntax_errors=[]
+    syntax_errors=list(html_errors)
     for name in selected:
         if name.endswith('.py'):
             try:ast.parse((root/name).read_bytes(),filename=name)
             except (SyntaxError,ValueError) as exc:syntax_errors.append({'path':name,'line':getattr(exc,'lineno',None),'code':type(exc).__name__})
-    js=[str(root/name) for name in selected if not name.endswith('.py')]
+    js=[str(root/name) for name in selected if not name.endswith(('.py','.html'))]+list(mapping)
+    aliases={clean_path(name,root):value for name,value in mapping.items()}
+    def source_path(name):
+        cleaned=clean_path(name,root)
+        return aliases.get(cleaned,{}).get('path',cleaned)
     if js:
         syntax_input=out/'syntax-input-private.json';syntax_input.write_text(json.dumps(js),encoding='utf-8')
         sc,so,se=execute([toolpaths(tools)['node'],HERE/'syntax.cjs',syntax_input],root,env,120)
@@ -105,25 +117,31 @@ def sast(root,tools,out,env,paths=None):
         if sc not in (0,1) or not isinstance(syntax,dict) or syntax.get('files')!=len(js):
             syntax_errors.append({'code':'Syntax checker failed'})
         else:
-            syntax_errors.extend(dict(e,path=clean_path(e['path'],root)) for e in syntax['errors'])
+            syntax_errors.extend(dict(e,path=source_path(e['path'])) for e in syntax['errors'])
         syntax_input.unlink()
-    args=[*scanner_command(tools),'scan','--strict','--error','--disable-nosem','--max-target-bytes=0','--timeout=20','--timeout-threshold=0','--json','--config',tools/'community-rules',root]
+    args=[*scanner_command(tools),'scan','--strict','--error','--disable-nosem','--max-target-bytes=0','--timeout=20','--timeout-threshold=0','--json','--config',tools/'community-rules',root,*([html_directory] if mapping else [])]
     code,stdout,stderr=execute(args,root,env,600)
     body=parsed(stdout)
     valid=isinstance(body,dict) and isinstance(body.get('results'),list) and isinstance(body.get('errors'),list) and body.get('version')=='2.1.0'
     found=[]
     for r in body.get('results',[]) if valid else []:
-        found.append({'path':clean_path(r['path'],root),'line':r['start']['line'],'rule':r['check_id'],'severity':r['extra'].get('severity')})
+        found.append({'path':source_path(r['path']),'line':r['start']['line'],'rule':r['check_id'],'severity':r['extra'].get('severity')})
     scanned=[clean_path(p,root) for p in body.get('paths',{}).get('scanned',[])] if valid else []
-    errors=[{'type':e.get('type',[None])[0] if isinstance(e.get('type'),list) else e.get('type'),'code':e.get('code'),'path':clean_path(e['path'],root) if e.get('path') else None} for e in body.get('errors',[]) if isinstance(e,dict)] if valid else []
-    missing=sorted(set(paths or [])-set(scanned))
+    errors=[{'type':e.get('type',[None])[0] if isinstance(e.get('type'),list) else e.get('type'),'code':e.get('code'),'path':source_path(e['path']) if e.get('path') else None} for e in body.get('errors',[]) if isinstance(e,dict)] if valid else []
+    missing_inline=sorted(set(aliases)-set(scanned))
+    covered_html={item['path'] for item in html_inventory
+                  if not any(error.get('path')==item['path'] for error in html_errors)
+                  and not any(aliases[name]['path']==item['path'] for name in missing_inline)}
+    covered=(set(scanned)-set(aliases))|covered_html
+    missing=sorted(set(paths)-covered)
+    syntax_errors.extend({'path':aliases[name]['path'],'code':'Extracted executable context not scanned'} for name in missing_inline)
     skipped_rules=body.get('skipped_rules',[]) if valid else []
     skipped_count=len(skipped_rules) if isinstance(skipped_rules,list) else 1
     ignored=sum(bool(r.get('extra',{}).get('is_ignored')) for r in body.get('results',[])) if valid else 0
     # OpenGrep includes ignored matches in JSON but can exit zero. Our policy blocks
     # those matches too; other zero/findings contradictions remain errors.
     policy_code=1 if code==0 and found and ignored==len(found) else code
-    row={'check':'sast','engine':'OpenGrep','engine_version':body.get('version') if valid else None,'status':status(policy_code,len(found),len(errors)+len(missing)+len(syntax_errors)+skipped_count,valid),'exit_code':code,'policy_exit_code':policy_code,'engine_ignored_matches_blocked':ignored,'findings':found,'errors':errors,'syntax_errors':syntax_errors,'rule_files':count,'skipped_rule_count':skipped_count,'scanned_files':len(scanned),'unscanned_expected_files':missing,'complete_expected_source':not missing and not syntax_errors and not errors and not skipped_count,'metadata_only_report':True}
+    row={'check':'sast','engine':'OpenGrep','engine_version':body.get('version') if valid else None,'status':status(policy_code,len(found),len(errors)+len(missing)+len(syntax_errors)+skipped_count,valid),'exit_code':code,'policy_exit_code':policy_code,'engine_ignored_matches_blocked':ignored,'findings':found,'errors':errors,'syntax_errors':syntax_errors,'rule_files':count,'skipped_rule_count':skipped_count,'scanned_files':len(scanned),'source_files_covered':len(set(paths)&covered),'html_documents':html_inventory,'extracted_executable_contexts':len(mapping),'unscanned_executable_contexts':len(missing_inline),'attribute_location':'containing HTML start tag','unscanned_expected_files':missing,'complete_expected_source':not missing and not syntax_errors and not errors and not skipped_count,'metadata_only_report':True}
     if not valid:row['diagnostic']='No valid complete OpenGrep JSON report; scanner output withheld from distributable report.'
     return row
 
@@ -153,7 +171,7 @@ def eslint(root,tools,out,env,paths=None):
         for m in file.get('messages',[]):
             found.append({'path':clean_path(file['filePath'],root),'line':m.get('line'),'rule':m.get('ruleId') or 'parse-error','severity':m.get('severity')})
     scanned={clean_path(f['filePath'],root) for f in body} if valid else set()
-    expected={p for p in paths or [] if not p.endswith('.py')}
+    expected={p for p in paths or [] if not p.endswith(('.py','.html'))}
     missing=sorted(expected-scanned)
     return {'check':'eslint','status':status(code,len(found),len(missing),valid),'exit_code':code,'findings':found,'scanned_files':len(scanned),'unscanned_expected_files':missing}
 
@@ -177,20 +195,47 @@ def typecheck(root,tools,out,env,projects=None):
 
 def secrets(root,tools,out,env,mode='git'):
     report=out/'gitleaks-private.json'
-    args=[toolpaths(tools)['gitleaks'],mode,'--no-banner','--redact=100','--exit-code=1','--report-format=json','--report-path',report]
-    if mode=='git':args+=['--log-opts=--all']
-    args+=[root]
-    code,stdout,stderr=execute(args,root,env,600)
+    # Gitleaks always reads source/.gitleaksignore, even with an explicit
+    # external --gitleaks-ignore-path. Refuse that unsupported baseline instead
+    # of allowing a repository file to turn a real finding into PASS.
+    ignore=root/'.gitleaksignore'
+    if ignore.exists() or ignore.is_symlink():
+        return {'check':'gitleaks','status':'ERROR','exit_code':None,'findings':[],
+                'mode':mode,'redacted':True,'error':'Repository .gitleaksignore requires explicit scope review; suppression is not permitted'}
+    # A repository .gitleaks.toml is not scanner policy. Extend only the default
+    # rules embedded in the pinned binary and ignore inline allow comments.
+    with tempfile.TemporaryDirectory(prefix='isms-gitleaks-policy-') as directory:
+        policy=Path(directory)/'default.toml'
+        policy.write_text('[extend]\nuseDefault=true\n',encoding='utf-8')
+        args=[toolpaths(tools)['gitleaks'],mode,'--config',policy,'--ignore-gitleaks-allow',
+              '--no-banner','--redact=100','--exit-code=1','--report-format=json','--report-path',report]
+        if mode=='git':args+=['--log-opts=--all']
+        args+=[root]
+        code,stdout,stderr=execute(args,root,env,600)
     body=parsed(report.read_text(encoding='utf-8')) if report.exists() else None
     valid=isinstance(body,list)
     found=[{'path':r['File'],'line':r['StartLine'],'rule':r['RuleID'],'commit':r.get('Commit'),'fingerprint':r.get('Fingerprint')} for r in body] if valid else []
-    row={'check':'gitleaks','status':status(code,len(found),valid=valid),'exit_code':code,'findings':found,'mode':mode,'redacted':True}
+    row={'check':'gitleaks','status':status(code,len(found),valid=valid),'exit_code':code,'findings':found,'mode':mode,'redacted':True,'configuration':'pinned-tool-default-rules','inline_allow_comments':'ignored','repository_suppressions':'not permitted'}
     if mode=='git':
         _,shallow,_=execute(['git','rev-parse','--is-shallow-repository'],root,env)
         row['shallow_history']=shallow.strip()!='false'
         if row['shallow_history']:row['status']='ERROR';row['error']='Full-history secret scan requires an unshallow checkout'
     if report.exists():report.unlink()
     return row
+
+def python_graph(rows):
+    if not isinstance(rows,list) or not rows:return None
+    graph=[];names=set()
+    for item in rows:
+        if not isinstance(item,dict):return None
+        name,version=item.get('name'),item.get('version')
+        if not isinstance(name,str) or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9._-]{0,199}',name):return None
+        if not isinstance(version,str) or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9.!+_-]{0,199}',version):return None
+        name=re.sub(r'[-_.]+','-',name).lower()
+        if name in names:return None
+        names.add(name);graph.append({'name':name,'version':version})
+    return sorted(graph,key=lambda item:item['name'])
+
 
 def dependencies(root,tools,out,env):
     rows=[]
@@ -222,20 +267,23 @@ def dependencies(root,tools,out,env):
         # so this measures a fresh possible installation, not undisclosed deployed versions.
         code,stdout,stderr=execute([toolpaths(tools)['python'],'-m','pip','install','--dry-run','--ignore-installed','--only-binary=:all:','--report',resolution,'-r',req,'--disable-pip-version-check'],root,env,240)
         body=parsed(resolution.read_text(encoding='utf-8')) if resolution.exists() else None
-        valid=code==0 and isinstance(body,dict) and isinstance(body.get('install'),list) and bool(body['install'])
+        graph=python_graph([item.get('metadata') if isinstance(item,dict) else None for item in body['install']]) if isinstance(body,dict) and isinstance(body.get('install'),list) else None
+        valid=code==0 and graph is not None
         if not valid:
             rows.append({'input':name,'status':'ERROR','error':'Declared Python requirements could not be completely resolved as wheels; no clean audit claimed','exit_code':code});continue
         resolved=out/(resolution.stem+'.txt')
-        packages=sorted(f"{item['metadata']['name']}=={item['metadata']['version']}" for item in body['install'])
+        packages=[f"{item['name']}=={item['version']}" for item in graph]
+        graph_hash=hashlib.sha256(json.dumps(graph,sort_keys=True,separators=(',',':')).encode()).hexdigest()
         resolved.write_text('\n'.join(packages)+'\n',encoding='utf-8')
         code,stdout,stderr=execute([toolpaths(tools)['pip_audit'],'--disable-pip','--no-deps','--progress-spinner','off','--format','json','-r',resolved],root,env,240)
         audited=parsed(stdout)
-        valid=isinstance(audited,dict) and isinstance(audited.get('dependencies'),list) and not audited.get('fixes')
+        audited_graph=python_graph(audited.get('dependencies')) if isinstance(audited,dict) else None
+        valid=isinstance(audited,dict) and audited_graph==graph and not audited.get('fixes')
         findings=[];skipped=[]
         for dep in audited.get('dependencies',[]) if valid else []:
             if 'skip_reason' in dep:skipped.append(dep['name'])
             for vuln in dep.get('vulns',[]):findings.append({'package':dep['name'],'version':dep.get('version'),'id':vuln['id'],'fix_versions':vuln.get('fix_versions',[])})
-        rows.append({'input':name,'status':status(code,len(findings),len(skipped),valid),'exit_code':code,'resolution':'Fresh wheel resolution of declared ranges; deployed Python versions not attested','resolved_packages':len(packages),'findings':findings,'unscanned_packages':skipped})
+        rows.append({'input':name,'status':status(code,len(findings),len(skipped),valid),'exit_code':code,'resolution':'Fresh wheel resolution of declared ranges; deployed Python versions not attested','resolved_packages':len(packages),'resolved_graph':graph,'resolved_graph_sha256':graph_hash,'audited_graph':audited_graph,'complete_resolved_graph_audited':valid and not skipped,'findings':findings,'unscanned_packages':skipped})
         resolution.unlink();resolved.unlink()
     return {'check':'dependencies','status':aggregate(rows),'inputs':rows,'advisory_network_required':True,'auto_fixes':False}
 

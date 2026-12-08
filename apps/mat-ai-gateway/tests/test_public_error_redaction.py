@@ -41,3 +41,25 @@ def test_upload_extraction_does_not_return_internal_exception(test_client, monke
             assert response.status_code == 200
             assert response.json()['metadata']['extraction_error'] == 'Document text extraction failed.'
             assert 'synthetic-private-diagnostic' not in response.text
+
+
+def test_parser_http_does_not_return_internal_exception(test_client, monkeypatch):
+    parsing = importlib.import_module('services.parsing')
+
+    def unavailable(_url):
+        raise RuntimeError('synthetic-private-diagnostic')
+
+    monkeypatch.setattr(parsing, '_extract_document_text', unavailable)
+    app = FastAPI()
+    app.include_router(parsing.router)
+    with TestClient(app) as client:
+        response = client.post('/parse', json={
+            'document_url': 'https://fixture.invalid/source.pdf',
+            'tenant_id': 'fixture-tenant',
+        })
+
+    assert response.status_code == 500
+    assert response.json() == {
+        'detail': 'Document parsing failed. Please contact support.'
+    }
+    assert 'synthetic-private-diagnostic' not in response.text

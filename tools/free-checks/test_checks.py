@@ -11,10 +11,13 @@ from unittest.mock import patch
 import sys
 sys.dont_write_bytecode=True
 
+sys.path.insert(0,str(Path(__file__).resolve().parent))
 SPEC=importlib.util.spec_from_file_location('free_checks',Path(__file__).with_name('run.py'))
 check=importlib.util.module_from_spec(SPEC);SPEC.loader.exec_module(check)
-sys.path.insert(0,str(Path(__file__).resolve().parent))
 TOOLS=Path(os.environ['APGI_FREE_CHECKS_TOOLS']).resolve()
+
+# Fixed invalid token used only in temporary scanner fixtures, never a provider key.
+SYNTHETIC_SECRET='ghp_'+'aB3dE6gH9jK2mN5pQ8sT1vW4yZ7cD0fG3hJ6'
 
 class FreeChecks(unittest.TestCase):
     def setUp(self):
@@ -78,7 +81,7 @@ class FreeChecks(unittest.TestCase):
     def test_secret_detection_redaction_and_deleted_history(self):
         # Fixed, deliberately invalid scanner fixture, never a provider credential.
         # Writing it into temporary Git history is the behavior under test (CodeQL alert 28).
-        secret='ghp_'+'aB3dE6gH9jK2mN5pQ8sT1vW4yZ7cD0fG3hJ6'
+        secret=SYNTHETIC_SECRET
         self.file('config.txt','token='+secret+'\n')
         row=check.secrets(self.source,TOOLS,self.output,self.env,'dir')
         self.assertEqual(row['status'],'FINDINGS',row)
@@ -94,6 +97,32 @@ class FreeChecks(unittest.TestCase):
         self.assertEqual(row['status'],'FINDINGS',row)
         self.assertFalse(row['shallow_history'])
         self.assertNotIn(secret,json.dumps(row))
+
+    def test_repository_gitleaks_configuration_cannot_suppress_findings(self):
+        self.file('config.txt', 'token='+SYNTHETIC_SECRET+'\n')
+        self.file('.gitleaks.toml', '[extend]\nuseDefault=true\n[[allowlists]]\npaths=[".*"]\n')
+        row=check.secrets(self.source,TOOLS,self.output,self.env,'dir')
+        self.assertEqual(row['status'],'FINDINGS',row)
+        self.assertNotIn(SYNTHETIC_SECRET,json.dumps(row))
+
+    def test_inline_gitleaks_allow_cannot_suppress_findings(self):
+        self.file('config.txt', 'token='+SYNTHETIC_SECRET+' # gitleaks:allow\n')
+        row=check.secrets(self.source,TOOLS,self.output,self.env,'dir')
+        self.assertEqual(row['status'],'FINDINGS',row)
+        self.assertNotIn(SYNTHETIC_SECRET,json.dumps(row))
+
+    def test_root_gitleaksignore_cannot_report_pass(self):
+        self.file('config.txt', 'token='+SYNTHETIC_SECRET+'\n')
+        first=check.secrets(self.source,TOOLS,self.output,self.env,'dir')
+        self.assertEqual(first['status'],'FINDINGS',first)
+        self.file('.gitleaksignore',first['findings'][0]['fingerprint']+'\n')
+        for content in [first['findings'][0]['fingerprint']+'\n','']:
+            self.file('.gitleaksignore',content)
+            row=check.secrets(self.source,TOOLS,self.output,self.env,'dir')
+            self.assertEqual(row['status'],'ERROR',row)
+            self.assertNotIn(SYNTHETIC_SECRET,json.dumps(row))
+        (self.source/'.gitleaksignore').unlink()
+        self.assertEqual(check.secrets(self.source,TOOLS,self.output,self.env,'dir')['status'],'FINDINGS')
 
     def test_clean_secret_fixture(self):
         self.file('settings.txt','display_name=example\n')
@@ -153,6 +182,74 @@ class FreeChecks(unittest.TestCase):
             self.assertEqual(check.functional(self.source,TOOLS,self.output,self.env)['status'],'ERROR')
             body.update(numTotalTests=0,numPassedTests=0)
             self.assertEqual(check.functional(self.source,TOOLS,self.output,self.env)['status'],'ERROR')
+
+    def test_html_script_handler_and_url_are_scanned_with_original_locations(self):
+        for html in [
+            '<h1>Fixture</h1>\n<script>\nfunction unsafe(input){return eval(input)}\n</script>',
+            '<h1>Fixture</h1>\n<button onclick="return eval(event.value)">Go</button>',
+            '<h1>Fixture</h1>\n<a href="javascript:eval(location.hash)">Go</a>',
+        ]:
+            self.file('bad.html',html)
+            row=check.sast(self.source,TOOLS,self.output,self.env,['bad.html'])
+            self.assertEqual(row['status'],'FINDINGS',row)
+            self.assertEqual(row['unscanned_expected_files'],[])
+            self.assertEqual(row['extracted_executable_contexts'],1)
+            self.assertTrue(any(f['path']=='bad.html' and f['line']>=2 and f['rule'].endswith('eval-detected') for f in row['findings']),row)
+
+    def test_html_inert_and_external_scripts_are_not_executed_as_inline_code(self):
+        self.file('clean.html','<script type="application/json">not JavaScript</script><script src="/selected-elsewhere.js">not executed</script><script type="module">export const safe = 1;</script>')
+        row=check.sast(self.source,TOOLS,self.output,self.env,['clean.html'])
+        self.assertEqual(row['status'],'PASS',row)
+        self.assertEqual(row['html_documents'][0]['external_scripts'],1)
+        self.assertEqual(row['html_documents'][0]['inert_scripts'],1)
+        self.assertEqual(row['extracted_executable_contexts'],1)
+
+    def test_html_unsupported_or_invalid_executable_contexts_fail_closed(self):
+        for html in ['<iframe srcdoc="&lt;script>eval(x)&lt;/script>"></iframe>',
+                     '<iframe src="data:text/html,anything"></iframe>',
+                     '<script>function broken( {</script>', '<script>eval(x)']:
+            self.file('bad.html',html)
+            row=check.sast(self.source,TOOLS,self.output,self.env,['bad.html'])
+            self.assertEqual(row['status'],'ERROR',row)
+
+    def test_html_extracted_context_coverage_cannot_be_replaced_by_raw_html_coverage(self):
+        self.file('bad.html','<script>function unsafe(input){return eval(input)}</script>')
+        real=check.execute
+        def omitted(argv,*args,**kwargs):
+            code,stdout,stderr=real(argv,*args,**kwargs)
+            if str(argv[0])==str(check.toolpaths(TOOLS)['sast']):
+                body=json.loads(stdout);body['paths']['scanned']=[str(self.source/'bad.html')]
+                return code,json.dumps(body),stderr
+            return code,stdout,stderr
+        with patch.object(check,'execute',side_effect=omitted):
+            row=check.sast(self.source,TOOLS,self.output,self.env,['bad.html'])
+        self.assertEqual(row['status'],'ERROR',row)
+        self.assertEqual(row['unscanned_executable_contexts'],1)
+
+    def test_python_audit_requires_and_retains_exact_resolved_package_graph(self):
+        self.file('requirements.txt','alpha==1.2\nBeta_Package==2.0\n')
+        expected=[{'name':'alpha','version':'1.2'},{'name':'beta-package','version':'2.0'}]
+        audited={'dependencies':[dict(row,vulns=[]) for row in expected],'fixes':[]}
+        def fake_execution(argv,*args,**kwargs):
+            if '--report' in argv:
+                Path(argv[argv.index('--report')+1]).write_text(json.dumps({'install':[{'metadata':row,'download_info':{'url':'https://private.invalid/not-for-export'}} for row in expected]}),encoding='utf-8')
+                return 0,'',''
+            return 0,json.dumps(audited),''
+        with patch.dict(check.SCOPE,{'node_lockfiles':[],'python_requirements':['requirements.txt']}), patch.object(check,'execute',side_effect=fake_execution):
+            row=check.dependencies(self.source,TOOLS,self.output,self.env)
+            self.assertEqual(row['status'],'PASS',row)
+            result=row['inputs'][0]
+            self.assertEqual(result['resolved_graph'],expected)
+            self.assertEqual(len(result['resolved_graph_sha256']),64)
+            self.assertTrue(result['complete_resolved_graph_audited'])
+            self.assertNotIn('private.invalid',json.dumps(row))
+            for dependencies in [[],[dict(expected[0],vulns=[])],
+                                 [dict(expected[0],vulns=[])]*2,
+                                 [dict(expected[0],version='9.9',vulns=[]),dict(expected[1],vulns=[])],
+                                 [dict(expected[0],skip_reason='fixture',vulns=[]),dict(expected[1],vulns=[])],
+                                 [{'name':'alpha','vulns':[]}], [None]]:
+                audited['dependencies']=dependencies
+                self.assertEqual(check.dependencies(self.source,TOOLS,self.output,self.env)['status'],'ERROR')
 
     def test_provider_credentials_are_not_inherited(self):
         with patch.object(check.os,'environ',{'SYSTEMROOT':'C:/Windows','OPENAI_API_KEY':'synthetic-secret','SEMGREP_APP_TOKEN':'synthetic-secret','GITHUB_TOKEN':'synthetic-secret'}):
