@@ -207,7 +207,11 @@ class FreeChecks(unittest.TestCase):
     def test_html_unsupported_or_invalid_executable_contexts_fail_closed(self):
         for html in ['<iframe srcdoc="&lt;script>eval(x)&lt;/script>"></iframe>',
                      '<iframe src="data:text/html,anything"></iframe>',
-                     '<script>function broken( {</script>', '<script>eval(x)']:
+                     '<script>function broken( {</script>', '<script>eval(x)',
+                     '<script src="data:text/javascript,eval(location.hash)"></script>',
+                     '<iframe src="data:image/svg+xml,embedded-script"></iframe>',
+                     '<iframe src="data: text/html,embedded-script"></iframe>',
+                     '<iframe src="data:;base64,ZmFrZQ=="></iframe>']:
             self.file('bad.html',html)
             row=check.sast(self.source,TOOLS,self.output,self.env,['bad.html'])
             self.assertEqual(row['status'],'ERROR',row)
@@ -247,9 +251,38 @@ class FreeChecks(unittest.TestCase):
                                  [dict(expected[0],vulns=[])]*2,
                                  [dict(expected[0],version='9.9',vulns=[]),dict(expected[1],vulns=[])],
                                  [dict(expected[0],skip_reason='fixture',vulns=[]),dict(expected[1],vulns=[])],
-                                 [{'name':'alpha','vulns':[]}], [None]]:
+                                 [{'name':'alpha','vulns':[]}], [None], [dict(row) for row in expected]]:
                 audited['dependencies']=dependencies
                 self.assertEqual(check.dependencies(self.source,TOOLS,self.output,self.env)['status'],'ERROR')
+
+    def test_node_audit_rejects_malformed_or_inconsistent_clean_reports(self):
+        self.file('package-lock.json','{}')
+        counts=dict(info=0,low=0,moderate=0,high=0,critical=0,total=0)
+        supported={'auditReportVersion':2,'vulnerabilities':{},'metadata':{'vulnerabilities':counts}}
+        body=dict(supported)
+        def fake_execution(*args,**kwargs):return 0,json.dumps(body),''
+        with patch.dict(check.SCOPE,{'node_lockfiles':['package-lock.json'],'python_requirements':[]}), patch.object(check,'execute',side_effect=fake_execution):
+            self.assertEqual(check.dependencies(self.source,TOOLS,self.output,self.env)['status'],'PASS')
+            for bad in [ {'metadata':{'vulnerabilities':{}}},
+                         dict(supported,metadata={'vulnerabilities':dict(counts,high=-1)}),
+                         dict(supported,metadata={'vulnerabilities':dict(counts,high=True)}),
+                         dict(supported,metadata={'vulnerabilities':dict(counts,total=1)}),
+                         dict(supported,auditReportVersion=99),
+                         dict(supported,vulnerabilities={'fixture':{'severity':'high'}}) ]:
+                body=bad
+                self.assertEqual(check.dependencies(self.source,TOOLS,self.output,self.env)['status'],'ERROR')
+
+    def test_pnpm_audit_accepts_supported_zero_report_and_rejects_muted_advisories(self):
+        self.file('pnpm-lock.yaml','lockfileVersion: 9.0')
+        counts=dict(info=0,low=0,moderate=0,high=0,critical=0)
+        body={'actions':[],'advisories':{},'muted':[],'metadata':{'vulnerabilities':counts}}
+        def fake_execution(*args,**kwargs):return 0,json.dumps(body),''
+        with patch.dict(check.SCOPE,{'node_lockfiles':['pnpm-lock.yaml'],'python_requirements':[]}), patch.object(check,'execute',side_effect=fake_execution):
+            self.assertEqual(check.dependencies(self.source,TOOLS,self.output,self.env)['status'],'PASS')
+            body['muted']=['synthetic-advisory-id']
+            self.assertEqual(check.dependencies(self.source,TOOLS,self.output,self.env)['status'],'ERROR')
+            body['muted']=[];body['actions']=None
+            self.assertEqual(check.dependencies(self.source,TOOLS,self.output,self.env)['status'],'ERROR')
 
     def test_provider_credentials_are_not_inherited(self):
         with patch.object(check.os,'environ',{'SYSTEMROOT':'C:/Windows','OPENAI_API_KEY':'synthetic-secret','SEMGREP_APP_TOKEN':'synthetic-secret','GITHUB_TOKEN':'synthetic-secret'}):

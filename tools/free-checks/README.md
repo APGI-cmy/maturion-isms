@@ -207,7 +207,9 @@ context are required; raw HTML being listed by OpenGrep is not proof that embedd
 JavaScript was scanned. The current inventory has four script blocks and 93 handlers
 (97 contexts), plus eight external-script references. Source locations map to the
 HTML file; attribute findings point to the containing start tag. Unsupported nested
-srcdoc/data documents and unclosed/invalid executable scripts fail closed. No source
+srcdoc documents, all data-URL resources and unclosed/invalid executable scripts fail
+closed. This includes self-contained JavaScript, SVG/XML and whitespace/default-MIME
+payloads; a MIME-prefix allowlist would miss executable data resources. No source
 is executed or fetched. Remote code, HTML/CSS behavior and every CodeQL capability
 are not attested by these checks. Standalone JS/TS remains the ESLint scope.
 
@@ -215,3 +217,12 @@ The obsolete MAT `.eslintignore` is removed; its broad page exclusion is not res
 This documents the broader page coverage under ESLint9. The actual gateway `/parse`
 HTTP500 redaction and existing MMM 401/403 Response passthrough are now regression
 checked. The complete Node security group remains128; the gateway suite is243.
+
+The follow-up adversarial review also reproduced incomplete audit schemas and
+self-contained data-URL resources. Supported Node severity counters must be present,
+nonnegative integers with a consistent total, and the expected npm/pnpm report
+structure must be present; muted pnpm advisories cannot report PASS. Each Python
+audit dependency must contain a vulnerability-result list, not merely a matching
+name/version. The local scanner fixture suite now passes31 cases, including real
+suppression/HTML cases and malformed/incomplete audit-response cases. The previous
+false-PASS reproductions and initial reviews are preserved in private QA evidence.

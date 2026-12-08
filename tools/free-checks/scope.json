@@ -52,5 +52,5 @@
     ],
     "reason": "pnpm-lock.yaml is the root packageManager/deployment authority for these workspace applications. The old npm locks omitted workspace dependencies or represented obsolete graphs. They remain available in Git history; separate npm MCP/PIT packages retain audited npm locks."
   },
-  "html_security_scope": "Executable inline script bodies, event-handler function bodies and javascript URLs are extracted without execution and require syntax/security coverage. Nested srcdoc and HTML data documents fail closed. External resources are not fetched; HTML/CSS layout is not a security guarantee. Attribute findings point to their containing start tag; ESLint targets standalone JS/TS."
+  "html_security_scope": "Executable inline script bodies, event-handler function bodies and javascript URLs are extracted without execution and require syntax/security coverage. Nested srcdoc documents and all data-URL resources fail closed. External resources are not fetched; HTML/CSS layout is not a security guarantee. Attribute findings point to their containing start tag; ESLint targets standalone JS/TS."
 }

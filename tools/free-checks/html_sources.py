@@ -45,8 +45,8 @@ class ExecutableHTML(HTMLParser):
             url = re.sub(r'[\t\r\n]', '', value).lstrip(''.join(map(chr, range(33))))
             if url.lower().startswith('javascript:'):
                 self.units.append((line, column, 'javascript-url', url[len('javascript:'):]))
-            if url.lower().startswith(('data:text/html', 'data:application/xhtml+xml')):
-                self.errors.append({'line': line, 'code': 'Unsupported embedded data document'})
+            if url.lower().startswith('data:'):
+                self.errors.append({'line': line, 'code': 'Unsupported embedded data resource'})
         if tag == 'script':
             if self.script is not None:
                 self.errors.append({'line': line, 'code': 'Nested script extraction ambiguity'})

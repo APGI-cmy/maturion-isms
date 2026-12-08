@@ -237,6 +237,37 @@ def python_graph(rows):
     return sorted(graph,key=lambda item:item['name'])
 
 
+def node_audit_schema(body,pnpm):
+    if not isinstance(body,dict) or 'error' in body:return False
+    metadata=body.get('metadata')
+    counts=metadata.get('vulnerabilities') if isinstance(metadata,dict) else None
+    levels=('info','low','moderate','high','critical')
+    if not isinstance(counts,dict) or any(type(counts.get(k)) is not int or counts[k]<0 for k in levels):return False
+    total=sum(counts[k] for k in levels)
+    if 'total' in counts and (type(counts['total']) is not int or counts['total']!=total):return False
+    if pnpm:
+        details=body.get('advisories')
+        if not isinstance(body.get('actions'),list) or not isinstance(body.get('muted'),list) or body['muted']:return False
+    else:
+        details=body.get('vulnerabilities')
+        if type(body.get('auditReportVersion')) is not int or body['auditReportVersion']!=2:return False
+    if not isinstance(details,dict) or bool(details)!=bool(total):return False
+    return all(isinstance(row,dict) and row.get('severity') in levels for row in details.values())
+
+
+def python_audit_schema(body):
+    if not isinstance(body,dict) or not isinstance(body.get('fixes'),list) or body['fixes']:return False
+    dependencies=body.get('dependencies')
+    if not isinstance(dependencies,list) or not dependencies:return False
+    for dep in dependencies:
+        if not isinstance(dep,dict) or not isinstance(dep.get('vulns'),list):return False
+        for vuln in dep['vulns']:
+            if not isinstance(vuln,dict) or not isinstance(vuln.get('id'),str) or not vuln['id']:return False
+            versions=vuln.get('fix_versions')
+            if not isinstance(versions,list) or any(not isinstance(v,str) for v in versions):return False
+    return True
+
+
 def dependencies(root,tools,out,env):
     rows=[]
     npm=shutil.which('npm.cmd' if os.name=='nt' else 'npm')
@@ -250,8 +281,8 @@ def dependencies(root,tools,out,env):
             args=[npm or 'missing-npm','audit','--package-lock-only','--ignore-scripts','--json'];cwd=lock.parent
         code,stdout,stderr=execute(args,cwd,env,180)
         body=parsed(stdout)
-        counts=body.get('metadata',{}).get('vulnerabilities') if isinstance(body,dict) else None
-        valid=isinstance(counts,dict) and 'error' not in body
+        valid=node_audit_schema(body,lock.name=='pnpm-lock.yaml')
+        counts=body['metadata']['vulnerabilities'] if valid else None
         total=counts.get('total',sum(v for k,v in counts.items() if isinstance(v,int))) if valid else 0
         details=[]
         vulnerabilities=body.get('vulnerabilities',{}) if valid else {}
@@ -278,7 +309,7 @@ def dependencies(root,tools,out,env):
         code,stdout,stderr=execute([toolpaths(tools)['pip_audit'],'--disable-pip','--no-deps','--progress-spinner','off','--format','json','-r',resolved],root,env,240)
         audited=parsed(stdout)
         audited_graph=python_graph(audited.get('dependencies')) if isinstance(audited,dict) else None
-        valid=isinstance(audited,dict) and audited_graph==graph and not audited.get('fixes')
+        valid=python_audit_schema(audited) and audited_graph==graph
         findings=[];skipped=[]
         for dep in audited.get('dependencies',[]) if valid else []:
             if 'skip_reason' in dep:skipped.append(dep['name'])
