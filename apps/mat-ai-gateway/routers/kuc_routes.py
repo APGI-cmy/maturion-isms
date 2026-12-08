@@ -100,9 +100,9 @@ async def upload_framework_source(
     extraction_error: str | None = None
     try:
         extracted_text = _extract_text(payload, file.filename or "", file.content_type)
-    except Exception as exc:
+    except Exception:
         extracted_text = ""
-        extraction_error = str(exc)
+        extraction_error = "Document text extraction failed."
     parse_job_id = str(uuid.uuid4())
     upload_id = str(uuid.uuid4())
 
@@ -144,9 +144,9 @@ async def upload_evidence(
     extraction_error: str | None = None
     try:
         extracted_text = _extract_text(payload, file.filename or "", file.content_type)
-    except Exception as exc:
+    except Exception:
         extracted_text = ""
-        extraction_error = str(exc)
+        extraction_error = "Document text extraction failed."
     upload_id = str(uuid.uuid4())
 
     return {

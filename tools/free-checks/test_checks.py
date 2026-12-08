@@ -76,6 +76,8 @@ class FreeChecks(unittest.TestCase):
         self.assertEqual(row['projects'][0]['diagnostics'][0]['code'],'TS2322')
 
     def test_secret_detection_redaction_and_deleted_history(self):
+        # Fixed, deliberately invalid scanner fixture, never a provider credential.
+        # Writing it into temporary Git history is the behavior under test (CodeQL alert 28).
         secret='ghp_'+'aB3dE6gH9jK2mN5pQ8sT1vW4yZ7cD0fG3hJ6'
         self.file('config.txt','token='+secret+'\n')
         row=check.secrets(self.source,TOOLS,self.output,self.env,'dir')

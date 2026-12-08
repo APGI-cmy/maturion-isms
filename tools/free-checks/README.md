@@ -142,3 +142,31 @@ canonical pnpm lock. A real sanitizer test preserves safe formatting while rejec
 HTML; a separate inert test checks both upstream template-boundary shapes after repeated
 HTML reparsing. The application does not enable SAFE_FOR_TEMPLATES, so these advisories
 are dependency findings, not evidence of a confirmed exploit in this application.
+
+## 8 December continuation
+
+CodeQL alert28 follows the fixed, invalid token-shaped literal in the isolated Gitleaks
+fixture. It was reviewed narrowly as `used in tests`; the fixture still writes its
+synthetic token to temporary Git history and proves real file/history detection and
+redaction. No CodeQL workflow/query, scanner rule or required-check setting was disabled.
+Historical real credential exposures remain unresolved until coordinated retirement.
+
+The candidate now fixes the project-name option HTML sink, exact-domain email-redaction
+bypass, repeated XML entity decoding, four AIMC exception-response leaks, seven MMM
+approval exception-response leaks and gateway parser/extractor diagnostic disclosure.
+Fourteen new Node regression cases and two gateway cases exercise these boundaries.
+The Node cases first failed on the original behavior, then passed after correction;
+test-harness-only setup errors are retained separately from valid failing cases.
+
+The fresh audit found GHSA-c6wh-w8c3-cv3g in glob7 through MAT's old ESLint8 cache stack.
+MAT now uses ESLint9.39.1 and React Hooks5.2.0 with FlatCompat preserving its existing
+module rules, including the prohibition on direct AI-provider imports. Native clean,
+restricted-import and unused-variable probes validate that behavior. The canonical
+pnpm9 frozen lock is updated; no incompatible glob-major override or advisory ignore
+is used. This does not resolve the separately reported product lint/type/test debt.
+
+PR2089 remains a producer candidate. Billing, ownership, visibility, CodeQL configuration,
+main rulesets, production credentials and deployment targets are unchanged. The original
+independent-review/provenance holds remain; no retrospective appointment or waiver is
+represented as obtained. Activation/private cutover still requires the separately
+reviewable coverage/ruleset decision and human approval.

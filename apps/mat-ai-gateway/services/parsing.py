@@ -582,7 +582,7 @@ async def parse_document(request: ParseRequest) -> ParseResponse:
 
     except Exception as exc:
         logger.exception("Document parsing failed for tenant=%s", request.tenant_id)
-        raise HTTPException(status_code=500, detail=str(exc)) from exc
+        raise HTTPException(status_code=500, detail="Document parsing failed. Please contact support.") from exc
 
 
 class DocumentParser:
@@ -672,7 +672,7 @@ class DocumentParser:
             logger.exception("DocumentParser.parse failed for tenant=%s", tenant_id)
             return {
                 "status": "failed",
-                "error": str(exc),
+                "error": "Document parsing failed. Please contact support.",
                 "document_url": document_url,
                 "tenant_id": tenant_id,
                 "needs_human_review": True,

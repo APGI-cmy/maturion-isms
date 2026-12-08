@@ -111,7 +111,8 @@ export function sanitizeResponse(response: string): string {
   // Remove potential email addresses in certain contexts
   sanitized = sanitized.replace(/\b[\w\.-]+@[\w\.-]+\.\w+\b/g, (match) => {
     // Keep emails if they're part of proper documentation
-    if (match.includes('example.com') || match.includes('@organization.')) {
+    const domain = match.slice(match.lastIndexOf('@') + 1).toLowerCase();
+    if (domain === 'example.com' || domain === 'organization.example') {
       return match;
     }
     return '[EMAIL_REDACTED]';

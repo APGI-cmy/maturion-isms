@@ -108,7 +108,7 @@ serve(async (req) => {
   } catch (err) {
     console.error('Unexpected error in sync-data-source:', err);
     return new Response(
-      JSON.stringify({ error: 'Internal server error', details: String(err) }),
+      JSON.stringify({ error: 'Internal server error' }),
       {
         status: 500,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },

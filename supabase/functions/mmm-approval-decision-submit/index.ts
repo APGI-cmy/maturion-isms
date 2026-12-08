@@ -246,6 +246,6 @@ Deno.serve(async (req: Request) => {
     });
   } catch (e) {
     if (e instanceof Response) return e;
-    return jsonResponse({ error: 'Internal server error', details: String(e) }, 500);
+    return jsonResponse({ error: 'Internal server error' }, 500);
   }
 });
