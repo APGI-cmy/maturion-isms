@@ -8,16 +8,16 @@ const {spawnSync}=require('node:child_process');
 const root=path.resolve(__dirname,'../..');
 const bash=process.platform==='win32'?'C:/Program Files/Git/bin/bash.exe':'bash';
 function workflow(name){return fs.readFileSync(path.join(root,'.github/workflows',name),'utf8').replace(/\r\n/g,'\n');}
-function job(text,id){const start=text.indexOf(`\n  ${id}:\n`);assert.ok(start>=0,`Missing ${id}`);const tail=text.slice(start+1);const end=tail.slice(1).search(/\n  [a-z][\w-]*:\n/);return end<0?tail:tail.slice(0,end+1);}
+function job(text,id){const start=text.indexOf(`\n  ${id}:\n`);assert.ok(start>=0,`Missing ${id}`);const tail=text.slice(start+1);const end=tail.slice(1).search(/\n {2}[a-z][\w-]*:\n/);return end<0?tail:tail.slice(0,end+1);}
 function shell(text,name){const start=text.indexOf(`- name: ${name}\n`);assert.ok(start>=0,`Missing step ${name}`);const tail=text.slice(start);const marker=tail.indexOf('run: |\n');assert.ok(marker>=0);const lines=tail.slice(marker+7).split('\n');const result=[];for(const line of lines){if(line.trim()&&!line.startsWith('          '))break;result.push(line.slice(10));}return result.join('\n');}
 function execute(script,env={},cwd=root){const safeEnv={};for(const name of ['PATH','Path','SystemRoot','SYSTEMROOT','WINDIR','TEMP','TMP','HOME','USERPROFILE'])if(process.env[name])safeEnv[name]=process.env[name];return spawnSync(bash,['--noprofile','--norc','-e','-c',script],{cwd,encoding:'utf8',env:{...safeEnv,...env}});}
 const files=['merge-gate-interface.yml','agent-contract-audit.yml','agent-contract-format-gate.yml','iaa-prebrief-gate.yml'];
 for(const file of files)test(`${file} preserves the formal evaluator trust boundary`,()=>{
   const text=workflow(file);const formal=file!=='iaa-prebrief-gate.yml';
-  assert.match(text,formal?/\n  pull_request_target:\n/:/\n  pull_request:\n/);
+  assert.match(text,formal?/\n {2}pull_request_target:\n/:/\n {2}pull_request:\n/);
   if(formal){assert.doesNotMatch(text,/ref: \$\{\{ github\.event\.pull_request\.head/);assert.match(text,/ref: \$\{\{ github\.event\.pull_request\.base\.sha/);assert.equal((text.match(/run: node \.github\/scripts\/prepare-formal-gate-data\.cjs\n/g)||[]).length,(text.match(/uses: actions\/checkout@/g)||[]).length);}
-  const permissions=text.match(/^permissions:\n((?:  .+\n)+)/m)?.[1];assert.ok(permissions);assert.doesNotMatch(permissions,/: write/);
-  for(const checkout of text.split(/uses: actions\/checkout@/).slice(1))assert.match(checkout.split(/\n      - name:/)[0],/persist-credentials: false/);
+  const permissions=text.match(/^permissions:\n((?: {2}.+\n)+)/m)?.[1];assert.ok(permissions);assert.doesNotMatch(permissions,/: write/);
+  for(const checkout of text.split(/uses: actions\/checkout@/).slice(1))assert.match(checkout.split(/\n {6}- name:/)[0],/persist-credentials: false/);
 });
 const audit=workflow('agent-contract-audit.yml');
 const authority=job(audit,'authority-check');
