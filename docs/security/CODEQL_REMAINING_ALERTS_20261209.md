@@ -15,7 +15,7 @@ approval is represented by this candidate.
 | 6, 3 | Removed the destructive pseudo-sanitizer. The renamed normalizePromptText preserves plain text for prompts, embeddings, retrieval and history instead of deleting/recombining markup or URL fragments. Existing React text rendering and DOMPurify rendering boundaries provide HTML protection. This function is not an HTML sanitizer or URL validator. |
 | 4 | Suspicious-script detection checks the opening tag independently of closing-tag spelling. Actual HTML rendering remains protected by the existing DOMPurify allowlist. |
 
-The Node security group passes 145 cases and the PIT policy group passes 18 cases
+The Node security group passes 146 cases and the PIT policy group passes 18 cases
 locally. Ten new Node behavior cases failed before source correction; four Python
 cases reproduced the original policy failures. Test-harness setup failures are kept
 separately in private evidence. Additional checks preserve error statuses, successful
@@ -31,7 +31,9 @@ build output outside the source checkout/OneDrive.
 
 Independent coding review found and prompted correction of HTMLParser's malformed
 end-tag mismatch, accidental HTML encoding of plain prompt data, and compatibility
-with browsers lacking createImageBitmap. Reviewers are rechecking the corrected
+with browsers lacking createImageBitmap. A subsequent recheck caught a stale unused
+named import after the utility rename; it was removed and a module-export binding
+regression check added. Reviewers are rechecking the corrected
 candidate. A separate error-path review passed 47 offline handler comparison probes.
 It recorded two unchanged follow-ups outside these alert fixes: relink can mark a
 resolved SDK error as processing-triggered, and sync background-job diagnostics can

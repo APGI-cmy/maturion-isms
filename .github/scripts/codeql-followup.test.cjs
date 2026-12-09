@@ -129,6 +129,26 @@ test('chat normalization preserves the actual plain prompt and retrieval text',(
   }
 });
 
+test('chat utility imports resolve to actual module exports after API changes',()=>{
+  const directory=path.join(root,'apps/maturion-maturity-legacy/supabase/functions/maturion-ai-chat');
+  const files=[path.join(directory,'index.ts'),...fs.readdirSync(path.join(directory,'lib')).filter(name=>name.endsWith('.ts')).map(name=>path.join(directory,'lib',name))];
+  const program=ts.createProgram(files,{noEmit:true,allowImportingTsExtensions:true,module:ts.ModuleKind.ESNext,moduleResolution:ts.ModuleResolutionKind.Bundler});
+  const checker=program.getTypeChecker();
+  for(const file of files) {
+    const source=program.getSourceFile(file);
+    for(const statement of source.statements) {
+      if(!ts.isImportDeclaration(statement)||!statement.moduleSpecifier.text.endsWith('/utils.ts'))continue;
+      const symbol=checker.getSymbolAtLocation(statement.moduleSpecifier);
+      assert.ok(symbol,`Unresolved utilities module in ${file}`);
+      const exports=new Set(checker.getExportsOfModule(symbol).map(item=>item.name));
+      for(const binding of statement.importClause?.namedBindings?.elements??[]) {
+        const name=(binding.propertyName??binding.name).text;
+        assert.ok(exports.has(name),`Missing utility export ${name} imported by ${path.relative(directory,file)}`);
+      }
+    }
+  }
+});
+
 function drawingExtraction(variable,xml) {
   const file='apps/maturion-maturity-legacy/supabase/functions/process-ai-document/index.ts';
   const ast=ts.createSourceFile(file,fs.readFileSync(path.join(root,file),'utf8'),ts.ScriptTarget.Latest,true);

@@ -1,5 +1,5 @@
 import { openAIApiKey, KNOWLEDGE_TIERS } from './constants.ts';
-import { determineKnowledgeTier, validateMpsNumber, sanitizeInput, supabase } from './utils.ts';
+import { determineKnowledgeTier, validateMpsNumber, supabase } from './utils.ts';
 import { getMaturionOperatingPolicy, getDynamicReasoningContext, getMaturionReasoningArchitecture } from './policy.ts';
 import { getDocumentContext } from './context.ts';
 import { buildOrganizationalContext } from './organization.ts';
