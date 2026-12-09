@@ -11,3 +11,6 @@ PyYAML>=6.0
 # Additional dependencies
 requests>=2.31.0
 pillow>=10.0.0
+
+# Browser-compatible HTML parsing for the shell style policy
+html5lib==1.1

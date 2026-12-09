@@ -32,14 +32,11 @@ export function determineKnowledgeTier(context: string): 'INTERNAL_SECURE' | 'OR
   return 'ORGANIZATIONAL_CONTEXT';
 }
 
-// Encode untrusted input for HTML text, without deleting/recombining tokens.
-// This is not a URL validator: prompts are text data, never URL attributes.
-export function sanitizeInput(input: string): string {
+// Prompt, embedding, retrieval and history APIs consume plain text.
+// Preserve that text; HTML/URL escaping belongs at the rendering/navigation boundary.
+export function normalizePromptText(input: string): string {
   if (!input || typeof input !== 'string') return '';
-  const entities: Record<string, string> = {
-    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
-  };
-  return input.trim().replace(/[&<>"']/g, character => entities[character]);
+  return input.trim();
 }
 
 // Function to validate MPS number

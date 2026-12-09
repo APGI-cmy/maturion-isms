@@ -1,4 +1,4 @@
-"""Pytest QA checks derived from ARC-APP-SHELL-001 (lightweight, stdlib only).
+"""Pytest QA checks derived from ARC-APP-SHELL-001 (HTML5 parsing follows browser tokenization).
 
 These tests validate the static evidence expected by the architecture:
 - presence of key data-testid attributes in src/frontend/index.html
@@ -10,7 +10,7 @@ This avoids PowerShell and uses pytest so it runs cross-platform.
 """
 import re
 import os
-from html.parser import HTMLParser
+import html5lib
 
 
 ROOT = os.path.dirname(os.path.dirname(__file__))
@@ -49,22 +49,12 @@ def test_required_tids_present():
     assert not missing, f"Missing required data-testid values in index.html: {missing}"
 
 
-class InlineStylePolicy(HTMLParser):
-    """Inspect real HTML attributes; script text is not parsed as markup."""
-    def __init__(self):
-        super().__init__(convert_charrefs=False)
-        self.style_lines = []
-
-    def handle_starttag(self, _tag, attrs):
-        if any(name == 'style' for name, _value in attrs):
-            self.style_lines.append(self.getpos()[0])
-
-
 def test_no_inline_style_attributes():
-    parser = InlineStylePolicy()
-    parser.feed(load_index())
-    parser.close()
-    assert not parser.style_lines, f"Found inline style attributes at lines: {parser.style_lines}"
+    # A browser-compatible parser handles malformed end tags and comments;
+    # regular expressions and HTMLParser's script CDATA handling do not.
+    document = html5lib.parse(load_index(), namespaceHTMLElements=False)
+    styled = [element.tag for element in document.iter() if 'style' in element.attrib]
+    assert not styled, f"Found inline style attributes on elements: {styled}"
 
 
 def test_required_function_names_exist():

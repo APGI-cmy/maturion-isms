@@ -9,6 +9,12 @@ SCRIPT = '<script>const text = ' + repr('<div style="color:red">') + ';'
     '<div style="color:red">bad</div>',
     "<div STYLE='color:red'>bad</div>",
     '<div style=color:red>bad</div>',
+    '<script>const safe=1;</script/><p style="color:red">bad</p>',
+    '<script>const safe=1;</script bogus><p style="color:red">bad</p>',
+    '<style>body{}</style/><p style="color:red">bad</p>',
+    '<style>body{}</style bogus><p style="color:red">bad</p>',
+    '<!--><p style="color:red">bad</p>',
+
     '<script>const safe = 1;</script ><p style="color:red">bad</p>',
 ])
 def test_real_style_attributes_are_rejected(monkeypatch, html):

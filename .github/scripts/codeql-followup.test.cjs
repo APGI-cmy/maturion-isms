@@ -122,17 +122,11 @@ test('secure input rejects script start tags independently of end-tag spelling',
   } finally {dom.window.close();}
 });
 
-test('chat input preserves plain text and cannot recombine nested markup or protocols',async()=>{
-  const sanitize=pureFunction('apps/maturion-maturity-legacy/supabase/functions/maturion-ai-chat/lib/utils.ts','sanitizeInput');
-  const {JSDOM}=await import('../../node_modules/jsdom/lib/api.js');
-  const dom=new JSDOM('');
-  try {
-    for(const input of ['<scr<script>ipt>alert(1)</script>','<img src=x ononload=alert(1)>','data:text/html,<svg onload=alert(1)>','vbscript:fixture','javascript:fixture',`A & B < C > D "quoted" 'text'`,'Monday oncall=Alice']) {
-      dom.window.document.body.innerHTML=sanitize(input);
-      assert.equal(dom.window.document.body.children.length,0,input);
-      assert.equal(dom.window.document.body.textContent,input,input);
-    }
-  } finally {dom.window.close();}
+test('chat normalization preserves the actual plain prompt and retrieval text',()=>{
+  const normalize=pureFunction('apps/maturion-maturity-legacy/supabase/functions/maturion-ai-chat/lib/utils.ts','normalizePromptText');
+  for(const input of ['https://example.invalid/?a=1&b=2', 'Explain "A&B"', "Monday's plan", '<scr<script>ipt>alert(1)</script>', 'data:text/html,<svg onload=alert(1)>', 'javascript:fixture', 'Monday oncall=Alice']) {
+    assert.equal(normalize(input),input);
+  }
 });
 
 function drawingExtraction(variable,xml) {
@@ -256,4 +250,20 @@ test('unmounting or failed decoding cannot publish a pending or invalid photo',a
   const failed=photoHarness(async()=>{throw new Error('private local decoder diagnostic');});
   await failed.find(failed.render(),'input').props.onChange({target:{files:[new File(['bad'],'photo.png',{type:'image/png'})]}});
   assert.equal(failed.captured.length,0);assert.equal(failed.find(failed.render(),'img'),undefined);failed.cleanup();
+});
+
+
+test('legacy image decoding preserves byte encoding across base64 chunk boundaries',async()=>{
+  const file='modules/mat/frontend/src/components/evidence/photoPreview.ts';
+  const source=ts.transpileModule(fs.readFileSync(path.join(root,file),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
+  const seen=[];
+  class Reader { readAsArrayBuffer(file){file.arrayBuffer().then(result=>{this.result=result;this.onload();});} }
+  class Image {constructor(){this.width=4;this.height=2;}set src(value){seen.push(value);this.onload();}removeAttribute(){}}
+  const canvas={width:0,height:0,getContext:()=>({drawImage(){}}),toDataURL:()=> 'data:image/png;base64,Zml4dHVyZQ=='};
+  const sandbox={exports:{},FileReader:Reader,Image,btoa,document:{createElement:()=>canvas}};vm.runInNewContext(source,sandbox);
+  for(const size of [1,2,3,24575,24576,24577,50000]) {
+    const bytes=Buffer.alloc(size);for(let i=0;i<size;i++)bytes[i]=i%256;
+    await sandbox.exports.createPhotoPreview(new Blob([bytes],{type:'image/png'}));
+    assert.equal(seen.at(-1),'data:image/png;base64,'+bytes.toString('base64'));
+  }
 });

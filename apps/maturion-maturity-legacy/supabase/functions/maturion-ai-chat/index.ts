@@ -3,7 +3,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { corsHeaders } from './lib/constants.ts';
 import { buildPromptContext, constructFinalPrompt, type PromptRequest } from './lib/prompt.ts';
 import { detectMissingSpecifics, createGapTicket, generateCommitmentText } from './lib/gap-tracker.ts';
-import { supabase, sanitizeInput } from './lib/utils.ts';
+import { supabase, normalizePromptText } from './lib/utils.ts';
 import { ConversationStateManager } from './lib/conversation-state.ts';
 
 // OpenAI embeddings function
@@ -97,9 +97,9 @@ serve(async (req) => {
       ? body.messages.map((m: any) => (typeof m?.content === 'string' ? m.content : '')).join('\n')
       : rawPrompt!.trim();
 
-    // Sanitize input and log
-    const sanitizedPrompt = sanitizeInput(normalizedPrompt);
-    console.log('[Gate D] InputSanitization', { before: normalizedPrompt.length, after: sanitizedPrompt.length });
+    // Normalize plain prompt data; preserve punctuation for retrieval and embeddings.
+    const promptText = normalizePromptText(normalizedPrompt);
+    console.log('[Gate D] InputSanitization', { before: normalizedPrompt.length, after: promptText.length });
 
     const orgId = body.orgId || body.organizationId || null;
     const domainFilters = Array.isArray(body?.domainFilters) && body.domainFilters.length > 0
@@ -114,7 +114,7 @@ serve(async (req) => {
 
     const request: PromptRequest = {
       ...(body as any),
-      prompt: sanitizedPrompt,
+      prompt: promptText,
       organizationId: orgId,
       domainFilters,
       requestedDocTypes,
@@ -133,7 +133,7 @@ serve(async (req) => {
     let sources: Array<{ id: string; document_id: string; document_title: string; doc_type: string; score: number }> = [];
     let retrievedContexts: string[] = [];
 
-    if (orgId && sanitizedPrompt.trim()) {
+    if (orgId && promptText.trim()) {
       const startTime = Date.now();
       try {
         const OPENAI_API_KEY = Deno.env.get('OPENAI_API_KEY');
@@ -141,7 +141,7 @@ serve(async (req) => {
           console.warn('⚠️ OpenAI API key not configured - using fallback retrieval');
         } else {
           // 1) Generate embedding for the question
-          const embedding = await generateEmbedding(sanitizedPrompt, OPENAI_API_KEY);
+          const embedding = await generateEmbedding(promptText, OPENAI_API_KEY);
           
           // 2) Call match_ai_chunks via Supabase RPC
           const { data: initialHits, error } = await supabase.rpc('match_ai_chunks', {
@@ -163,7 +163,7 @@ serve(async (req) => {
             try {
               const searchResponse = await supabase.functions.invoke('search-ai-context', {
                 body: {
-                  query: sanitizedPrompt,
+                  query: promptText,
                   organizationId: orgId,
                   limit: 8,
                   threshold: 0.2
