@@ -5,13 +5,19 @@ name: Merge Gate Interface
 # Implements: OPOJD v2.0 complete handover doctrine with evidence-based validation
 
 on:
-  # FIX: Changed from pull_request to pull_request_target to bypass Copilot agent approval gate
+  # Protected-base formal evaluator. Remains blocked until reviewed base installation
+  # and an explicit owner-approved scoped event-policy activation; no opt-out is applied here.
   pull_request_target:
     types: [opened, synchronize, reopened, labeled, unlabeled]
 
 permissions:
   contents: read
   pull-requests: read
+
+env:
+  GATE_PR_LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
+  GATE_PR_HEAD_REF: ${{ github.event.pull_request.head.ref }}
+  GATE_PR_BASE_REF: ${{ github.event.pull_request.base.ref }}
 
 jobs:
   # ============================================================================
@@ -27,8 +33,20 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v5
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
+          ref: ${{ github.event.pull_request.base.sha || github.sha }}
+          persist-credentials: false
           fetch-depth: 0
+
+      - name: Prepare bounded PR metadata with protected-base code
+        if: github.event_name == 'pull_request_target'
+        env:
+          FORMAL_GATE_REPOSITORY: ${{ github.repository }}
+          FORMAL_GATE_PR_NUMBER: ${{ github.event.pull_request.number }}
+          FORMAL_GATE_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          FORMAL_GATE_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          FORMAL_GATE_BASE_REF: ${{ github.event.pull_request.base.ref }}
+          FORMAL_GATE_READ_TOKEN: ${{ github.token }}
+        run: node .github/scripts/prepare-formal-gate-data.cjs
 
       - name: Detect Agent Role
         id: detect_agent
@@ -63,7 +81,7 @@ jobs:
             PR_TYPE="docs"
           else
             # Rule 2: Check changed paths
-            CHANGED_FILES=$(git diff --name-only origin/${{ github.event.pull_request.base.ref }}...HEAD)
+            CHANGED_FILES=$(git diff --name-only origin/"$GATE_PR_BASE_REF"...HEAD)
 
             # Check for governance changes
             if echo "$CHANGED_FILES" | grep -qE '^governance/|^\.github/agents/|^\.agent-admin/'; then
@@ -77,7 +95,7 @@ jobs:
             fi
 
             # Rule 3: Branch patterns (release/* and hotfix/* are always code)
-            if [[ "${{ github.event.pull_request.head.ref }}" =~ ^(release|hotfix)/ ]]; then
+            if [[ "$GATE_PR_HEAD_REF" =~ ^(release|hotfix)/ ]]; then
               PR_TYPE="code"
             fi
           fi
@@ -96,8 +114,20 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v5
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
+          ref: ${{ github.event.pull_request.base.sha || github.sha }}
+          persist-credentials: false
           fetch-depth: 0
+
+      - name: Prepare bounded PR metadata with protected-base code
+        if: github.event_name == 'pull_request_target'
+        env:
+          FORMAL_GATE_REPOSITORY: ${{ github.repository }}
+          FORMAL_GATE_PR_NUMBER: ${{ github.event.pull_request.number }}
+          FORMAL_GATE_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          FORMAL_GATE_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          FORMAL_GATE_BASE_REF: ${{ github.event.pull_request.base.ref }}
+          FORMAL_GATE_READ_TOKEN: ${{ github.token }}
+        run: node .github/scripts/prepare-formal-gate-data.cjs
 
       # ✅ NEW: Bypass Merge Gate for Automated Governance PRs
       - name: Check for Automated Governance PR
@@ -106,8 +136,8 @@ jobs:
           echo "=== Automated Governance PR Check ==="
 
           # Get PR labels as comma-separated string
-          PR_LABELS="${{ join(github.event.pull_request.labels.*.name, ',') }}"
-          PR_BRANCH="${{ github.event.pull_request.head.ref }}"
+          PR_LABELS="$GATE_PR_LABELS"
+          PR_BRANCH="$GATE_PR_HEAD_REF"
 
           echo "PR Labels: $PR_LABELS"
           echo "PR Branch: $PR_BRANCH"
@@ -157,7 +187,7 @@ jobs:
 
       - name: Validate Scope Declaration (BL-027)
         id: scope_diff
-        if: (github.event_name == 'pull_request' || github.event_name == 'pull_request_target') && steps.check_governance.outputs.is_governance_auto != 'true' && steps.evidence_check.outputs.evidence_found != 'true'
+        if: (github.event_name == 'pull_request_target') && steps.check_governance.outputs.is_governance_auto != 'true' && steps.evidence_check.outputs.evidence_found != 'true'
         uses: actions/github-script@v7
         with:
           script: |
@@ -196,15 +226,10 @@ jobs:
           bash .github/scripts/validate-scope-to-diff.sh
 
       - name: Validate YAML Syntax (BL-028)
-        if: steps.check_governance.outputs.is_governance_auto != 'true' && steps.evidence_check.outputs.evidence_found != 'true'
+        env:
+          GATE_PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
-          # Check evidence first
-          if bash .github/scripts/check-evidence.sh "YAML Validation" "yamllint|YAML" | grep -q "skip_execution=true"; then
-            echo "✅ Evidence-based validation accepted"
-            exit 0
-          fi
-
-          # Run validation script
+          # Actual candidate syntax cannot be waived by a narrative proof or label.
           bash .github/scripts/validate-yaml.sh
 
       - name: Validate Evidence Structure
@@ -281,43 +306,24 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v5
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
+          ref: ${{ github.event.pull_request.base.sha || github.sha }}
+          persist-credentials: false
+
+      - name: Prepare bounded PR metadata with protected-base code
+        if: github.event_name == 'pull_request_target'
+        env:
+          FORMAL_GATE_REPOSITORY: ${{ github.repository }}
+          FORMAL_GATE_PR_NUMBER: ${{ github.event.pull_request.number }}
+          FORMAL_GATE_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          FORMAL_GATE_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          FORMAL_GATE_BASE_REF: ${{ github.event.pull_request.base.ref }}
+          FORMAL_GATE_READ_TOKEN: ${{ github.token }}
+        run: node .github/scripts/prepare-formal-gate-data.cjs
 
       - name: Check Governance Artifact Integrity
-        run: |
-          echo "=== Governance Alignment Check ==="
-          echo ""
-
-          # Check for sync_state.json
-          if [ -f "governance/sync_state.json" ]; then
-            echo "✅ governance/sync_state.json exists"
-
-            # Validate JSON syntax
-            if jq empty governance/sync_state.json 2>/dev/null; then
-              echo "✅ sync_state.json is valid JSON"
-            else
-              echo "❌ sync_state.json has invalid JSON syntax"
-              exit 1
-            fi
-          else
-            echo "⚠️  governance/sync_state.json not found"
-          fi
-
-          # Check for CANON_INVENTORY.json
-          if [ -f "governance/CANON_INVENTORY.json" ]; then
-            echo "✅ governance/CANON_INVENTORY.json exists"
-
-            # Validate JSON syntax
-            if jq empty governance/CANON_INVENTORY.json 2>/dev/null; then
-              echo "✅ CANON_INVENTORY.json is valid JSON"
-            else
-              echo "❌ CANON_INVENTORY.json has invalid JSON syntax"
-              exit 1
-            fi
-          fi
-
-          echo ""
-          echo "✅ Governance alignment check PASSED"
+        env:
+          GATE_PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: node .github/scripts/prepare-formal-gate-data.cjs --json
 
   # ============================================================================
   # JOB 4: Agent Contract Self-Modification Prevention
@@ -330,8 +336,20 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v5
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
+          ref: ${{ github.event.pull_request.base.sha || github.sha }}
+          persist-credentials: false
           fetch-depth: 0
+
+      - name: Prepare bounded PR metadata with protected-base code
+        if: github.event_name == 'pull_request_target'
+        env:
+          FORMAL_GATE_REPOSITORY: ${{ github.repository }}
+          FORMAL_GATE_PR_NUMBER: ${{ github.event.pull_request.number }}
+          FORMAL_GATE_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          FORMAL_GATE_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          FORMAL_GATE_BASE_REF: ${{ github.event.pull_request.base.ref }}
+          FORMAL_GATE_READ_TOKEN: ${{ github.token }}
+        run: node .github/scripts/prepare-formal-gate-data.cjs
 
       - name: Check for Agent Self-Modification
         run: |
@@ -342,7 +360,7 @@ jobs:
           echo ""
 
           # Get base branch
-          BASE_BRANCH="${{ github.event.pull_request.base.ref }}"
+          BASE_BRANCH="$GATE_PR_BASE_REF"
           echo "Base branch: $BASE_BRANCH"
           echo ""
 
@@ -456,7 +474,19 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v5
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
+          ref: ${{ github.event.pull_request.base.sha || github.sha }}
+          persist-credentials: false
+
+      - name: Prepare bounded PR metadata with protected-base code
+        if: github.event_name == 'pull_request_target'
+        env:
+          FORMAL_GATE_REPOSITORY: ${{ github.repository }}
+          FORMAL_GATE_PR_NUMBER: ${{ github.event.pull_request.number }}
+          FORMAL_GATE_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          FORMAL_GATE_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          FORMAL_GATE_BASE_REF: ${{ github.event.pull_request.base.ref }}
+          FORMAL_GATE_READ_TOKEN: ${{ github.token }}
+        run: node .github/scripts/prepare-formal-gate-data.cjs
 
       - name: Check for Stop-and-Fix Violations
         run: |
@@ -503,8 +533,20 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v5
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
+          ref: ${{ github.event.pull_request.base.sha || github.sha }}
+          persist-credentials: false
           fetch-depth: 0
+
+      - name: Prepare bounded PR metadata with protected-base code
+        if: github.event_name == 'pull_request_target'
+        env:
+          FORMAL_GATE_REPOSITORY: ${{ github.repository }}
+          FORMAL_GATE_PR_NUMBER: ${{ github.event.pull_request.number }}
+          FORMAL_GATE_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          FORMAL_GATE_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          FORMAL_GATE_BASE_REF: ${{ github.event.pull_request.base.ref }}
+          FORMAL_GATE_READ_TOKEN: ${{ github.token }}
+        run: node .github/scripts/prepare-formal-gate-data.cjs
 
       - name: Enforce Approved Artifact Patterns
         run: |
@@ -513,7 +555,7 @@ jobs:
           echo ""
 
           # Get new files added in .agent-admin/assurance/ (excluding archive/)
-          NEW_ASSURANCE_FILES=$(git diff --name-only --diff-filter=A origin/${{ github.event.pull_request.base.ref }}...HEAD -- '.agent-admin/assurance/' | grep -v '^\.agent-admin/assurance/archive/' || true)
+          NEW_ASSURANCE_FILES=$(git diff --name-only --diff-filter=A origin/"$GATE_PR_BASE_REF"...HEAD -- '.agent-admin/assurance/' | grep -v '^\.agent-admin/assurance/archive/' || true)
 
           if [ -z "$NEW_ASSURANCE_FILES" ]; then
             echo "✅ No new assurance artifacts detected — PASS"

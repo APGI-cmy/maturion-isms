@@ -2,9 +2,9 @@ name: IAA Pre-Brief Gate
 
 # Reminder/detection gate: checks whether a canonical IAA Pre-Brief exists
 # under ## PRE-BRIEF in .agent-admin/assurance/iaa-wave-record-*.md on the PR branch.
-# Posts a concise reminder comment if missing. Does NOT hard-block CI.
+# Publishes a read-only job-summary reminder if missing. Does NOT grant formal assurance.
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, ready_for_review, synchronize]
   workflow_dispatch:
     inputs:
@@ -14,8 +14,7 @@ on:
         default: 'Manual activation'
 
 permissions:
-  pull-requests: write
-  issues: write
+  pull-requests: read
   contents: read
 
 jobs:
@@ -31,7 +30,8 @@ jobs:
       - name: Checkout PR head branch
         uses: actions/checkout@v5
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
           fetch-depth: 1
 
       - name: Check for canonical IAA Pre-Brief wave record
@@ -55,39 +55,18 @@ jobs:
             echo "iaa_prebrief_found=false" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Post reminder comment (IAA Pre-Brief wave record missing)
+      - name: Summarize missing canonical IAA Pre-Brief
         if: steps.check.outputs.iaa_prebrief_found == 'false'
-        uses: actions/github-script@v7
-        with:
-          script: |
-            const prNumber = context.payload.pull_request.number;
-            const marker = '## IAA Pre-Brief Gate: Missing Canonical Wave Record';
-            const { data: comments } = await github.rest.issues.listComments({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              issue_number: prNumber,
-              per_page: 100,
-            });
-            if (comments.some((c) => c.body && c.body.includes(marker))) {
-              core.notice('Reminder comment already present; skipping duplicate.');
-              return;
-            }
-            await github.rest.issues.createComment({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              issue_number: prNumber,
-              body: [
-                marker,
-                '',
-                'This PR needs a canonical IAA pre-brief wave record under `## PRE-BRIEF` in `.agent-admin/assurance/iaa-wave-record-{wave}-{date}.md`.',
-                '',
-                'The record should include `IAA_PREFLIGHT_BRIEF:`, `schema_version: "1.0.0"`, and `result: PREFLIGHT_BRIEF_COMPLETE`.',
-                '',
-                'Use `.agent-admin/control/schemas/iaa-preflight-brief.schema.json` and `.agent-admin/control/protocols/IAA_PREFLIGHT_BRIEF_PROTOCOL.md` as the canonical references.'
-              ].join('\n'),
-            });
+        run: |
+          echo "::warning::Canonical IAA Pre-Brief wave record missing; formal assurance remains unverified."
+          cat >> "$GITHUB_STEP_SUMMARY" <<'NOTICE'
+          ## IAA Pre-Brief: canonical wave record missing
+          This reminder does not grant assurance or waive the formal pre-brief/delegation gates.
+          Record the genuine pre-brief using `.agent-admin/control/protocols/IAA_PREFLIGHT_BRIEF_PROTOCOL.md`.
+          Do not recreate historical appointments or approvals to satisfy this notice.
+          NOTICE
 
-      - name: Log IAA Pre-Brief wave record detected
+      - name: Summarize detected IAA Pre-Brief
         if: steps.check.outputs.iaa_prebrief_found == 'true'
         run: |
-          echo "::notice::Canonical IAA Pre-Brief wave record detected in .agent-admin/assurance/ — gate passed."
+          echo "Canonical IAA Pre-Brief candidate detected. This advisory does not verify PR/head binding or grant formal assurance." >> "$GITHUB_STEP_SUMMARY"
