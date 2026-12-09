@@ -2,14 +2,14 @@
   "name": "@maturion/ai-centre",
   "version": "0.0.1",
   "private": true,
-  "description": "Maturion AI Management Centre — single-gateway AI capability package",
+  "description": "Maturion AI Management Centre â€” single-gateway AI capability package",
   "main": "src/index.ts",
   "scripts": {
     "test": "vitest run",
     "test:red": "vitest run --reporter=verbose"
   },
   "devDependencies": {
-    "@types/node": "^22.19.11",
-    "vitest": "^1.6.1"
+    "@types/node": "^22.20.7",
+    "vitest": "4.1.12"
   }
 }

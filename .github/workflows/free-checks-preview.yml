@@ -1,0 +1,86 @@
+name: Free checks preview
+
+# Evaluation only. Main/PR activation and required-check changes need a later decision.
+on:
+  push:
+    branches: [codex/isms-free-checks-20261203, codex/isms-security-remediation-20261203, codex/isms-credential-scanner-20261204]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: free-checks-preview-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  replacement:
+    name: free-checks/replacement
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@5043d30437de73e5e7500b5c41676e0c30aa54f2
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '22.23.5'
+      - name: Select the external tool cache
+        run: echo "APGI_FREE_CHECKS_TOOLS=$RUNNER_TEMP/isms-free-checks-tools" >> "$GITHUB_ENV"
+      - name: Install pinned free tools outside the source tree
+        run: python tools/free-checks/install.py --tools "$APGI_FREE_CHECKS_TOOLS"
+      - name: Probe OpenGrep detector profiles with a fixed 20-scan bound
+        id: scanner-probes
+        run: python tools/free-checks/probe_scanner.py --tools "$APGI_FREE_CHECKS_TOOLS" --output "$RUNNER_TEMP/scanner-probes.json"
+      - name: Prove clean, bad and unavailable-tool cases
+        id: scanner-fixtures
+        if: always()
+        run: python tools/free-checks/test_checks.py
+      - name: Install the application frozen lockfile without lifecycle scripts
+        id: application-install
+        if: always()
+        run: |
+          npm install --global pnpm@9.12.0 --ignore-scripts --no-fund --no-audit
+          pnpm install --frozen-lockfile --ignore-scripts
+      - name: Evaluate all replacement checks without accepting a baseline
+        if: steps.scanner-probes.outcome == 'success' && steps.scanner-fixtures.outcome == 'success'
+        run: python tools/free-checks/run.py --tools "$APGI_FREE_CHECKS_TOOLS" --output "$RUNNER_TEMP/free-checks-results"
+      - name: Verify security fixes and existing controller safety behaviour
+        if: always() && steps.application-install.outcome == 'success'
+        run: node --test .github/scripts/security-remediation.test.cjs .github/scripts/codeql-followup.test.cjs .github/scripts/supabase-key-migration.test.cjs .github/scripts/pit-cs2-controller.test.js .github/scripts/pit-return-auth.test.cjs .github/scripts/formal-merge-gates.test.cjs .github/scripts/formal-gate-data.test.cjs
+      - name: Verify gateway and real PDF/crypto compatibility
+        if: always()
+        run: |
+          python -m venv "$RUNNER_TEMP/gateway-security-tests"
+          "$RUNNER_TEMP/gateway-security-tests/bin/python" -m pip install --only-binary=:all: pip==26.3 pytest==9.2.0 -r apps/mat-ai-gateway/requirements.txt
+          "$RUNNER_TEMP/gateway-security-tests/bin/python" -m pytest apps/mat-ai-gateway/tests --tb=short -q
+      - name: Verify the PIT HTML shell policy with declared QA dependencies
+        if: always()
+        run: |
+          python -m venv "$RUNNER_TEMP/pit-shell-tests"
+          "$RUNNER_TEMP/pit-shell-tests/bin/python" -m pip install --only-binary=:all: pip==26.3 -r apps/pit/Legacy/requirements.txt
+          "$RUNNER_TEMP/pit-shell-tests/bin/python" -m pytest apps/pit/Legacy/tests/test_qa_shell.py apps/pit/Legacy/tests/test_html_style_policy.py --tb=short -q
+      - name: Retain sanitized metadata reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: free-checks-metadata-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/scanner-probes.json
+            ${{ runner.temp }}/free-checks-results/summary.json
+            ${{ runner.temp }}/free-checks-results/sast.json
+            ${{ runner.temp }}/free-checks-results/bandit.json
+            ${{ runner.temp }}/free-checks-results/gitleaks.json
+            ${{ runner.temp }}/free-checks-results/credential_examples.json
+            ${{ runner.temp }}/free-checks-results/eslint.json
+            ${{ runner.temp }}/free-checks-results/typescript.json
+            ${{ runner.temp }}/free-checks-results/dependencies.json
+            ${{ runner.temp }}/free-checks-results/functional.json
+          if-no-files-found: warn
+          retention-days: 1

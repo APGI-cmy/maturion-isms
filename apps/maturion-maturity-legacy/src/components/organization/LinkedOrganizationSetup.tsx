@@ -73,7 +73,7 @@ export const LinkedOrganizationSetup: React.FC<LinkedOrganizationSetupProps> = (
   const [loading, setLoading] = useState(false)
   const [currentStep, setCurrentStep] = useState(1)
 
-  const form = useForm<OrganizationData>({
+  const form = useForm<z.input<typeof organizationSchema>, unknown, OrganizationData>({
     resolver: zodResolver(organizationSchema),
     defaultValues: {
       name: '',

@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Project Management Platform</title>
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' fill='%231d4ed8'/></svg>">
+    <link rel="icon" href="favicon.svg">
     <link rel="stylesheet" href="styles.css" />
     <script src="app-boot.js"></script>
   </head>
@@ -2275,7 +2275,12 @@
         projectsPopulateSelectors();
         // Populate Filters banner basics
         const projMulti = document.querySelector('[data-testid="TID-FILTER-PROJECTS"]');
-        if(projMulti){ projMulti.innerHTML = `<option selected>${name}</option>`; }
+        if(projMulti){
+          const option = document.createElement('option');
+          option.textContent = name;
+          option.selected = true;
+          projMulti.replaceChildren(option);
+        }
         const respMulti = document.querySelector('[data-testid="TID-FILTER-RESP"]');
         if(respMulti){ respMulti.innerHTML = `<option>Current User</option>`; }
         // Populate clean Project Detail view and hide legacy list elements

@@ -44,7 +44,7 @@ serve(async (req) => {
         success: false,
         error: 'Data source not found or access denied',
         error_code: errorCode,
-        error_details: fetchError?.message || 'Data source does not exist or you do not have permission to access it'
+        error_details: 'Data source does not exist or you do not have permission to access it'
       }), {
         status: fetchError?.code === 'PGRST116' ? 404 : 403,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' }
@@ -140,7 +140,7 @@ serve(async (req) => {
     
     return new Response(JSON.stringify({
       success: false,
-      error: errorMessage,
+      error: statusCode === 403 ? 'Access denied' : statusCode === 404 ? 'Resource not found' : statusCode === 409 ? 'Sync conflict' : 'Internal server error',
       error_code: errorCode,
       error_details: 'An error occurred during the sync operation. Please check your permissions and try again.'
     }), {

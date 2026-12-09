@@ -1,3 +1,4 @@
+import { getSupabaseServerKey } from '../_shared/supabase-keys.ts';
 /**
  * Supabase Edge Function: invoke-ai-parse-criteria
  *
@@ -22,7 +23,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
 const AI_GATEWAY_URL = Deno.env.get('AI_GATEWAY_URL') ?? '';
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL') ?? '';
-const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
+const SUPABASE_SERVICE_ROLE_KEY = getSupabaseServerKey();
 
 // T-W15R-API-002: Startup validation log — runs once at cold-start before any request handling
 console.log(

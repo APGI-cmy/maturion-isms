@@ -1,3 +1,4 @@
+import { getSupabaseServerKey } from '../_shared/supabase-keys.ts';
 /**
  * Supabase Edge Function: mmm-approval-workspace-read
  * Route: GET /mmm-approval-workspace-read
@@ -25,7 +26,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { jsonResponse, corsHeaders, validateJWT } from '../_shared/mmm-auth.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL') ?? '';
-const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
+const SUPABASE_SERVICE_ROLE_KEY = getSupabaseServerKey();
 
 interface WorkspaceReadResponse {
   approval_rounds: Array<{
@@ -163,6 +164,6 @@ Deno.serve(async (req: Request) => {
     } as WorkspaceReadResponse);
   } catch (e) {
     if (e instanceof Response) return e;
-    return jsonResponse({ error: 'Internal server error', details: String(e) }, 500);
+    return jsonResponse({ error: 'Internal server error' }, 500);
   }
 });

@@ -32,16 +32,11 @@ export function determineKnowledgeTier(context: string): 'INTERNAL_SECURE' | 'OR
   return 'ORGANIZATIONAL_CONTEXT';
 }
 
-// Function to sanitize and validate input
-export function sanitizeInput(input: string): string {
+// Prompt, embedding, retrieval and history APIs consume plain text.
+// Preserve that text; HTML/URL escaping belongs at the rendering/navigation boundary.
+export function normalizePromptText(input: string): string {
   if (!input || typeof input !== 'string') return '';
-  
-  // Basic sanitization - remove potentially dangerous characters
-  return input
-    .replace(/[<>]/g, '') // Remove angle brackets
-    .replace(/javascript:/gi, '') // Remove javascript: protocol
-    .replace(/on\w+\s*=/gi, '') // Remove event handlers
-    .trim();
+  return input.trim();
 }
 
 // Function to validate MPS number

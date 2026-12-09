@@ -1,0 +1,5121 @@
+{
+  "inventory_date": "2026-12-09",
+  "metadata_checked_at_utc": "2026-12-09T14:12:51.274693+00:00",
+  "metadata_completed_at_utc": "2026-12-09T14:45:48.869951+00:00",
+  "status": "AUDITED_METADATA_SCOPE_COMPLETE; CALLBACK_COMMISSIONING_AND_RUNTIME_MIGRATION_HELD",
+  "scope": {
+    "vercel_team_id": "team_KOQzed54bA9hTgta0YarblZq",
+    "vercel_team_projects": 18,
+    "linked_isms_projects": 4,
+    "render_workspace": "tea-d6i40e4r85hc739rf2vg",
+    "render_isms_services": 4,
+    "render_other_services": 2,
+    "github_repository": "APGI-cmy/maturion-isms",
+    "supabase_project": "ujucvyyspfxlxlfdamda"
+  },
+  "no_provider_mutations": true,
+  "environment_values_decrypted_or_exported": false,
+  "runtime_key_use_proven": false,
+  "vercel": {
+    "all_team_project_sources": [
+      {
+        "id": "prj_Ms3RG1z7HFlWjG8NXISYqPrXrluW",
+        "name": "apgi-public-website",
+        "rootDirectory": null,
+        "buildCommand": null,
+        "installCommand": null,
+        "outputDirectory": null,
+        "framework": null,
+        "link": {
+          "type": "github",
+          "repo": "apgi-public-website",
+          "org": "APGI-cmy",
+          "productionBranch": "main"
+        }
+      },
+      {
+        "id": "prj_ORt9BeL7D469cnEOZs04cyHD5s5y",
+        "name": "training-platform",
+        "rootDirectory": null,
+        "buildCommand": null,
+        "installCommand": null,
+        "outputDirectory": null,
+        "framework": null,
+        "link": {
+          "type": "github",
+          "repo": "Training",
+          "org": "APGI-cmy",
+          "productionBranch": "main"
+        }
+      },
+      {
+        "id": "prj_QYcvc2vw7kHZvZ1ufyyZOk9UnvB1",
+        "name": "maturion-pit",
+        "rootDirectory": null,
+        "buildCommand": "pnpm --filter isms-portal build",
+        "installCommand": "corepack enable && pnpm install --no-frozen-lockfile",
+        "outputDirectory": "apps/isms-portal/dist",
+        "framework": "vite",
+        "link": {
+          "type": "github",
+          "repo": "maturion-isms",
+          "org": "APGI-cmy",
+          "productionBranch": "main"
+        }
+      },
+      {
+        "id": "prj_qXjiQgVulIY8AC13NEPVOeuY9oXu",
+        "name": "maturion-isms-mmm",
+        "rootDirectory": "apps/mmm",
+        "buildCommand": "pnpm build",
+        "installCommand": "corepack enable && pnpm install --no-frozen-lockfile",
+        "outputDirectory": "dist",
+        "framework": "vite",
+        "link": {
+          "type": "github",
+          "repo": "maturion-isms",
+          "org": "APGI-cmy",
+          "productionBranch": "main"
+        }
+      },
+      {
+        "id": "prj_JMrJ4Zs8KpsA61BDqODEIu6SODzF",
+        "name": "app-management-centre",
+        "rootDirectory": null,
+        "buildCommand": null,
+        "installCommand": null,
+        "outputDirectory": "dist",
+        "framework": null,
+        "link": {
+          "type": "github",
+          "repo": "app_management_centre",
+          "org": "APGI-cmy",
+          "productionBranch": "main"
+        }
+      },
+      {
+        "id": "prj_yGerwVGg4exiB9RRWu7ce3tOdfwS",
+        "name": "maturion-isms",
+        "rootDirectory": null,
+        "buildCommand": null,
+        "installCommand": null,
+        "outputDirectory": null,
+        "framework": null,
+        "link": {
+          "type": "github",
+          "repo": "maturion-isms",
+          "org": "APGI-cmy",
+          "productionBranch": "main"
+        }
+      },
+      {
+        "id": "prj_Qzz18TtgeQuzGNcFAc6MYVbfN9Hz",
+        "name": "maturion-isms-portal",
+        "rootDirectory": null,
+        "buildCommand": "pnpm --filter isms-portal build",
+        "installCommand": "corepack enable && pnpm install --no-frozen-lockfile",
+        "outputDirectory": "apps/isms-portal/dist",
+        "framework": "vite",
+        "link": {
+          "type": "github",
+          "repo": "maturion-isms",
+          "org": "APGI-cmy",
+          "productionBranch": "main"
+        }
+      },
+      {
+        "id": "prj_SsYWsuWnZP3BsYWgwKSsWqD8Jifu",
+        "name": "part-pulse",
+        "rootDirectory": null,
+        "buildCommand": null,
+        "installCommand": null,
+        "outputDirectory": null,
+        "framework": "nextjs",
+        "link": {
+          "type": "github",
+          "repo": "PartPulse",
+          "org": "MaturionISMS",
+          "productionBranch": "main"
+        }
+      },
+      {
+        "id": "prj_BxMjzI1TwimFM2mbV2ox3d7EUTsz",
+        "name": "nks-capital-training",
+        "rootDirectory": null,
+        "buildCommand": null,
+        "installCommand": null,
+        "outputDirectory": null,
+        "framework": "nextjs",
+        "link": {}
+      },
+      {
+        "id": "prj_XaAAh2r1oRKGsi8HLxXGDzcI1yaf",
+        "name": "training-platform-v2-staging",
+        "rootDirectory": null,
+        "buildCommand": "npm run build",
+        "installCommand": "npm ci",
+        "outputDirectory": null,
+        "framework": "nextjs",
+        "link": {}
+      },
+      {
+        "id": "prj_OZp1USbLG1SUo0Berox6YnHduCbC",
+        "name": "maturion-preview-fixture-mmm-20261202",
+        "rootDirectory": "apps/mmm",
+        "buildCommand": null,
+        "installCommand": null,
+        "outputDirectory": null,
+        "framework": null,
+        "link": {
+          "type": "github",
+          "repo": "maturion-preview-guard-sandbox-20261202",
+          "org": "APGI-cmy",
+          "productionBranch": "main"
+        }
+      },
+      {
+        "id": "prj_O85ITzFwUJFxZ5ou7EEq4ufH93Vg",
+        "name": "maturion-preview-fixture-root-20261202",
+        "rootDirectory": null,
+        "buildCommand": null,
+        "installCommand": null,
+        "outputDirectory": null,
+        "framework": null,
+        "link": {
+          "type": "github",
+          "repo": "maturion-preview-guard-sandbox-20261202",
+          "org": "APGI-cmy",
+          "productionBranch": "main"
+        }
+      },
+      {
+        "id": "prj_CGRYnYPpsbDzgkairmgbdPm3PRV6",
+        "name": "course-creator-preview",
+        "rootDirectory": null,
+        "buildCommand": null,
+        "installCommand": null,
+        "outputDirectory": null,
+        "framework": null,
+        "link": {}
+      },
+      {
+        "id": "prj_DKXJaVqHy45ENGcWTZETmJsV6T11",
+        "name": "apgi-privacy-centre",
+        "rootDirectory": null,
+        "buildCommand": null,
+        "installCommand": null,
+        "outputDirectory": "public",
+        "framework": null,
+        "link": {}
+      },
+      {
+        "id": "prj_CD4J6bYwKRsJ4slfIilUFG3aYYvZ",
+        "name": "training-urls-module",
+        "rootDirectory": null,
+        "buildCommand": null,
+        "installCommand": null,
+        "outputDirectory": null,
+        "framework": null,
+        "link": {
+          "type": "github",
+          "repo": "Training",
+          "org": "APGI-cmy",
+          "productionBranch": "urls-module"
+        }
+      },
+      {
+        "id": "prj_JdaAchGelo9GbOoxqnYjULChzMYl",
+        "name": "mmm",
+        "rootDirectory": null,
+        "buildCommand": null,
+        "installCommand": null,
+        "outputDirectory": null,
+        "framework": "vite",
+        "link": {}
+      },
+      {
+        "id": "prj_gWRZugTD82KgTiWKkWsq3u5PuZLH",
+        "name": "isms-portal",
+        "rootDirectory": null,
+        "buildCommand": "pnpm run build",
+        "installCommand": "pnpm install --frozen-lockfile",
+        "outputDirectory": "dist",
+        "framework": "vite",
+        "link": {}
+      },
+      {
+        "id": "prj_gEFWfWHoT27w0KZu1a5haubTSD3c",
+        "name": "mat_frontend",
+        "rootDirectory": null,
+        "buildCommand": null,
+        "installCommand": null,
+        "outputDirectory": null,
+        "framework": null,
+        "link": {
+          "type": "github",
+          "repo": "mat_frontend",
+          "org": "MaturionISMS",
+          "productionBranch": "main"
+        }
+      }
+    ],
+    "linked_isms_projects": [
+      {
+        "id": "prj_QYcvc2vw7kHZvZ1ufyyZOk9UnvB1",
+        "name": "maturion-pit",
+        "rootDirectory": null,
+        "buildCommand": "pnpm --filter isms-portal build",
+        "installCommand": "corepack enable && pnpm install --no-frozen-lockfile",
+        "outputDirectory": "apps/isms-portal/dist",
+        "framework": "vite",
+        "link": {
+          "type": "github",
+          "repo": "maturion-isms",
+          "org": "APGI-cmy",
+          "productionBranch": "main"
+        },
+        "custom_environments": [],
+        "targets": [
+          {
+            "target": "production",
+            "id": "dpl_4Qjq6VUFzVQnFsoH4upK1uVXbw92",
+            "url": "maturion-erz5zzl3k-rassie-ras-projects.vercel.app",
+            "readyState": "READY"
+          },
+          {
+            "target": null,
+            "id": "dpl_9er2NzzMz7mAmFgQtZAdKby4RmmW",
+            "url": "maturion-23qz43osy-rassie-ras-projects.vercel.app",
+            "readyState": "READY"
+          }
+        ],
+        "coverage": {
+          "env_success": true,
+          "env_pagination_complete": true,
+          "custom_success": true,
+          "custom_pagination_complete": true,
+          "hiddenProductionEnvCount": 0,
+          "custom_response_shape": "environments array"
+        },
+        "environment_records": [
+          {
+            "key": "POSTGRES_URL",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "codex/isms-credential-scanner-20261204",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "POSTGRES_PRISMA_URL",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "codex/isms-credential-scanner-20261204",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "POSTGRES_URL_NON_POOLING",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "codex/isms-credential-scanner-20261204",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "POSTGRES_USER",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "codex/isms-credential-scanner-20261204",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "POSTGRES_HOST",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "codex/isms-credential-scanner-20261204",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "POSTGRES_PASSWORD",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "codex/isms-credential-scanner-20261204",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "POSTGRES_DATABASE",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "codex/isms-credential-scanner-20261204",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "POSTGRES_POOLER_HOST",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "codex/isms-credential-scanner-20261204",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "SUPABASE_PROJECT_REF",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "codex/isms-credential-scanner-20261204",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "SUPABASE_URL",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "codex/isms-credential-scanner-20261204",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "SUPABASE_JWT_SECRET",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "codex/isms-credential-scanner-20261204",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "SUPABASE_ANON_KEY",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "codex/isms-credential-scanner-20261204",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "SUPABASE_SERVICE_ROLE_KEY",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "codex/isms-credential-scanner-20261204",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "SUPABASE_PUBLISHABLE_KEY",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "codex/isms-credential-scanner-20261204",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "SUPABASE_SECRET_KEY",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "codex/isms-credential-scanner-20261204",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "NEXT_PUBLIC_SUPABASE_URL",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "codex/isms-credential-scanner-20261204",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "NEXT_PUBLIC_SUPABASE_ANON_KEY",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "codex/isms-credential-scanner-20261204",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "codex/isms-credential-scanner-20261204",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "POSTGRES_URL",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "replay/issue-1990-final-policy-parity-f1d93d7",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "POSTGRES_PRISMA_URL",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "replay/issue-1990-final-policy-parity-f1d93d7",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "POSTGRES_URL_NON_POOLING",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "replay/issue-1990-final-policy-parity-f1d93d7",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "POSTGRES_USER",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "replay/issue-1990-final-policy-parity-f1d93d7",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "POSTGRES_HOST",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "replay/issue-1990-final-policy-parity-f1d93d7",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "POSTGRES_PASSWORD",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "replay/issue-1990-final-policy-parity-f1d93d7",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "POSTGRES_DATABASE",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "replay/issue-1990-final-policy-parity-f1d93d7",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "SUPABASE_URL",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "replay/issue-1990-final-policy-parity-f1d93d7",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "SUPABASE_JWT_SECRET",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "replay/issue-1990-final-policy-parity-f1d93d7",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "SUPABASE_ANON_KEY",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "replay/issue-1990-final-policy-parity-f1d93d7",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "SUPABASE_SERVICE_ROLE_KEY",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "replay/issue-1990-final-policy-parity-f1d93d7",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "SUPABASE_PUBLISHABLE_KEY",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "replay/issue-1990-final-policy-parity-f1d93d7",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "SUPABASE_SECRET_KEY",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "replay/issue-1990-final-policy-parity-f1d93d7",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "NEXT_PUBLIC_SUPABASE_URL",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "replay/issue-1990-final-policy-parity-f1d93d7",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "NEXT_PUBLIC_SUPABASE_ANON_KEY",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "replay/issue-1990-final-policy-parity-f1d93d7",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "replay/issue-1990-final-policy-parity-f1d93d7",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "SUPABASE_URL",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1992-final-parity-replay-20260805",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "SUPABASE_JWT_SECRET",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1992-final-parity-replay-20260805",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "SUPABASE_ANON_KEY",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1992-final-parity-replay-20260805",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "SUPABASE_SERVICE_ROLE_KEY",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1992-final-parity-replay-20260805",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "SUPABASE_PUBLISHABLE_KEY",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1992-final-parity-replay-20260805",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "SUPABASE_SECRET_KEY",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1992-final-parity-replay-20260805",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "NEXT_PUBLIC_SUPABASE_URL",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1992-final-parity-replay-20260805",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "NEXT_PUBLIC_SUPABASE_ANON_KEY",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1992-final-parity-replay-20260805",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1992-final-parity-replay-20260805",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "POSTGRES_URL",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1992-final-parity-replay-20260805",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "POSTGRES_PRISMA_URL",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1992-final-parity-replay-20260805",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "POSTGRES_URL_NON_POOLING",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1992-final-parity-replay-20260805",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "POSTGRES_USER",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1992-final-parity-replay-20260805",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "POSTGRES_HOST",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1992-final-parity-replay-20260805",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "POSTGRES_PASSWORD",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1992-final-parity-replay-20260805",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "POSTGRES_DATABASE",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1992-final-parity-replay-20260805",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "POSTGRES_PRISMA_URL",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1992-audit-model-replay-20260805",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "POSTGRES_URL_NON_POOLING",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1992-audit-model-replay-20260805",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "POSTGRES_USER",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1992-audit-model-replay-20260805",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "POSTGRES_HOST",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1992-audit-model-replay-20260805",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "POSTGRES_PASSWORD",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1992-audit-model-replay-20260805",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "POSTGRES_DATABASE",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1992-audit-model-replay-20260805",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "SUPABASE_URL",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1992-audit-model-replay-20260805",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "SUPABASE_JWT_SECRET",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1992-audit-model-replay-20260805",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "SUPABASE_ANON_KEY",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1992-audit-model-replay-20260805",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "SUPABASE_SERVICE_ROLE_KEY",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1992-audit-model-replay-20260805",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "SUPABASE_PUBLISHABLE_KEY",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1992-audit-model-replay-20260805",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "SUPABASE_SECRET_KEY",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1992-audit-model-replay-20260805",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "NEXT_PUBLIC_SUPABASE_URL",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1992-audit-model-replay-20260805",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "NEXT_PUBLIC_SUPABASE_ANON_KEY",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1992-audit-model-replay-20260805",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1992-audit-model-replay-20260805",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "POSTGRES_URL",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1992-audit-model-replay-20260805",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "POSTGRES_URL",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1992-baseline-replay-20260729",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "POSTGRES_PRISMA_URL",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1992-baseline-replay-20260729",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "POSTGRES_URL_NON_POOLING",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1992-baseline-replay-20260729",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "POSTGRES_USER",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1992-baseline-replay-20260729",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "POSTGRES_HOST",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1992-baseline-replay-20260729",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "POSTGRES_PASSWORD",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1992-baseline-replay-20260729",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "POSTGRES_DATABASE",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1992-baseline-replay-20260729",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "SUPABASE_URL",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1992-baseline-replay-20260729",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "SUPABASE_JWT_SECRET",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1992-baseline-replay-20260729",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "SUPABASE_ANON_KEY",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1992-baseline-replay-20260729",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "SUPABASE_SERVICE_ROLE_KEY",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1992-baseline-replay-20260729",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "SUPABASE_PUBLISHABLE_KEY",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1992-baseline-replay-20260729",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "SUPABASE_SECRET_KEY",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1992-baseline-replay-20260729",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "NEXT_PUBLIC_SUPABASE_URL",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1992-baseline-replay-20260729",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "NEXT_PUBLIC_SUPABASE_ANON_KEY",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1992-baseline-replay-20260729",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1992-baseline-replay-20260729",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "POSTGRES_URL",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "fix/issue-1990-migration-baseline-reconciliation",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "POSTGRES_PRISMA_URL",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "fix/issue-1990-migration-baseline-reconciliation",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "POSTGRES_URL_NON_POOLING",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "fix/issue-1990-migration-baseline-reconciliation",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "POSTGRES_USER",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "fix/issue-1990-migration-baseline-reconciliation",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "POSTGRES_HOST",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "fix/issue-1990-migration-baseline-reconciliation",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "POSTGRES_PASSWORD",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "fix/issue-1990-migration-baseline-reconciliation",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "POSTGRES_DATABASE",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "fix/issue-1990-migration-baseline-reconciliation",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "SUPABASE_URL",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "fix/issue-1990-migration-baseline-reconciliation",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "SUPABASE_JWT_SECRET",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "fix/issue-1990-migration-baseline-reconciliation",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "SUPABASE_ANON_KEY",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "fix/issue-1990-migration-baseline-reconciliation",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "SUPABASE_SERVICE_ROLE_KEY",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "fix/issue-1990-migration-baseline-reconciliation",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "SUPABASE_PUBLISHABLE_KEY",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "fix/issue-1990-migration-baseline-reconciliation",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "SUPABASE_SECRET_KEY",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "fix/issue-1990-migration-baseline-reconciliation",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "NEXT_PUBLIC_SUPABASE_URL",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "fix/issue-1990-migration-baseline-reconciliation",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "NEXT_PUBLIC_SUPABASE_ANON_KEY",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "fix/issue-1990-migration-baseline-reconciliation",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "fix/issue-1990-migration-baseline-reconciliation",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "POSTGRES_URL",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1973-private-helper-rls-20260729",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "POSTGRES_PRISMA_URL",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1973-private-helper-rls-20260729",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "POSTGRES_URL_NON_POOLING",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1973-private-helper-rls-20260729",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "POSTGRES_USER",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1973-private-helper-rls-20260729",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "POSTGRES_HOST",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1973-private-helper-rls-20260729",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "POSTGRES_PASSWORD",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1973-private-helper-rls-20260729",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "POSTGRES_DATABASE",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1973-private-helper-rls-20260729",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "SUPABASE_URL",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1973-private-helper-rls-20260729",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "SUPABASE_JWT_SECRET",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1973-private-helper-rls-20260729",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "SUPABASE_ANON_KEY",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1973-private-helper-rls-20260729",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "SUPABASE_SERVICE_ROLE_KEY",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1973-private-helper-rls-20260729",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "SUPABASE_PUBLISHABLE_KEY",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1973-private-helper-rls-20260729",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "SUPABASE_SECRET_KEY",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1973-private-helper-rls-20260729",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "NEXT_PUBLIC_SUPABASE_URL",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1973-private-helper-rls-20260729",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "NEXT_PUBLIC_SUPABASE_ANON_KEY",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1973-private-helper-rls-20260729",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1973-private-helper-rls-20260729",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "SUPABASE_STORAGE_URL",
+            "type": "encrypted",
+            "target": [
+              "preview",
+              "production"
+            ],
+            "customEnvironmentIds": [],
+            "configurationId": null
+          },
+          {
+            "key": "AIMC_SERVICE_TOKEN",
+            "type": "encrypted",
+            "target": [
+              "preview",
+              "production"
+            ],
+            "customEnvironmentIds": [],
+            "configurationId": null
+          },
+          {
+            "key": "PIT_SERVICE_TOKEN",
+            "type": "encrypted",
+            "target": [
+              "preview",
+              "production"
+            ],
+            "customEnvironmentIds": [],
+            "configurationId": null
+          },
+          {
+            "key": "KUC_TIMEOUT_MS",
+            "type": "encrypted",
+            "target": [
+              "preview",
+              "production"
+            ],
+            "customEnvironmentIds": [],
+            "configurationId": null
+          },
+          {
+            "key": "KUC_BASE_URL",
+            "type": "encrypted",
+            "target": [
+              "preview",
+              "production"
+            ],
+            "customEnvironmentIds": [],
+            "configurationId": null
+          },
+          {
+            "key": "AI_GATEWAY_URL",
+            "type": "encrypted",
+            "target": [
+              "preview",
+              "production"
+            ],
+            "customEnvironmentIds": [],
+            "configurationId": null
+          },
+          {
+            "key": "POSTGRES_URL",
+            "type": "sensitive",
+            "target": [
+              "production"
+            ],
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "POSTGRES_PRISMA_URL",
+            "type": "sensitive",
+            "target": [
+              "production"
+            ],
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "POSTGRES_URL_NON_POOLING",
+            "type": "sensitive",
+            "target": [
+              "production"
+            ],
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "POSTGRES_USER",
+            "type": "encrypted",
+            "target": [
+              "production"
+            ],
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "POSTGRES_HOST",
+            "type": "encrypted",
+            "target": [
+              "production"
+            ],
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "POSTGRES_PASSWORD",
+            "type": "sensitive",
+            "target": [
+              "production"
+            ],
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "POSTGRES_DATABASE",
+            "type": "encrypted",
+            "target": [
+              "production"
+            ],
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "SUPABASE_ANON_KEY",
+            "type": "encrypted",
+            "target": [
+              "production",
+              "preview"
+            ],
+            "customEnvironmentIds": [],
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "SUPABASE_URL",
+            "type": "encrypted",
+            "target": [
+              "production"
+            ],
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "SUPABASE_SERVICE_ROLE_KEY",
+            "type": "sensitive",
+            "target": [
+              "production",
+              "preview"
+            ],
+            "customEnvironmentIds": [],
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "SUPABASE_JWT_SECRET",
+            "type": "sensitive",
+            "target": [
+              "production"
+            ],
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "SUPABASE_PUBLISHABLE_KEY",
+            "type": "encrypted",
+            "target": [
+              "production"
+            ],
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "SUPABASE_SECRET_KEY",
+            "type": "sensitive",
+            "target": [
+              "production"
+            ],
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "NEXT_PUBLIC_SUPABASE_ANON_KEY",
+            "type": "encrypted",
+            "target": [
+              "production"
+            ],
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "NEXT_PUBLIC_SUPABASE_URL",
+            "type": "encrypted",
+            "target": [
+              "production"
+            ],
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
+            "type": "encrypted",
+            "target": [
+              "production"
+            ],
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          }
+        ]
+      },
+      {
+        "id": "prj_qXjiQgVulIY8AC13NEPVOeuY9oXu",
+        "name": "maturion-isms-mmm",
+        "rootDirectory": "apps/mmm",
+        "buildCommand": "pnpm build",
+        "installCommand": "corepack enable && pnpm install --no-frozen-lockfile",
+        "outputDirectory": "dist",
+        "framework": "vite",
+        "link": {
+          "type": "github",
+          "repo": "maturion-isms",
+          "org": "APGI-cmy",
+          "productionBranch": "main"
+        },
+        "custom_environments": [],
+        "targets": [
+          {
+            "target": "production",
+            "id": "dpl_7vCUAEe3SwGbRTJ4qzhjjjg5huKU",
+            "url": "maturion-isms-gc9ontkdh-rassie-ras-projects.vercel.app",
+            "readyState": "READY"
+          },
+          {
+            "target": null,
+            "id": "dpl_HxbmHvSPsFF7yhWMsHVyh631toaw",
+            "url": "maturion-isms-6h81naahw-rassie-ras-projects.vercel.app",
+            "readyState": "READY"
+          }
+        ],
+        "coverage": {
+          "env_success": true,
+          "env_pagination_complete": true,
+          "custom_success": true,
+          "custom_pagination_complete": true,
+          "hiddenProductionEnvCount": 0,
+          "custom_response_shape": "environments array"
+        },
+        "environment_records": [
+          {
+            "key": "POSTGRES_URL",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "codex/isms-credential-scanner-20261204",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "POSTGRES_PRISMA_URL",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "codex/isms-credential-scanner-20261204",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "POSTGRES_URL_NON_POOLING",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "codex/isms-credential-scanner-20261204",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "POSTGRES_USER",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "codex/isms-credential-scanner-20261204",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "POSTGRES_HOST",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "codex/isms-credential-scanner-20261204",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "POSTGRES_PASSWORD",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "codex/isms-credential-scanner-20261204",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "POSTGRES_DATABASE",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "codex/isms-credential-scanner-20261204",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "POSTGRES_POOLER_HOST",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "codex/isms-credential-scanner-20261204",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "SUPABASE_PROJECT_REF",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "codex/isms-credential-scanner-20261204",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "SUPABASE_URL",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "codex/isms-credential-scanner-20261204",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "SUPABASE_JWT_SECRET",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "codex/isms-credential-scanner-20261204",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "SUPABASE_ANON_KEY",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "codex/isms-credential-scanner-20261204",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "SUPABASE_SERVICE_ROLE_KEY",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "codex/isms-credential-scanner-20261204",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "SUPABASE_PUBLISHABLE_KEY",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "codex/isms-credential-scanner-20261204",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "SUPABASE_SECRET_KEY",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "codex/isms-credential-scanner-20261204",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "NEXT_PUBLIC_SUPABASE_URL",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "codex/isms-credential-scanner-20261204",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "NEXT_PUBLIC_SUPABASE_ANON_KEY",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "codex/isms-credential-scanner-20261204",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "codex/isms-credential-scanner-20261204",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "POSTGRES_URL",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "replay/issue-1990-final-policy-parity-f1d93d7",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "POSTGRES_PRISMA_URL",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "replay/issue-1990-final-policy-parity-f1d93d7",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "POSTGRES_URL_NON_POOLING",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "replay/issue-1990-final-policy-parity-f1d93d7",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "POSTGRES_USER",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "replay/issue-1990-final-policy-parity-f1d93d7",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "POSTGRES_HOST",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "replay/issue-1990-final-policy-parity-f1d93d7",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "POSTGRES_PASSWORD",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "replay/issue-1990-final-policy-parity-f1d93d7",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "POSTGRES_DATABASE",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "replay/issue-1990-final-policy-parity-f1d93d7",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "SUPABASE_URL",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "replay/issue-1990-final-policy-parity-f1d93d7",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "SUPABASE_JWT_SECRET",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "replay/issue-1990-final-policy-parity-f1d93d7",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "SUPABASE_ANON_KEY",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "replay/issue-1990-final-policy-parity-f1d93d7",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "SUPABASE_SERVICE_ROLE_KEY",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "replay/issue-1990-final-policy-parity-f1d93d7",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "SUPABASE_PUBLISHABLE_KEY",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "replay/issue-1990-final-policy-parity-f1d93d7",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "SUPABASE_SECRET_KEY",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "replay/issue-1990-final-policy-parity-f1d93d7",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "NEXT_PUBLIC_SUPABASE_URL",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "replay/issue-1990-final-policy-parity-f1d93d7",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "NEXT_PUBLIC_SUPABASE_ANON_KEY",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "replay/issue-1990-final-policy-parity-f1d93d7",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "replay/issue-1990-final-policy-parity-f1d93d7",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "POSTGRES_URL",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1992-final-parity-replay-20260805",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "POSTGRES_PRISMA_URL",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1992-final-parity-replay-20260805",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "POSTGRES_URL_NON_POOLING",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1992-final-parity-replay-20260805",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "POSTGRES_USER",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1992-final-parity-replay-20260805",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "POSTGRES_HOST",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1992-final-parity-replay-20260805",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "POSTGRES_PASSWORD",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1992-final-parity-replay-20260805",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "POSTGRES_DATABASE",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1992-final-parity-replay-20260805",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "SUPABASE_URL",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1992-final-parity-replay-20260805",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "SUPABASE_JWT_SECRET",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1992-final-parity-replay-20260805",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "SUPABASE_ANON_KEY",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1992-final-parity-replay-20260805",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "SUPABASE_SERVICE_ROLE_KEY",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1992-final-parity-replay-20260805",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "SUPABASE_PUBLISHABLE_KEY",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1992-final-parity-replay-20260805",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "SUPABASE_SECRET_KEY",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1992-final-parity-replay-20260805",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "NEXT_PUBLIC_SUPABASE_URL",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1992-final-parity-replay-20260805",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "NEXT_PUBLIC_SUPABASE_ANON_KEY",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1992-final-parity-replay-20260805",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1992-final-parity-replay-20260805",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "POSTGRES_URL",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1992-audit-model-replay-20260805",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "POSTGRES_PRISMA_URL",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1992-audit-model-replay-20260805",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "POSTGRES_URL_NON_POOLING",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1992-audit-model-replay-20260805",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "POSTGRES_USER",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1992-audit-model-replay-20260805",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "POSTGRES_HOST",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1992-audit-model-replay-20260805",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "POSTGRES_PASSWORD",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1992-audit-model-replay-20260805",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "POSTGRES_DATABASE",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1992-audit-model-replay-20260805",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "SUPABASE_URL",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1992-audit-model-replay-20260805",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "SUPABASE_JWT_SECRET",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1992-audit-model-replay-20260805",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "SUPABASE_ANON_KEY",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1992-audit-model-replay-20260805",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "SUPABASE_SERVICE_ROLE_KEY",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1992-audit-model-replay-20260805",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "SUPABASE_PUBLISHABLE_KEY",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1992-audit-model-replay-20260805",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "SUPABASE_SECRET_KEY",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1992-audit-model-replay-20260805",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "NEXT_PUBLIC_SUPABASE_URL",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1992-audit-model-replay-20260805",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "NEXT_PUBLIC_SUPABASE_ANON_KEY",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1992-audit-model-replay-20260805",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1992-audit-model-replay-20260805",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "SUPABASE_ANON_KEY",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1992-baseline-replay-20260729",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "SUPABASE_SERVICE_ROLE_KEY",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1992-baseline-replay-20260729",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "SUPABASE_PUBLISHABLE_KEY",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1992-baseline-replay-20260729",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "SUPABASE_SECRET_KEY",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1992-baseline-replay-20260729",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "NEXT_PUBLIC_SUPABASE_URL",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1992-baseline-replay-20260729",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "NEXT_PUBLIC_SUPABASE_ANON_KEY",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1992-baseline-replay-20260729",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1992-baseline-replay-20260729",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "POSTGRES_URL",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1992-baseline-replay-20260729",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "POSTGRES_PRISMA_URL",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1992-baseline-replay-20260729",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "POSTGRES_URL_NON_POOLING",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1992-baseline-replay-20260729",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "POSTGRES_USER",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1992-baseline-replay-20260729",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "POSTGRES_HOST",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1992-baseline-replay-20260729",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "POSTGRES_PASSWORD",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1992-baseline-replay-20260729",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "POSTGRES_DATABASE",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1992-baseline-replay-20260729",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "SUPABASE_URL",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1992-baseline-replay-20260729",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "SUPABASE_JWT_SECRET",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1992-baseline-replay-20260729",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "POSTGRES_URL",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "fix/issue-1990-migration-baseline-reconciliation",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "POSTGRES_PRISMA_URL",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "fix/issue-1990-migration-baseline-reconciliation",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "POSTGRES_URL_NON_POOLING",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "fix/issue-1990-migration-baseline-reconciliation",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "POSTGRES_USER",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "fix/issue-1990-migration-baseline-reconciliation",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "POSTGRES_HOST",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "fix/issue-1990-migration-baseline-reconciliation",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "POSTGRES_PASSWORD",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "fix/issue-1990-migration-baseline-reconciliation",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "POSTGRES_DATABASE",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "fix/issue-1990-migration-baseline-reconciliation",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "SUPABASE_URL",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "fix/issue-1990-migration-baseline-reconciliation",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "SUPABASE_JWT_SECRET",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "fix/issue-1990-migration-baseline-reconciliation",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "SUPABASE_ANON_KEY",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "fix/issue-1990-migration-baseline-reconciliation",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "SUPABASE_SERVICE_ROLE_KEY",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "fix/issue-1990-migration-baseline-reconciliation",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "SUPABASE_PUBLISHABLE_KEY",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "fix/issue-1990-migration-baseline-reconciliation",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "SUPABASE_SECRET_KEY",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "fix/issue-1990-migration-baseline-reconciliation",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "NEXT_PUBLIC_SUPABASE_URL",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "fix/issue-1990-migration-baseline-reconciliation",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "NEXT_PUBLIC_SUPABASE_ANON_KEY",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "fix/issue-1990-migration-baseline-reconciliation",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "fix/issue-1990-migration-baseline-reconciliation",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "POSTGRES_URL",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1973-private-helper-rls-20260729",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "POSTGRES_PRISMA_URL",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1973-private-helper-rls-20260729",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "POSTGRES_URL_NON_POOLING",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1973-private-helper-rls-20260729",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "POSTGRES_USER",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1973-private-helper-rls-20260729",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "POSTGRES_HOST",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1973-private-helper-rls-20260729",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "POSTGRES_PASSWORD",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1973-private-helper-rls-20260729",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "POSTGRES_DATABASE",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1973-private-helper-rls-20260729",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "SUPABASE_URL",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1973-private-helper-rls-20260729",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "SUPABASE_JWT_SECRET",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1973-private-helper-rls-20260729",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "SUPABASE_ANON_KEY",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1973-private-helper-rls-20260729",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "SUPABASE_SERVICE_ROLE_KEY",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1973-private-helper-rls-20260729",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "SUPABASE_PUBLISHABLE_KEY",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1973-private-helper-rls-20260729",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "SUPABASE_SECRET_KEY",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1973-private-helper-rls-20260729",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "NEXT_PUBLIC_SUPABASE_URL",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1973-private-helper-rls-20260729",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "NEXT_PUBLIC_SUPABASE_ANON_KEY",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1973-private-helper-rls-20260729",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
+            "type": "encrypted",
+            "target": [
+              "preview"
+            ],
+            "gitBranch": "qa/pr-1973-private-helper-rls-20260729",
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "VITE_SUPABASE_URL",
+            "type": "encrypted",
+            "target": [
+              "preview",
+              "production"
+            ],
+            "customEnvironmentIds": [],
+            "configurationId": null
+          },
+          {
+            "key": "KUC_BASE_URL",
+            "type": "encrypted",
+            "target": [
+              "preview",
+              "production"
+            ],
+            "customEnvironmentIds": [],
+            "configurationId": null
+          },
+          {
+            "key": "AI_GATEWAY_URL",
+            "type": "encrypted",
+            "target": [
+              "preview",
+              "production"
+            ],
+            "customEnvironmentIds": [],
+            "configurationId": null
+          },
+          {
+            "key": "PIT_SERVICE_TOKEN",
+            "type": "encrypted",
+            "target": [
+              "preview",
+              "production"
+            ],
+            "customEnvironmentIds": [],
+            "configurationId": null
+          },
+          {
+            "key": "VITE_API_BASE_URL",
+            "type": "encrypted",
+            "target": [
+              "production",
+              "preview"
+            ],
+            "customEnvironmentIds": [],
+            "configurationId": null
+          },
+          {
+            "key": "AIMC_SERVICE_TOKEN",
+            "type": "encrypted",
+            "target": [
+              "preview",
+              "production"
+            ],
+            "customEnvironmentIds": [],
+            "configurationId": null
+          },
+          {
+            "key": "VITE_LIVE_DEPLOYMENT_URL",
+            "type": "encrypted",
+            "target": [
+              "production",
+              "preview"
+            ],
+            "customEnvironmentIds": [],
+            "configurationId": null
+          },
+          {
+            "key": "AIMC_BASE_URL",
+            "type": "encrypted",
+            "target": [
+              "preview",
+              "production"
+            ],
+            "customEnvironmentIds": [],
+            "configurationId": null
+          },
+          {
+            "key": "MMM_ENV",
+            "type": "encrypted",
+            "target": [
+              "preview",
+              "production"
+            ],
+            "customEnvironmentIds": [],
+            "configurationId": null
+          },
+          {
+            "key": "POSTGRES_URL",
+            "type": "sensitive",
+            "target": [
+              "production"
+            ],
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "POSTGRES_PRISMA_URL",
+            "type": "sensitive",
+            "target": [
+              "production"
+            ],
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "POSTGRES_URL_NON_POOLING",
+            "type": "sensitive",
+            "target": [
+              "production"
+            ],
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "POSTGRES_USER",
+            "type": "encrypted",
+            "target": [
+              "production"
+            ],
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "POSTGRES_HOST",
+            "type": "encrypted",
+            "target": [
+              "production"
+            ],
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "POSTGRES_PASSWORD",
+            "type": "sensitive",
+            "target": [
+              "production"
+            ],
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "POSTGRES_DATABASE",
+            "type": "encrypted",
+            "target": [
+              "production"
+            ],
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "SUPABASE_ANON_KEY",
+            "type": "encrypted",
+            "target": [
+              "production"
+            ],
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "SUPABASE_URL",
+            "type": "encrypted",
+            "target": [
+              "production"
+            ],
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "SUPABASE_SERVICE_ROLE_KEY",
+            "type": "sensitive",
+            "target": [
+              "production"
+            ],
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "SUPABASE_JWT_SECRET",
+            "type": "sensitive",
+            "target": [
+              "production"
+            ],
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "SUPABASE_PUBLISHABLE_KEY",
+            "type": "encrypted",
+            "target": [
+              "production"
+            ],
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "SUPABASE_SECRET_KEY",
+            "type": "sensitive",
+            "target": [
+              "production"
+            ],
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "NEXT_PUBLIC_SUPABASE_ANON_KEY",
+            "type": "encrypted",
+            "target": [
+              "production"
+            ],
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "NEXT_PUBLIC_SUPABASE_URL",
+            "type": "encrypted",
+            "target": [
+              "production"
+            ],
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
+            "type": "encrypted",
+            "target": [
+              "production"
+            ],
+            "configurationId": "icfg_0W6lGORQIG6BfotkUgDk6aNN"
+          },
+          {
+            "key": "VITE_SUPABASE_ANON_KEY",
+            "type": "sensitive",
+            "target": [
+              "production",
+              "preview"
+            ],
+            "customEnvironmentIds": [],
+            "configurationId": null
+          }
+        ]
+      },
+      {
+        "id": "prj_yGerwVGg4exiB9RRWu7ce3tOdfwS",
+        "name": "maturion-isms",
+        "rootDirectory": null,
+        "buildCommand": null,
+        "installCommand": null,
+        "outputDirectory": null,
+        "framework": null,
+        "link": {
+          "type": "github",
+          "repo": "maturion-isms",
+          "org": "APGI-cmy",
+          "productionBranch": "main"
+        },
+        "custom_environments": [],
+        "targets": [
+          {
+            "target": "production",
+            "id": "dpl_6yXW6F4m35h8TmiRMa6Mouh1C8YG",
+            "url": "maturion-isms-39r7ed1o6-rassie-ras-projects.vercel.app",
+            "readyState": "READY"
+          },
+          {
+            "target": null,
+            "id": "dpl_BwipP3hWaUJQNMm9hwdiekXA2CS5",
+            "url": "maturion-isms-mu4j9l5jz-rassie-ras-projects.vercel.app",
+            "readyState": "READY"
+          }
+        ],
+        "coverage": {
+          "env_success": true,
+          "env_pagination_complete": true,
+          "custom_success": true,
+          "custom_pagination_complete": true,
+          "hiddenProductionEnvCount": 0,
+          "custom_response_shape": "environments array"
+        },
+        "environment_records": []
+      },
+      {
+        "id": "prj_Qzz18TtgeQuzGNcFAc6MYVbfN9Hz",
+        "name": "maturion-isms-portal",
+        "rootDirectory": null,
+        "buildCommand": "pnpm --filter isms-portal build",
+        "installCommand": "corepack enable && pnpm install --no-frozen-lockfile",
+        "outputDirectory": "apps/isms-portal/dist",
+        "framework": "vite",
+        "link": {
+          "type": "github",
+          "repo": "maturion-isms",
+          "org": "APGI-cmy",
+          "productionBranch": "main"
+        },
+        "custom_environments": [],
+        "targets": [
+          {
+            "target": "production",
+            "id": "dpl_7PpDQjzszhbbzYNCmoab7mHvwk94",
+            "url": "maturion-isms-portal-lllok4t34-rassie-ras-projects.vercel.app",
+            "readyState": "READY"
+          },
+          {
+            "target": null,
+            "id": "dpl_FbKe5nht2XgB7sMY9MuB36Kfh4Cc",
+            "url": "maturion-isms-portal-53gvughzx-rassie-ras-projects.vercel.app",
+            "readyState": "READY"
+          }
+        ],
+        "coverage": {
+          "env_success": true,
+          "env_pagination_complete": true,
+          "custom_success": true,
+          "custom_pagination_complete": true,
+          "hiddenProductionEnvCount": 0,
+          "custom_response_shape": "environments array"
+        },
+        "environment_records": []
+      }
+    ],
+    "other_project_name_checks": [
+      {
+        "name": "apgi-public-website",
+        "id": "prj_Ms3RG1z7HFlWjG8NXISYqPrXrluW",
+        "environment_record_count": 3,
+        "potential_boundary_environment_names": [
+          "APW_PUBLIC_MATURION_CHAT_ENABLED",
+          "APW_PUBLIC_MATURION_CHAT_ENDPOINT"
+        ],
+        "coverage": {
+          "success": true,
+          "pagination_complete": true,
+          "hiddenProductionEnvCount": 0,
+          "error": null
+        },
+        "interpretation": "Names only; values were not decrypted, so shared-project identity/use is not established"
+      },
+      {
+        "name": "training-platform",
+        "id": "prj_ORt9BeL7D469cnEOZs04cyHD5s5y",
+        "environment_record_count": 42,
+        "potential_boundary_environment_names": [
+          "NEXT_PUBLIC_SUPABASE_ANON_KEY",
+          "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
+          "NEXT_PUBLIC_SUPABASE_URL",
+          "SUPABASE_ANON_KEY",
+          "SUPABASE_JWT_SECRET",
+          "SUPABASE_PUBLISHABLE_KEY",
+          "SUPABASE_SECRET_KEY",
+          "SUPABASE_SERVICE_ROLE_KEY",
+          "SUPABASE_URL"
+        ],
+        "coverage": {
+          "success": true,
+          "pagination_complete": true,
+          "hiddenProductionEnvCount": 0,
+          "error": null
+        },
+        "interpretation": "Names only; values were not decrypted, so shared-project identity/use is not established"
+      },
+      {
+        "name": "app-management-centre",
+        "id": "prj_JMrJ4Zs8KpsA61BDqODEIu6SODzF",
+        "environment_record_count": 16,
+        "potential_boundary_environment_names": [
+          "NEXT_PUBLIC_SUPABASE_ANON_KEY",
+          "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
+          "NEXT_PUBLIC_SUPABASE_URL",
+          "SUPABASE_ANON_KEY",
+          "SUPABASE_JWT_SECRET",
+          "SUPABASE_PUBLISHABLE_KEY",
+          "SUPABASE_SECRET_KEY",
+          "SUPABASE_SERVICE_ROLE_KEY",
+          "SUPABASE_URL"
+        ],
+        "coverage": {
+          "success": true,
+          "pagination_complete": true,
+          "hiddenProductionEnvCount": 0,
+          "error": null
+        },
+        "interpretation": "Names only; values were not decrypted, so shared-project identity/use is not established"
+      },
+      {
+        "name": "part-pulse",
+        "id": "prj_SsYWsuWnZP3BsYWgwKSsWqD8Jifu",
+        "environment_record_count": 17,
+        "potential_boundary_environment_names": [
+          "SUPABASE_BUCKET",
+          "SUPABASE_SERVICE_KEY",
+          "SUPABASE_URL"
+        ],
+        "coverage": {
+          "success": true,
+          "pagination_complete": true,
+          "hiddenProductionEnvCount": 0,
+          "error": null
+        },
+        "interpretation": "Names only; values were not decrypted, so shared-project identity/use is not established"
+      },
+      {
+        "name": "nks-capital-training",
+        "id": "prj_BxMjzI1TwimFM2mbV2ox3d7EUTsz",
+        "environment_record_count": 20,
+        "potential_boundary_environment_names": [
+          "NEXT_PUBLIC_SUPABASE_ANON_KEY",
+          "NEXT_PUBLIC_SUPABASE_URL",
+          "SUPABASE_SERVICE_ROLE_KEY",
+          "SUPABASE_URL"
+        ],
+        "coverage": {
+          "success": true,
+          "pagination_complete": true,
+          "hiddenProductionEnvCount": 0,
+          "error": null
+        },
+        "interpretation": "Names only; values were not decrypted, so shared-project identity/use is not established"
+      },
+      {
+        "name": "training-platform-v2-staging",
+        "id": "prj_XaAAh2r1oRKGsi8HLxXGDzcI1yaf",
+        "environment_record_count": 18,
+        "potential_boundary_environment_names": [
+          "NEXT_PUBLIC_SUPABASE_ANON_KEY",
+          "NEXT_PUBLIC_SUPABASE_URL",
+          "SUPABASE_SERVICE_ROLE_KEY"
+        ],
+        "coverage": {
+          "success": true,
+          "pagination_complete": true,
+          "hiddenProductionEnvCount": 0,
+          "error": null
+        },
+        "interpretation": "Names only; values were not decrypted, so shared-project identity/use is not established"
+      },
+      {
+        "name": "maturion-preview-fixture-mmm-20261202",
+        "id": "prj_OZp1USbLG1SUo0Berox6YnHduCbC",
+        "environment_record_count": 0,
+        "potential_boundary_environment_names": [],
+        "coverage": {
+          "success": true,
+          "pagination_complete": true,
+          "hiddenProductionEnvCount": 0,
+          "error": null
+        },
+        "interpretation": "Names only; values were not decrypted, so shared-project identity/use is not established"
+      },
+      {
+        "name": "maturion-preview-fixture-root-20261202",
+        "id": "prj_O85ITzFwUJFxZ5ou7EEq4ufH93Vg",
+        "environment_record_count": 0,
+        "potential_boundary_environment_names": [],
+        "coverage": {
+          "success": true,
+          "pagination_complete": true,
+          "hiddenProductionEnvCount": 0,
+          "error": null
+        },
+        "interpretation": "Names only; values were not decrypted, so shared-project identity/use is not established"
+      },
+      {
+        "name": "course-creator-preview",
+        "id": "prj_CGRYnYPpsbDzgkairmgbdPm3PRV6",
+        "environment_record_count": 1,
+        "potential_boundary_environment_names": [],
+        "coverage": {
+          "success": true,
+          "pagination_complete": true,
+          "hiddenProductionEnvCount": 0,
+          "error": null
+        },
+        "interpretation": "Names only; values were not decrypted, so shared-project identity/use is not established"
+      },
+      {
+        "name": "apgi-privacy-centre",
+        "id": "prj_DKXJaVqHy45ENGcWTZETmJsV6T11",
+        "environment_record_count": 0,
+        "potential_boundary_environment_names": [],
+        "coverage": {
+          "success": true,
+          "pagination_complete": true,
+          "hiddenProductionEnvCount": 0,
+          "error": null
+        },
+        "interpretation": "Names only; values were not decrypted, so shared-project identity/use is not established"
+      },
+      {
+        "name": "training-urls-module",
+        "id": "prj_CD4J6bYwKRsJ4slfIilUFG3aYYvZ",
+        "environment_record_count": 1,
+        "potential_boundary_environment_names": [],
+        "coverage": {
+          "success": true,
+          "pagination_complete": true,
+          "hiddenProductionEnvCount": 0,
+          "error": null
+        },
+        "interpretation": "Names only; values were not decrypted, so shared-project identity/use is not established"
+      },
+      {
+        "name": "mmm",
+        "id": "prj_JdaAchGelo9GbOoxqnYjULChzMYl",
+        "environment_record_count": 0,
+        "potential_boundary_environment_names": [],
+        "coverage": {
+          "success": true,
+          "pagination_complete": true,
+          "hiddenProductionEnvCount": 0,
+          "error": null
+        },
+        "interpretation": "Names only; values were not decrypted, so shared-project identity/use is not established"
+      },
+      {
+        "name": "isms-portal",
+        "id": "prj_gWRZugTD82KgTiWKkWsq3u5PuZLH",
+        "environment_record_count": 0,
+        "potential_boundary_environment_names": [],
+        "coverage": {
+          "success": true,
+          "pagination_complete": true,
+          "hiddenProductionEnvCount": 0,
+          "error": null
+        },
+        "interpretation": "Names only; values were not decrypted, so shared-project identity/use is not established"
+      },
+      {
+        "name": "mat_frontend",
+        "id": "prj_gEFWfWHoT27w0KZu1a5haubTSD3c",
+        "environment_record_count": 5,
+        "potential_boundary_environment_names": [
+          "VITE_API_BASE_URL",
+          "VITE_SUPABASE_ANON_KEY",
+          "VITE_SUPABASE_URL"
+        ],
+        "coverage": {
+          "success": true,
+          "pagination_complete": true,
+          "hiddenProductionEnvCount": 0,
+          "error": null
+        },
+        "interpretation": "Names only; values were not decrypted, so shared-project identity/use is not established"
+      }
+    ],
+    "team_shared_environment_variables": {
+      "envs": [],
+      "coverage": {
+        "success": true,
+        "pagination_complete": true,
+        "pagination": {
+          "count": 0,
+          "next": null,
+          "prev": null
+        },
+        "error": null
+      }
+    }
+  },
+  "render": {
+    "checked_date": "2026-12-09",
+    "workspace": "tea-d6i40e4r85hc739rf2vg",
+    "workspace_name": "GitHub MCP",
+    "read_only": true,
+    "normal_existing_github_sign_in": true,
+    "new_access_grants": false,
+    "environment_values_revealed": false,
+    "environment_groups": [],
+    "environment_group_evidence": "You have no environment groups.",
+    "services": [
+      {
+        "id": "srv-d6i47fk50q8c73aug28g",
+        "project": "ISMS project",
+        "environment": "Production",
+        "name": "maturion-isms",
+        "rootDir": "apps/mat-ai-gateway",
+        "dockerCommand": "",
+        "autoDeploy": "On Commit",
+        "prPreviews": "Off",
+        "repo": "APGI-cmy/maturion-isms",
+        "branch": "main",
+        "lastDeployedCommit": "6790ca79899b634498fd46108cf6c33174213ba2",
+        "environmentKeys": [
+          "APW_SPECIALIST_PUBLIC_INTEGRATION_ENABLED",
+          "MATURION_PUBLIC_CHAT_DAILY_CALL_LIMIT",
+          "MATURION_PUBLIC_CHAT_MAX_OUTPUT_TOKENS",
+          "MATURION_PUBLIC_CHAT_MODEL",
+          "MATURION_PUBLIC_CHAT_PAID_CALLS_ENABLED",
+          "MODEL_NAME",
+          "OPENAI_API_KEY",
+          "SUPABASE_SERVICE_ROLE_KEY",
+          "SUPABASE_STORAGE_URL",
+          "SUPABASE_URL"
+        ],
+        "environmentGroups": []
+      },
+      {
+        "id": "srv-d8e28mh9rddc73efl38g",
+        "project": "ISMS project",
+        "environment": "Production",
+        "name": "uvicorn main:app --host 0.0.0.0 --port $PORT",
+        "rootDir": "apps/mat-ai-gateway",
+        "repo": "APGI-cmy/maturion-isms",
+        "branch": "main",
+        "autoDeployBlock": "Auto-Deploy\nBy default, Render automatically deploys your service whenever you update its code or configuration. Disable to handle deploys manually. Learn more.\nautoDeployTrigger\nOn Commit\nEdit",
+        "prPreviewBlock": "Pull Request Previews\nSpin up temporary instances to test pull requests opened against the main branch of APGI-cmy/maturion-isms. Choose Automatic to preview all PRs, or Manual for only PRs with [render preview] in their title. Pull Request Previews create a new instance for just this service. Use Preview Environments to clone a group of services for every PR.\nprPreviewsEnabled\nOff\nEdit",
+        "environmentKeys": [
+          "OPENAI_API_KEY",
+          "SUPABASE_SERVICE_ROLE_KEY",
+          "SUPABASE_STORAGE_URL",
+          "SUPABASE_URL"
+        ],
+        "environmentGroups": []
+      },
+      {
+        "id": "srv-d8e279kp3tds73844kjg",
+        "project": "ISMS project",
+        "environment": "Production",
+        "name": "maturion-kuc-staging",
+        "rootDir": "apps/mat-ai-gateway",
+        "repo": "APGI-cmy/maturion-isms",
+        "branch": "main",
+        "autoDeployBlock": "Auto-Deploy\nBy default, Render automatically deploys your service whenever you update its code or configuration. Disable to handle deploys manually. Learn more.\nautoDeployTrigger\nOn Commit\nEdit",
+        "prPreviewBlock": "Pull Request Previews\nSpin up temporary instances to test pull requests opened against the main branch of APGI-cmy/maturion-isms. Choose Automatic to preview all PRs, or Manual for only PRs with [render preview] in their title. Pull Request Previews create a new instance for just this service. Use Preview Environments to clone a group of services for every PR.\nprPreviewsEnabled\nOff\nEdit",
+        "environmentKeys": [
+          "AIMC_SERVICE_TOKEN",
+          "CORS_ORIGINS",
+          "OPENAI_API_KEY",
+          "PIT_SERVICE_TOKEN",
+          "SUPABASE_SERVICE_ROLE_KEY",
+          "SUPABASE_STORAGE_URL",
+          "SUPABASE_URL"
+        ],
+        "environmentGroups": []
+      },
+      {
+        "id": "srv-d6ijosea2pns7396gkg0",
+        "project": null,
+        "environment": "Ungrouped",
+        "name": "maturion-mat-ai-gateway-staging",
+        "rootDir": "apps/mat-ai-gateway",
+        "repo": "APGI-cmy/maturion-isms",
+        "branch": "main",
+        "autoDeployBlock": "Auto-Deploy\nBy default, Render automatically deploys your service whenever you update its code or configuration. Disable to handle deploys manually. Learn more.\nautoDeployTrigger\nOff\nEdit",
+        "prPreviewBlock": "Pull Request Previews\nSpin up temporary instances to test pull requests opened against the main branch of APGI-cmy/maturion-isms. Choose Automatic to preview all PRs, or Manual for only PRs with [render preview] in their title. Pull Request Previews create a new instance for just this service. Use Preview Environments to clone a group of services for every PR.\nprPreviewsEnabled\nOff\nEdit",
+        "environmentKeys": [
+          "AIMC_SERVICE_TOKEN",
+          "APW_SPECIALIST_PUBLIC_INTEGRATION_ENABLED",
+          "CORS_ORIGINS",
+          "COURSE_CREATOR_MODEL",
+          "MATURION_PUBLIC_CHAT_DAILY_CALL_LIMIT",
+          "MATURION_PUBLIC_CHAT_MAX_OUTPUT_TOKENS",
+          "MATURION_PUBLIC_CHAT_MODEL",
+          "MATURION_PUBLIC_CHAT_PAID_CALLS_ENABLED",
+          "MCP_TOKEN",
+          "OPENAI_API_KEY",
+          "PIT_SERVICE_TOKEN",
+          "SUPABASE_SERVICE_ROLE_KEY",
+          "SUPABASE_STORAGE_URL",
+          "SUPABASE_URL"
+        ],
+        "environmentGroups": []
+      }
+    ],
+    "other_services": [
+      {
+        "name": "apgi-v2-security-log-archive",
+        "id": "srv-dbks0795efls73fgiuu0",
+        "source": "https://github.com/APGI-cmy/Training/tree/watchdog-log-archive"
+      },
+      {
+        "name": "apgi-v2-security-observer",
+        "id": "crn-dbko4vuc6qcc73b0j860",
+        "source": "https://github.com/APGI-cmy/Training/tree/watchdog-external-monitor"
+      }
+    ],
+    "scope": "One accessible workspace;1projectProduction3ISMSservices,1ungroupedISMSgateway,2Trainingservices. No PIT backend observed; no claim about inaccessible accounts."
+  },
+  "github": {
+    "repository_secrets": [
+      {
+        "name": "AIMC_BASE_URL",
+        "created_at": "2026-04-20T15:31:58Z",
+        "updated_at": "2026-04-23T10:58:23Z",
+        "workflow_reference_paths": []
+      },
+      {
+        "name": "APGI_CROSS_REPO_READ_TOKEN",
+        "created_at": "2026-12-03T08:49:20Z",
+        "updated_at": "2026-12-03T08:49:20Z",
+        "workflow_reference_paths": []
+      },
+      {
+        "name": "ISMS_VERCEL_AUTOMATION_BYPASS_SECRET",
+        "created_at": "2026-06-16T10:36:50Z",
+        "updated_at": "2026-06-16T10:36:50Z",
+        "workflow_reference_paths": [
+          ".github/workflows/deploy-isms-portal-vercel.yml"
+        ]
+      },
+      {
+        "name": "ISMS_VERCEL_ORG_ID",
+        "created_at": "2026-06-16T09:53:59Z",
+        "updated_at": "2026-06-16T09:53:59Z",
+        "workflow_reference_paths": [
+          ".github/workflows/deploy-isms-portal-vercel.yml"
+        ]
+      },
+      {
+        "name": "ISMS_VERCEL_PROJECT_ID",
+        "created_at": "2026-06-16T09:50:42Z",
+        "updated_at": "2026-06-16T09:50:42Z",
+        "workflow_reference_paths": [
+          ".github/workflows/deploy-isms-portal-vercel.yml"
+        ]
+      },
+      {
+        "name": "ISMS_VERCEL_TOKEN",
+        "created_at": "2026-06-16T10:23:31Z",
+        "updated_at": "2026-07-21T13:29:39Z",
+        "workflow_reference_paths": [
+          ".github/workflows/deploy-isms-portal-vercel.yml"
+        ]
+      },
+      {
+        "name": "LIVENESS_TEST_EMAIL",
+        "created_at": "2026-03-05T15:02:04Z",
+        "updated_at": "2026-03-05T15:02:04Z",
+        "workflow_reference_paths": [
+          ".github/workflows/deploy-mmm-ai-gateway.yml",
+          ".github/workflows/liveness.yml"
+        ]
+      },
+      {
+        "name": "LIVENESS_TEST_PASSWORD",
+        "created_at": "2026-03-05T15:02:27Z",
+        "updated_at": "2026-03-05T15:02:27Z",
+        "workflow_reference_paths": [
+          ".github/workflows/deploy-mmm-ai-gateway.yml",
+          ".github/workflows/liveness.yml"
+        ]
+      },
+      {
+        "name": "MATURION_BOT_TOKEN",
+        "created_at": "2026-02-10T10:09:10Z",
+        "updated_at": "2026-04-05T09:12:55Z",
+        "workflow_reference_paths": [
+          ".github/workflows/deploy-mmm-edge-functions.yml",
+          ".github/workflows/governance-ripple-sync.yml",
+          ".github/workflows/layer-up-dispatch.yml",
+          ".github/workflows/layer-up-trigger.yml",
+          ".github/workflows/maturion-bot-writer.yml",
+          ".github/workflows/ripple-integration.yml",
+          ".github/workflows/update-liveness.yml"
+        ]
+      },
+      {
+        "name": "MAT_E2E_REFRESH_TOKEN",
+        "created_at": "2026-03-08T06:34:27Z",
+        "updated_at": "2026-03-08T08:20:29Z",
+        "workflow_reference_paths": []
+      },
+      {
+        "name": "MAT_E2E_TEST_TOKEN",
+        "created_at": "2026-03-07T12:53:13Z",
+        "updated_at": "2026-03-08T08:24:36Z",
+        "workflow_reference_paths": []
+      },
+      {
+        "name": "MCP_TOKEN",
+        "created_at": "2026-08-06T07:40:13Z",
+        "updated_at": "2026-08-06T07:40:13Z",
+        "workflow_reference_paths": []
+      },
+      {
+        "name": "MMM_PREVIEW_URL",
+        "created_at": "2026-05-11T15:53:29Z",
+        "updated_at": "2026-06-01T08:26:32Z",
+        "workflow_reference_paths": [
+          ".github/workflows/mmm-descriptor-live-closure.yml",
+          ".github/workflows/mmm-live-dashboard-diagnosis.yml"
+        ]
+      },
+      {
+        "name": "MMM_TEST_ADMIN_EMAIL",
+        "created_at": "2026-05-11T14:05:44Z",
+        "updated_at": "2026-05-11T14:08:01Z",
+        "workflow_reference_paths": [
+          ".github/workflows/mmm-descriptor-live-closure.yml",
+          ".github/workflows/mmm-live-dashboard-diagnosis.yml"
+        ]
+      },
+      {
+        "name": "MMM_TEST_ADMIN_PASSWORD",
+        "created_at": "2026-05-11T14:06:05Z",
+        "updated_at": "2026-05-11T14:08:15Z",
+        "workflow_reference_paths": [
+          ".github/workflows/mmm-descriptor-live-closure.yml",
+          ".github/workflows/mmm-live-dashboard-diagnosis.yml"
+        ]
+      },
+      {
+        "name": "MMM_TEST_ADMIN_USER_ID",
+        "created_at": "2026-05-11T14:06:45Z",
+        "updated_at": "2026-05-11T14:06:45Z",
+        "workflow_reference_paths": [
+          ".github/workflows/mmm-live-dashboard-diagnosis.yml"
+        ]
+      },
+      {
+        "name": "MMM_TEST_ORGANISATION_ID",
+        "created_at": "2026-05-11T14:07:17Z",
+        "updated_at": "2026-05-11T14:07:17Z",
+        "workflow_reference_paths": [
+          ".github/workflows/mmm-live-dashboard-diagnosis.yml"
+        ]
+      },
+      {
+        "name": "MMM_VERCEL_AUTOMATION_BYPASS_SECRET",
+        "created_at": "2026-06-16T10:39:36Z",
+        "updated_at": "2026-07-22T13:18:30Z",
+        "workflow_reference_paths": [
+          ".github/workflows/deploy-mmm-vercel.yml",
+          ".github/workflows/mmm-descriptor-live-closure.yml",
+          ".github/workflows/mmm-live-dashboard-diagnosis.yml"
+        ]
+      },
+      {
+        "name": "MMM_VERCEL_ORG_ID",
+        "created_at": "2026-06-16T10:17:29Z",
+        "updated_at": "2026-08-06T13:19:35Z",
+        "workflow_reference_paths": [
+          ".github/workflows/deploy-mmm-vercel.yml"
+        ]
+      },
+      {
+        "name": "MMM_VERCEL_PROJECT_ID",
+        "created_at": "2026-06-16T10:16:31Z",
+        "updated_at": "2026-08-06T13:19:34Z",
+        "workflow_reference_paths": [
+          ".github/workflows/deploy-mmm-vercel.yml"
+        ]
+      },
+      {
+        "name": "MMM_VERCEL_TOKEN",
+        "created_at": "2026-06-16T10:12:06Z",
+        "updated_at": "2026-07-21T13:30:30Z",
+        "workflow_reference_paths": [
+          ".github/workflows/deploy-mmm-vercel.yml"
+        ]
+      },
+      {
+        "name": "OPENAI_API_KEY",
+        "created_at": "2026-02-24T12:20:31Z",
+        "updated_at": "2026-02-24T12:20:31Z",
+        "workflow_reference_paths": []
+      },
+      {
+        "name": "PIT_TEST_PROJECT_MANAGER_EMAIL",
+        "created_at": "2026-07-22T14:53:26Z",
+        "updated_at": "2026-07-22T14:53:26Z",
+        "workflow_reference_paths": []
+      },
+      {
+        "name": "PIT_TEST_PROJECT_MANAGER_PASSWORD",
+        "created_at": "2026-07-22T14:53:53Z",
+        "updated_at": "2026-07-22T14:53:53Z",
+        "workflow_reference_paths": []
+      },
+      {
+        "name": "PIT_VERCEL_AUTOMATION_BYPASS_SECRET",
+        "created_at": "2026-06-16T10:38:22Z",
+        "updated_at": "2026-07-23T10:31:59Z",
+        "workflow_reference_paths": [
+          ".github/workflows/deploy-pit-vercel.yml"
+        ]
+      },
+      {
+        "name": "PIT_VERCEL_ORG_ID",
+        "created_at": "2026-06-16T10:22:27Z",
+        "updated_at": "2026-06-16T10:22:27Z",
+        "workflow_reference_paths": [
+          ".github/workflows/deploy-pit-vercel.yml"
+        ]
+      },
+      {
+        "name": "PIT_VERCEL_PROJECT_ID",
+        "created_at": "2026-06-16T10:18:43Z",
+        "updated_at": "2026-06-16T10:18:43Z",
+        "workflow_reference_paths": [
+          ".github/workflows/deploy-pit-vercel.yml"
+        ]
+      },
+      {
+        "name": "PIT_VERCEL_TOKEN",
+        "created_at": "2026-06-16T10:21:55Z",
+        "updated_at": "2026-07-21T13:31:11Z",
+        "workflow_reference_paths": [
+          ".github/workflows/deploy-pit-vercel.yml"
+        ]
+      },
+      {
+        "name": "RENDER_API_KEY",
+        "created_at": "2026-03-01T13:58:48Z",
+        "updated_at": "2026-03-01T13:58:48Z",
+        "workflow_reference_paths": [
+          ".github/workflows/deploy-mcp-render-staging.yml",
+          ".github/workflows/deploy-mmm-ai-gateway.yml"
+        ]
+      },
+      {
+        "name": "RENDER_SERVICE_ID",
+        "created_at": "2026-03-01T13:54:22Z",
+        "updated_at": "2026-03-06T14:16:09Z",
+        "workflow_reference_paths": [
+          ".github/workflows/deploy-mmm-ai-gateway.yml"
+        ]
+      },
+      {
+        "name": "RENDER_SERVICE_ID_STAGING",
+        "created_at": "2026-03-02T07:33:38Z",
+        "updated_at": "2026-03-06T14:17:05Z",
+        "workflow_reference_paths": [
+          ".github/workflows/deploy-mcp-render-staging.yml",
+          ".github/workflows/deploy-mmm-ai-gateway.yml"
+        ]
+      },
+      {
+        "name": "RENDER_SERVICE_URL",
+        "created_at": "2026-03-01T13:56:24Z",
+        "updated_at": "2026-03-06T14:18:07Z",
+        "workflow_reference_paths": [
+          ".github/workflows/deploy-mmm-ai-gateway.yml"
+        ]
+      },
+      {
+        "name": "RENDER_SERVICE_URL_STAGING",
+        "created_at": "2026-03-02T07:34:57Z",
+        "updated_at": "2026-03-06T14:18:51Z",
+        "workflow_reference_paths": [
+          ".github/workflows/deploy-mmm-ai-gateway.yml"
+        ]
+      },
+      {
+        "name": "SUPABASE_ACCESS_TOKEN",
+        "created_at": "2026-03-13T12:37:35Z",
+        "updated_at": "2026-08-06T09:04:39Z",
+        "workflow_reference_paths": [
+          ".github/workflows/deploy-mmm-edge-functions.yml",
+          ".github/workflows/deploy-mmm-supabase-migrations.yml",
+          ".github/workflows/mmm-live-dashboard-diagnosis.yml",
+          ".github/workflows/verify-supabase-readonly.yml"
+        ]
+      },
+      {
+        "name": "SUPABASE_DB_URL",
+        "created_at": "2026-02-28T06:51:54Z",
+        "updated_at": "2026-04-23T10:46:23Z",
+        "workflow_reference_paths": []
+      },
+      {
+        "name": "SUPABASE_PROJECT_REF",
+        "created_at": "2026-03-13T12:35:22Z",
+        "updated_at": "2026-04-22T14:00:20Z",
+        "workflow_reference_paths": [
+          ".github/workflows/deploy-mmm-edge-functions.yml",
+          ".github/workflows/deploy-mmm-supabase-migrations.yml",
+          ".github/workflows/mmm-live-dashboard-diagnosis.yml",
+          ".github/workflows/verify-supabase-readonly.yml"
+        ]
+      },
+      {
+        "name": "SUPABASE_SERVICE_ROLE_KEY",
+        "created_at": "2026-02-27T15:51:36Z",
+        "updated_at": "2026-04-23T10:47:42Z",
+        "workflow_reference_paths": [
+          ".github/workflows/deploy-mmm-ai-gateway.yml"
+        ]
+      },
+      {
+        "name": "VERCEL_AUTOMATION_BYPASS_SECRET",
+        "created_at": "2026-04-29T13:19:04Z",
+        "updated_at": "2026-04-29T13:19:04Z",
+        "workflow_reference_paths": []
+      },
+      {
+        "name": "VERCEL_ORG_ID",
+        "created_at": "2026-02-17T14:56:03Z",
+        "updated_at": "2026-05-11T16:04:16Z",
+        "workflow_reference_paths": []
+      },
+      {
+        "name": "VERCEL_PROJECT_ID",
+        "created_at": "2026-02-17T14:56:27Z",
+        "updated_at": "2026-06-01T08:17:29Z",
+        "workflow_reference_paths": []
+      },
+      {
+        "name": "VERCEL_TEAM_ID",
+        "created_at": "2026-05-11T16:04:56Z",
+        "updated_at": "2026-05-11T16:04:56Z",
+        "workflow_reference_paths": []
+      },
+      {
+        "name": "VERCEL_TOKEN",
+        "created_at": "2026-02-17T14:16:42Z",
+        "updated_at": "2026-06-16T10:12:32Z",
+        "workflow_reference_paths": []
+      },
+      {
+        "name": "VITE_API_BASE_URL",
+        "created_at": "2026-02-17T15:00:04Z",
+        "updated_at": "2026-04-23T10:56:43Z",
+        "workflow_reference_paths": [
+          ".github/workflows/deploy-mmm-vercel.yml"
+        ]
+      },
+      {
+        "name": "VITE_LIVE_DEPLOYMENT_URL",
+        "created_at": "2026-03-07T15:32:17Z",
+        "updated_at": "2026-06-01T08:26:10Z",
+        "workflow_reference_paths": [
+          ".github/workflows/deploy-mmm-ai-gateway.yml"
+        ]
+      },
+      {
+        "name": "VITE_SUPABASE_ANON_KEY",
+        "created_at": "2026-02-17T14:58:22Z",
+        "updated_at": "2026-04-23T10:57:22Z",
+        "workflow_reference_paths": [
+          ".github/workflows/deploy-mmm-ai-gateway.yml",
+          ".github/workflows/deploy-mmm-vercel.yml"
+        ]
+      },
+      {
+        "name": "VITE_SUPABASE_URL",
+        "created_at": "2026-02-17T14:59:15Z",
+        "updated_at": "2026-02-19T08:00:02Z",
+        "workflow_reference_paths": [
+          ".github/workflows/deploy-mmm-ai-gateway.yml",
+          ".github/workflows/deploy-mmm-vercel.yml"
+        ]
+      }
+    ],
+    "repository_variables": [
+      {
+        "name": "BASE_URL",
+        "created_at": "2026-03-05T15:04:16Z",
+        "updated_at": "2026-03-05T15:06:23Z"
+      },
+      {
+        "name": "COPILOT_AGENT_FIREWALL_ALLOW_LIST_ADDITIONS",
+        "created_at": "2026-02-11T13:34:30Z",
+        "updated_at": "2026-02-11T13:34:33Z"
+      },
+      {
+        "name": "COPILOT_AGENT_FIREWALL_ENABLED",
+        "created_at": "2026-02-11T13:34:30Z",
+        "updated_at": "2026-02-11T13:34:33Z"
+      }
+    ],
+    "environments": [
+      {
+        "name": "copilot",
+        "secrets": [],
+        "variables": [],
+        "secret_total": 0,
+        "variable_total": 0,
+        "errors": {}
+      },
+      {
+        "name": "isms-preview",
+        "secrets": [],
+        "variables": [],
+        "secret_total": 0,
+        "variable_total": 0,
+        "errors": {}
+      },
+      {
+        "name": "isms-production",
+        "secrets": [],
+        "variables": [],
+        "secret_total": 0,
+        "variable_total": 0,
+        "errors": {}
+      },
+      {
+        "name": "mmm-preview",
+        "secrets": [],
+        "variables": [],
+        "secret_total": 0,
+        "variable_total": 0,
+        "errors": {}
+      },
+      {
+        "name": "mmm-production",
+        "secrets": [],
+        "variables": [],
+        "secret_total": 0,
+        "variable_total": 0,
+        "errors": {}
+      },
+      {
+        "name": "pit-preview",
+        "secrets": [],
+        "variables": [],
+        "secret_total": 0,
+        "variable_total": 0,
+        "errors": {}
+      },
+      {
+        "name": "pit-production",
+        "secrets": [],
+        "variables": [],
+        "secret_total": 0,
+        "variable_total": 0,
+        "errors": {}
+      },
+      {
+        "name": "preview",
+        "secrets": [],
+        "variables": [],
+        "secret_total": 0,
+        "variable_total": 0,
+        "errors": {}
+      },
+      {
+        "name": "Preview \u2013 maturion-isms",
+        "secrets": [],
+        "variables": [],
+        "secret_total": 0,
+        "variable_total": 0,
+        "errors": {}
+      },
+      {
+        "name": "Preview \u2013 maturion-isms-mmm",
+        "secrets": [],
+        "variables": [],
+        "secret_total": 0,
+        "variable_total": 0,
+        "errors": {}
+      },
+      {
+        "name": "Preview \u2013 maturion-isms-portal",
+        "secrets": [],
+        "variables": [],
+        "secret_total": 0,
+        "variable_total": 0,
+        "errors": {}
+      },
+      {
+        "name": "Preview \u2013 maturion-pit",
+        "secrets": [],
+        "variables": [],
+        "secret_total": 0,
+        "variable_total": 0,
+        "errors": {}
+      },
+      {
+        "name": "production",
+        "secrets": [],
+        "variables": [],
+        "secret_total": 0,
+        "variable_total": 0,
+        "errors": {}
+      },
+      {
+        "name": "Production \u2013 maturion-isms",
+        "secrets": [],
+        "variables": [],
+        "secret_total": 0,
+        "variable_total": 0,
+        "errors": {}
+      },
+      {
+        "name": "Production \u2013 maturion-isms-mmm",
+        "secrets": [],
+        "variables": [],
+        "secret_total": 0,
+        "variable_total": 0,
+        "errors": {}
+      },
+      {
+        "name": "Production \u2013 maturion-isms-portal",
+        "secrets": [],
+        "variables": [],
+        "secret_total": 0,
+        "variable_total": 0,
+        "errors": {}
+      },
+      {
+        "name": "Production \u2013 maturion-pit",
+        "secrets": [],
+        "variables": [],
+        "secret_total": 0,
+        "variable_total": 0,
+        "errors": {}
+      }
+    ],
+    "coverage": {
+      "repo_secrets_complete": true,
+      "repo_variables_complete": true,
+      "environment_list_complete": true,
+      "environment_secrets_variables_complete": true
+    },
+    "literal_reference_limit": "Literal workflow secret names are mapped; dynamic runtime/integration secret consumption requires runtime evidence"
+  },
+  "supabase": {
+    "secret_names": [
+      "SUPABASE_DB_URL",
+      "SUPABASE_URL",
+      "SUPABASE_ANON_KEY",
+      "SUPABASE_SERVICE_ROLE_KEY",
+      "AI_GATEWAY_URL",
+      "AIMC_SERVICE_TOKEN",
+      "PIT_SERVICE_TOKEN",
+      "SUPABASE_JWKS",
+      "SUPABASE_PUBLISHABLE_KEYS",
+      "SUPABASE_SECRET_KEYS",
+      "KUC_BASE_URL",
+      "KUC_TIMEOUT_MS"
+    ],
+    "secret_names_read_success": true,
+    "functions": [
+      {
+        "slug": "invoke-ai-parse-criteria",
+        "version": 467,
+        "status": "ACTIVE",
+        "verify_jwt": false,
+        "source_path": "supabase/functions/invoke-ai-parse-criteria/index.ts",
+        "explicit_environment_names": [
+          "AI_GATEWAY_URL",
+          "SUPABASE_URL"
+        ],
+        "server_key_selector": "SUPABASE_SECRET_KEYS[APGI_SUPABASE_SECRET_KEY_NAME or default]; legacy SUPABASE_SERVICE_ROLE_KEY only if modern dictionary absent",
+        "public_key_selector": null,
+        "application_authentication_markers": [],
+        "literal_slug_reference_paths": [],
+        "marker_limit": "Source references are not proof of a live caller or complete authentication assessment"
+      },
+      {
+        "slug": "mmm-ai-assessment-interpret",
+        "version": 396,
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "source_path": "supabase/functions/mmm-ai-assessment-interpret/index.ts",
+        "explicit_environment_names": [
+          "AIMC_BASE_URL",
+          "AIMC_SERVICE_TOKEN",
+          "SUPABASE_URL"
+        ],
+        "server_key_selector": "SUPABASE_SECRET_KEYS[APGI_SUPABASE_SECRET_KEY_NAME or default]; legacy SUPABASE_SERVICE_ROLE_KEY only if modern dictionary absent",
+        "public_key_selector": null,
+        "application_authentication_markers": [
+          "validateJWT"
+        ],
+        "literal_slug_reference_paths": [],
+        "marker_limit": "Source references are not proof of a live caller or complete authentication assessment"
+      },
+      {
+        "slug": "mmm-ai-chat",
+        "version": 390,
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "source_path": "supabase/functions/mmm-ai-chat/index.ts",
+        "explicit_environment_names": [
+          "AIMC_BASE_URL",
+          "AIMC_SERVICE_TOKEN",
+          "SUPABASE_URL"
+        ],
+        "server_key_selector": "SUPABASE_SECRET_KEYS[APGI_SUPABASE_SECRET_KEY_NAME or default]; legacy SUPABASE_SERVICE_ROLE_KEY only if modern dictionary absent",
+        "public_key_selector": null,
+        "application_authentication_markers": [
+          "validateJWT",
+          "requireRole"
+        ],
+        "literal_slug_reference_paths": [
+          "supabase/functions/mmm-ai-chat-user/index.ts",
+          "apps/mmm/src/hooks/useAIMPSGeneration.ts",
+          "apps/mmm/src/hooks/useIntentGeneration.ts",
+          "apps/mmm/src/components/assessment/CriteriaManagement.tsx",
+          "apps/mmm/src/components/assessment/MPSSelectionModal.tsx"
+        ],
+        "marker_limit": "Source references are not proof of a live caller or complete authentication assessment"
+      },
+      {
+        "slug": "mmm-ai-evidence-evaluate",
+        "version": 394,
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "source_path": "supabase/functions/mmm-ai-evidence-evaluate/index.ts",
+        "explicit_environment_names": [
+          "AIMC_BASE_URL",
+          "SUPABASE_URL"
+        ],
+        "server_key_selector": "SUPABASE_SECRET_KEYS[APGI_SUPABASE_SECRET_KEY_NAME or default]; legacy SUPABASE_SERVICE_ROLE_KEY only if modern dictionary absent",
+        "public_key_selector": null,
+        "application_authentication_markers": [
+          "validateJWT"
+        ],
+        "literal_slug_reference_paths": [],
+        "marker_limit": "Source references are not proof of a live caller or complete authentication assessment"
+      },
+      {
+        "slug": "mmm-ai-explain",
+        "version": 392,
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "source_path": "supabase/functions/mmm-ai-explain/index.ts",
+        "explicit_environment_names": [
+          "AIMC_BASE_URL",
+          "AIMC_SERVICE_TOKEN",
+          "SUPABASE_URL"
+        ],
+        "server_key_selector": "SUPABASE_SECRET_KEYS[APGI_SUPABASE_SECRET_KEY_NAME or default]; legacy SUPABASE_SERVICE_ROLE_KEY only if modern dictionary absent",
+        "public_key_selector": null,
+        "application_authentication_markers": [
+          "validateJWT"
+        ],
+        "literal_slug_reference_paths": [],
+        "marker_limit": "Source references are not proof of a live caller or complete authentication assessment"
+      },
+      {
+        "slug": "mmm-ai-framework-alter",
+        "version": 391,
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "source_path": "supabase/functions/mmm-ai-framework-alter/index.ts",
+        "explicit_environment_names": [
+          "AIMC_BASE_URL",
+          "SUPABASE_URL"
+        ],
+        "server_key_selector": "SUPABASE_SECRET_KEYS[APGI_SUPABASE_SECRET_KEY_NAME or default]; legacy SUPABASE_SERVICE_ROLE_KEY only if modern dictionary absent",
+        "public_key_selector": null,
+        "application_authentication_markers": [
+          "validateJWT",
+          "requireRole"
+        ],
+        "literal_slug_reference_paths": [],
+        "marker_limit": "Source references are not proof of a live caller or complete authentication assessment"
+      },
+      {
+        "slug": "mmm-ai-framework-generate",
+        "version": 393,
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "source_path": "supabase/functions/mmm-ai-framework-generate/index.ts",
+        "explicit_environment_names": [
+          "AIMC_BASE_URL",
+          "AIMC_SERVICE_TOKEN",
+          "SUPABASE_URL"
+        ],
+        "server_key_selector": "SUPABASE_SECRET_KEYS[APGI_SUPABASE_SECRET_KEY_NAME or default]; legacy SUPABASE_SERVICE_ROLE_KEY only if modern dictionary absent",
+        "public_key_selector": null,
+        "application_authentication_markers": [
+          "validateJWT",
+          "requireRole"
+        ],
+        "literal_slug_reference_paths": [
+          "supabase/functions/mmm-qiw-status/index.ts",
+          "apps/mmm/src/pages/FrameworkUploadPage.tsx"
+        ],
+        "marker_limit": "Source references are not proof of a live caller or complete authentication assessment"
+      },
+      {
+        "slug": "mmm-ai-framework-parse",
+        "version": 389,
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "source_path": "supabase/functions/mmm-ai-framework-parse/index.ts",
+        "explicit_environment_names": [
+          "AIMC_BASE_URL",
+          "AIMC_SERVICE_TOKEN",
+          "SUPABASE_URL"
+        ],
+        "server_key_selector": "SUPABASE_SECRET_KEYS[APGI_SUPABASE_SECRET_KEY_NAME or default]; legacy SUPABASE_SERVICE_ROLE_KEY only if modern dictionary absent",
+        "public_key_selector": null,
+        "application_authentication_markers": [
+          "validateJWT",
+          "requireRole"
+        ],
+        "literal_slug_reference_paths": [
+          "supabase/functions/mmm-upload-framework-source/index.ts"
+        ],
+        "marker_limit": "Source references are not proof of a live caller or complete authentication assessment"
+      },
+      {
+        "slug": "mmm-ai-recommend",
+        "version": 386,
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "source_path": "supabase/functions/mmm-ai-recommend/index.ts",
+        "explicit_environment_names": [
+          "AIMC_BASE_URL",
+          "SUPABASE_URL"
+        ],
+        "server_key_selector": "SUPABASE_SECRET_KEYS[APGI_SUPABASE_SECRET_KEY_NAME or default]; legacy SUPABASE_SERVICE_ROLE_KEY only if modern dictionary absent",
+        "public_key_selector": null,
+        "application_authentication_markers": [
+          "validateJWT"
+        ],
+        "literal_slug_reference_paths": [],
+        "marker_limit": "Source references are not proof of a live caller or complete authentication assessment"
+      },
+      {
+        "slug": "mmm-assessment-free-respond",
+        "version": 392,
+        "status": "ACTIVE",
+        "verify_jwt": false,
+        "source_path": "supabase/functions/mmm-assessment-free-respond/index.ts",
+        "explicit_environment_names": [
+          "SUPABASE_URL"
+        ],
+        "server_key_selector": "SUPABASE_SECRET_KEYS[APGI_SUPABASE_SECRET_KEY_NAME or default]; legacy SUPABASE_SERVICE_ROLE_KEY only if modern dictionary absent",
+        "public_key_selector": null,
+        "application_authentication_markers": [],
+        "literal_slug_reference_paths": [],
+        "marker_limit": "Source references are not proof of a live caller or complete authentication assessment"
+      },
+      {
+        "slug": "mmm-assessment-free-result",
+        "version": 387,
+        "status": "ACTIVE",
+        "verify_jwt": false,
+        "source_path": "supabase/functions/mmm-assessment-free-result/index.ts",
+        "explicit_environment_names": [
+          "SUPABASE_URL"
+        ],
+        "server_key_selector": "SUPABASE_SECRET_KEYS[APGI_SUPABASE_SECRET_KEY_NAME or default]; legacy SUPABASE_SERVICE_ROLE_KEY only if modern dictionary absent",
+        "public_key_selector": null,
+        "application_authentication_markers": [],
+        "literal_slug_reference_paths": [],
+        "marker_limit": "Source references are not proof of a live caller or complete authentication assessment"
+      },
+      {
+        "slug": "mmm-commissioning-check",
+        "version": 387,
+        "status": "ACTIVE",
+        "verify_jwt": false,
+        "source_path": "supabase/functions/mmm-commissioning-check/index.ts",
+        "explicit_environment_names": [
+          "SUPABASE_URL"
+        ],
+        "server_key_selector": "SUPABASE_SECRET_KEYS[APGI_SUPABASE_SECRET_KEY_NAME or default]; legacy SUPABASE_SERVICE_ROLE_KEY only if modern dictionary absent",
+        "public_key_selector": "SUPABASE_PUBLISHABLE_KEYS[APGI_SUPABASE_PUBLISHABLE_KEY_NAME or default]; legacy SUPABASE_ANON_KEY only if modern dictionary absent",
+        "application_authentication_markers": [],
+        "literal_slug_reference_paths": [],
+        "marker_limit": "Source references are not proof of a live caller or complete authentication assessment"
+      },
+      {
+        "slug": "mmm-framework-compile",
+        "version": 388,
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "source_path": "supabase/functions/mmm-framework-compile/index.ts",
+        "explicit_environment_names": [
+          "SUPABASE_URL"
+        ],
+        "server_key_selector": "SUPABASE_SECRET_KEYS[APGI_SUPABASE_SECRET_KEY_NAME or default]; legacy SUPABASE_SERVICE_ROLE_KEY only if modern dictionary absent",
+        "public_key_selector": null,
+        "application_authentication_markers": [
+          "validateJWT",
+          "requireRole"
+        ],
+        "literal_slug_reference_paths": [
+          "supabase/functions/mmm-upload-framework-source/index.ts",
+          "apps/mmm/src/pages/FrameworkReviewPage.tsx"
+        ],
+        "marker_limit": "Source references are not proof of a live caller or complete authentication assessment"
+      },
+      {
+        "slug": "mmm-framework-init",
+        "version": 387,
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "source_path": "supabase/functions/mmm-framework-init/index.ts",
+        "explicit_environment_names": [
+          "SUPABASE_URL"
+        ],
+        "server_key_selector": "SUPABASE_SECRET_KEYS[APGI_SUPABASE_SECRET_KEY_NAME or default]; legacy SUPABASE_SERVICE_ROLE_KEY only if modern dictionary absent",
+        "public_key_selector": null,
+        "application_authentication_markers": [
+          "validateJWT",
+          "requireRole"
+        ],
+        "literal_slug_reference_paths": [
+          "supabase/functions/mmm-upload-framework-source/index.ts",
+          "apps/mmm/src/pages/FrameworkOriginPage.tsx",
+          "apps/mmm/src/pages/FrameworkUploadPage.tsx"
+        ],
+        "marker_limit": "Source references are not proof of a live caller or complete authentication assessment"
+      },
+      {
+        "slug": "mmm-framework-publish",
+        "version": 377,
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "source_path": "supabase/functions/mmm-framework-publish/index.ts",
+        "explicit_environment_names": [
+          "SUPABASE_URL"
+        ],
+        "server_key_selector": "SUPABASE_SECRET_KEYS[APGI_SUPABASE_SECRET_KEY_NAME or default]; legacy SUPABASE_SERVICE_ROLE_KEY only if modern dictionary absent",
+        "public_key_selector": null,
+        "application_authentication_markers": [
+          "validateJWT",
+          "requireRole"
+        ],
+        "literal_slug_reference_paths": [
+          "supabase/functions/mmm-upload-framework-source/index.ts",
+          "apps/mmm/src/pages/FrameworkReviewPage.tsx"
+        ],
+        "marker_limit": "Source references are not proof of a live caller or complete authentication assessment"
+      },
+      {
+        "slug": "mmm-health",
+        "version": 382,
+        "status": "ACTIVE",
+        "verify_jwt": false,
+        "source_path": "supabase/functions/mmm-health/index.ts",
+        "explicit_environment_names": [
+          "SUPABASE_URL"
+        ],
+        "server_key_selector": "SUPABASE_SECRET_KEYS[APGI_SUPABASE_SECRET_KEY_NAME or default]; legacy SUPABASE_SERVICE_ROLE_KEY only if modern dictionary absent",
+        "public_key_selector": null,
+        "application_authentication_markers": [],
+        "literal_slug_reference_paths": [],
+        "marker_limit": "Source references are not proof of a live caller or complete authentication assessment"
+      },
+      {
+        "slug": "mmm-invitation-accept",
+        "version": 380,
+        "status": "ACTIVE",
+        "verify_jwt": false,
+        "source_path": "supabase/functions/mmm-invitation-accept/index.ts",
+        "explicit_environment_names": [
+          "SUPABASE_URL"
+        ],
+        "server_key_selector": "SUPABASE_SECRET_KEYS[APGI_SUPABASE_SECRET_KEY_NAME or default]; legacy SUPABASE_SERVICE_ROLE_KEY only if modern dictionary absent",
+        "public_key_selector": null,
+        "application_authentication_markers": [],
+        "literal_slug_reference_paths": [],
+        "marker_limit": "Source references are not proof of a live caller or complete authentication assessment"
+      },
+      {
+        "slug": "mmm-invitation-create",
+        "version": 383,
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "source_path": "supabase/functions/mmm-invitation-create/index.ts",
+        "explicit_environment_names": [
+          "SUPABASE_URL"
+        ],
+        "server_key_selector": "SUPABASE_SECRET_KEYS[APGI_SUPABASE_SECRET_KEY_NAME or default]; legacy SUPABASE_SERVICE_ROLE_KEY only if modern dictionary absent",
+        "public_key_selector": null,
+        "application_authentication_markers": [
+          "validateJWT",
+          "requireRole"
+        ],
+        "literal_slug_reference_paths": [],
+        "marker_limit": "Source references are not proof of a live caller or complete authentication assessment"
+      },
+      {
+        "slug": "mmm-org-create",
+        "version": 382,
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "source_path": "supabase/functions/mmm-org-create/index.ts",
+        "explicit_environment_names": [
+          "SUPABASE_URL"
+        ],
+        "server_key_selector": "SUPABASE_SECRET_KEYS[APGI_SUPABASE_SECRET_KEY_NAME or default]; legacy SUPABASE_SERVICE_ROLE_KEY only if modern dictionary absent",
+        "public_key_selector": null,
+        "application_authentication_markers": [
+          "validateJWT",
+          "requireRole"
+        ],
+        "literal_slug_reference_paths": [
+          "apps/mmm/src/pages/OnboardingPage.tsx"
+        ],
+        "marker_limit": "Source references are not proof of a live caller or complete authentication assessment"
+      },
+      {
+        "slug": "mmm-org-update",
+        "version": 379,
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "source_path": "supabase/functions/mmm-org-update/index.ts",
+        "explicit_environment_names": [
+          "SUPABASE_URL"
+        ],
+        "server_key_selector": "SUPABASE_SECRET_KEYS[APGI_SUPABASE_SECRET_KEY_NAME or default]; legacy SUPABASE_SERVICE_ROLE_KEY only if modern dictionary absent",
+        "public_key_selector": null,
+        "application_authentication_markers": [
+          "validateJWT",
+          "requireRole"
+        ],
+        "literal_slug_reference_paths": [],
+        "marker_limit": "Source references are not proof of a live caller or complete authentication assessment"
+      },
+      {
+        "slug": "mmm-pit-evidence-return",
+        "version": 378,
+        "status": "ACTIVE",
+        "verify_jwt": false,
+        "source_path": "supabase/functions/mmm-pit-evidence-return/index.ts",
+        "explicit_environment_names": [
+          "PIT_RETURN_ORGANISATION_ID",
+          "PIT_RETURN_SERVICE_TOKEN",
+          "SUPABASE_URL"
+        ],
+        "server_key_selector": "SUPABASE_SECRET_KEYS[APGI_SUPABASE_SECRET_KEY_NAME or default]; legacy SUPABASE_SERVICE_ROLE_KEY only if modern dictionary absent",
+        "public_key_selector": null,
+        "application_authentication_markers": [
+          "PIT_RETURN_SERVICE_TOKEN"
+        ],
+        "literal_slug_reference_paths": [],
+        "marker_limit": "Source references are not proof of a live caller or complete authentication assessment"
+      },
+      {
+        "slug": "mmm-pit-export-send",
+        "version": 380,
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "source_path": "supabase/functions/mmm-pit-export-send/index.ts",
+        "explicit_environment_names": [
+          "PIT_BASE_URL",
+          "PIT_SERVICE_TOKEN",
+          "SUPABASE_URL"
+        ],
+        "server_key_selector": "SUPABASE_SECRET_KEYS[APGI_SUPABASE_SECRET_KEY_NAME or default]; legacy SUPABASE_SERVICE_ROLE_KEY only if modern dictionary absent",
+        "public_key_selector": null,
+        "application_authentication_markers": [
+          "validateJWT",
+          "requireRole"
+        ],
+        "literal_slug_reference_paths": [],
+        "marker_limit": "Source references are not proof of a live caller or complete authentication assessment"
+      },
+      {
+        "slug": "mmm-qiw-status",
+        "version": 383,
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "source_path": "supabase/functions/mmm-qiw-status/index.ts",
+        "explicit_environment_names": [
+          "SUPABASE_URL"
+        ],
+        "server_key_selector": "SUPABASE_SECRET_KEYS[APGI_SUPABASE_SECRET_KEY_NAME or default]; legacy SUPABASE_SERVICE_ROLE_KEY only if modern dictionary absent",
+        "public_key_selector": null,
+        "application_authentication_markers": [
+          "validateJWT",
+          "requireRole"
+        ],
+        "literal_slug_reference_paths": [
+          "apps/mmm/src/pages/DashboardPage.tsx"
+        ],
+        "marker_limit": "Source references are not proof of a live caller or complete authentication assessment"
+      },
+      {
+        "slug": "mmm-score-confirm",
+        "version": 383,
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "source_path": "supabase/functions/mmm-score-confirm/index.ts",
+        "explicit_environment_names": [
+          "SUPABASE_URL"
+        ],
+        "server_key_selector": "SUPABASE_SECRET_KEYS[APGI_SUPABASE_SECRET_KEY_NAME or default]; legacy SUPABASE_SERVICE_ROLE_KEY only if modern dictionary absent",
+        "public_key_selector": null,
+        "application_authentication_markers": [
+          "validateJWT"
+        ],
+        "literal_slug_reference_paths": [],
+        "marker_limit": "Source references are not proof of a live caller or complete authentication assessment"
+      },
+      {
+        "slug": "mmm-upload-evidence",
+        "version": 386,
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "source_path": "supabase/functions/mmm-upload-evidence/index.ts",
+        "explicit_environment_names": [
+          "KUC_BASE_URL",
+          "SUPABASE_URL"
+        ],
+        "server_key_selector": "SUPABASE_SECRET_KEYS[APGI_SUPABASE_SECRET_KEY_NAME or default]; legacy SUPABASE_SERVICE_ROLE_KEY only if modern dictionary absent",
+        "public_key_selector": null,
+        "application_authentication_markers": [
+          "validateJWT"
+        ],
+        "literal_slug_reference_paths": [],
+        "marker_limit": "Source references are not proof of a live caller or complete authentication assessment"
+      },
+      {
+        "slug": "mmm-upload-framework-source",
+        "version": 380,
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "source_path": "supabase/functions/mmm-upload-framework-source/index.ts",
+        "explicit_environment_names": [
+          "KUC_BASE_URL",
+          "SUPABASE_URL"
+        ],
+        "server_key_selector": "SUPABASE_SECRET_KEYS[APGI_SUPABASE_SECRET_KEY_NAME or default]; legacy SUPABASE_SERVICE_ROLE_KEY only if modern dictionary absent",
+        "public_key_selector": null,
+        "application_authentication_markers": [
+          "validateJWT",
+          "requireRole"
+        ],
+        "literal_slug_reference_paths": [
+          "supabase/functions/mmm-ai-framework-parse/index.ts",
+          "apps/mmm/src/pages/FrameworkUploadPage.tsx"
+        ],
+        "marker_limit": "Source references are not proof of a live caller or complete authentication assessment"
+      },
+      {
+        "slug": "mmm-ai-chat-user",
+        "version": 289,
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "source_path": "supabase/functions/mmm-ai-chat-user/index.ts",
+        "explicit_environment_names": [
+          "AIMC_BASE_URL",
+          "AIMC_SERVICE_TOKEN",
+          "AI_GATEWAY_URL",
+          "SUPABASE_URL"
+        ],
+        "server_key_selector": "SUPABASE_SECRET_KEYS[APGI_SUPABASE_SECRET_KEY_NAME or default]; legacy SUPABASE_SERVICE_ROLE_KEY only if modern dictionary absent",
+        "public_key_selector": null,
+        "application_authentication_markers": [
+          "validateJWT"
+        ],
+        "literal_slug_reference_paths": [
+          "apps/mmm/src/hooks/useAIMPSGeneration.ts",
+          "apps/mmm/src/hooks/useIntentGeneration.ts",
+          "apps/mmm/src/components/assessment/CriteriaManagement.tsx",
+          "apps/mmm/src/components/assessment/MPSSelectionModal.tsx"
+        ],
+        "marker_limit": "Source references are not proof of a live caller or complete authentication assessment"
+      },
+      {
+        "slug": "mmm-subject-knowledge-list",
+        "version": 280,
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "source_path": "supabase/functions/mmm-subject-knowledge-list/index.ts",
+        "explicit_environment_names": [
+          "SUPABASE_URL"
+        ],
+        "server_key_selector": "SUPABASE_SECRET_KEYS[APGI_SUPABASE_SECRET_KEY_NAME or default]; legacy SUPABASE_SERVICE_ROLE_KEY only if modern dictionary absent",
+        "public_key_selector": null,
+        "application_authentication_markers": [
+          "validateJWT"
+        ],
+        "literal_slug_reference_paths": [
+          "apps/mmm/src/pages/DocumentManagementCenterPage.tsx"
+        ],
+        "marker_limit": "Source references are not proof of a live caller or complete authentication assessment"
+      },
+      {
+        "slug": "mmm-subject-knowledge-upload",
+        "version": 286,
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "source_path": "supabase/functions/mmm-subject-knowledge-upload/index.ts",
+        "explicit_environment_names": [
+          "AI_GATEWAY_URL",
+          "KUC_BASE_URL",
+          "SUPABASE_URL"
+        ],
+        "server_key_selector": "SUPABASE_SECRET_KEYS[APGI_SUPABASE_SECRET_KEY_NAME or default]; legacy SUPABASE_SERVICE_ROLE_KEY only if modern dictionary absent",
+        "public_key_selector": null,
+        "application_authentication_markers": [
+          "validateJWT"
+        ],
+        "literal_slug_reference_paths": [
+          "apps/mmm/src/pages/DocumentManagementCenterPage.tsx"
+        ],
+        "marker_limit": "Source references are not proof of a live caller or complete authentication assessment"
+      },
+      {
+        "slug": "mmm-subject-knowledge-reprocess",
+        "version": 295,
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "source_path": "supabase/functions/mmm-subject-knowledge-reprocess/index.ts",
+        "explicit_environment_names": [
+          "AI_GATEWAY_URL",
+          "KUC_BASE_URL",
+          "SUPABASE_URL"
+        ],
+        "server_key_selector": "SUPABASE_SECRET_KEYS[APGI_SUPABASE_SECRET_KEY_NAME or default]; legacy SUPABASE_SERVICE_ROLE_KEY only if modern dictionary absent",
+        "public_key_selector": null,
+        "application_authentication_markers": [
+          "validateJWT"
+        ],
+        "literal_slug_reference_paths": [
+          "supabase/functions/_shared/mmm-subject-knowledge-resource-budget.ts",
+          "apps/mmm/src/pages/DocumentManagementCenterPage.tsx",
+          "apps/mmm/src/pages/OrganisationContextPage.tsx"
+        ],
+        "marker_limit": "Source references are not proof of a live caller or complete authentication assessment"
+      },
+      {
+        "slug": "mmm-subject-knowledge-migrate-legacy",
+        "version": 276,
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "source_path": "supabase/functions/mmm-subject-knowledge-migrate-legacy/index.ts",
+        "explicit_environment_names": [
+          "LEGACY_SUPABASE_SERVICE_ROLE_KEY",
+          "LEGACY_SUPABASE_URL",
+          "SUPABASE_URL"
+        ],
+        "server_key_selector": "SUPABASE_SECRET_KEYS[APGI_SUPABASE_SECRET_KEY_NAME or default]; legacy SUPABASE_SERVICE_ROLE_KEY only if modern dictionary absent",
+        "public_key_selector": null,
+        "application_authentication_markers": [
+          "validateJWT"
+        ],
+        "literal_slug_reference_paths": [
+          "apps/mmm/src/pages/DocumentManagementCenterPage.tsx"
+        ],
+        "marker_limit": "Source references are not proof of a live caller or complete authentication assessment"
+      },
+      {
+        "slug": "mmm-organisation-context",
+        "version": 279,
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "source_path": "supabase/functions/mmm-organisation-context/index.ts",
+        "explicit_environment_names": [
+          "SUPABASE_URL"
+        ],
+        "server_key_selector": "SUPABASE_SECRET_KEYS[APGI_SUPABASE_SECRET_KEY_NAME or default]; legacy SUPABASE_SERVICE_ROLE_KEY only if modern dictionary absent",
+        "public_key_selector": null,
+        "application_authentication_markers": [
+          "validateJWT"
+        ],
+        "literal_slug_reference_paths": [
+          "apps/mmm/src/pages/OrganisationContextPage.tsx"
+        ],
+        "marker_limit": "Source references are not proof of a live caller or complete authentication assessment"
+      },
+      {
+        "slug": "mmm-mps-approval-action",
+        "version": 275,
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "source_path": "supabase/functions/mmm-mps-approval-action/index.ts",
+        "explicit_environment_names": [
+          "SUPABASE_URL"
+        ],
+        "server_key_selector": "SUPABASE_SECRET_KEYS[APGI_SUPABASE_SECRET_KEY_NAME or default]; legacy SUPABASE_SERVICE_ROLE_KEY only if modern dictionary absent",
+        "public_key_selector": null,
+        "application_authentication_markers": [
+          "validateJWT"
+        ],
+        "literal_slug_reference_paths": [
+          "apps/mmm/src/components/assessment/MPSSelectionModal.tsx"
+        ],
+        "marker_limit": "Source references are not proof of a live caller or complete authentication assessment"
+      },
+      {
+        "slug": "mmm-domain-approval-action",
+        "version": 283,
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "source_path": "supabase/functions/mmm-domain-approval-action/index.ts",
+        "explicit_environment_names": [
+          "SUPABASE_URL"
+        ],
+        "server_key_selector": "SUPABASE_SECRET_KEYS[APGI_SUPABASE_SECRET_KEY_NAME or default]; legacy SUPABASE_SERVICE_ROLE_KEY only if modern dictionary absent",
+        "public_key_selector": null,
+        "application_authentication_markers": [
+          "validateJWT"
+        ],
+        "literal_slug_reference_paths": [
+          "apps/mmm/src/components/assessment/DomainAuditBuilder.tsx",
+          "apps/mmm/src/components/assessment/MPSSelectionModal.tsx"
+        ],
+        "marker_limit": "Source references are not proof of a live caller or complete authentication assessment"
+      },
+      {
+        "slug": "mmm-domain-approval-comment",
+        "version": 276,
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "source_path": "supabase/functions/mmm-domain-approval-comment/index.ts",
+        "explicit_environment_names": [
+          "SUPABASE_URL"
+        ],
+        "server_key_selector": "SUPABASE_SECRET_KEYS[APGI_SUPABASE_SECRET_KEY_NAME or default]; legacy SUPABASE_SERVICE_ROLE_KEY only if modern dictionary absent",
+        "public_key_selector": null,
+        "application_authentication_markers": [
+          "validateJWT"
+        ],
+        "literal_slug_reference_paths": [
+          "apps/mmm/src/components/assessment/DomainAuditBuilder.tsx"
+        ],
+        "marker_limit": "Source references are not proof of a live caller or complete authentication assessment"
+      },
+      {
+        "slug": "mmm-level-descriptor-save",
+        "version": 200,
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "source_path": "supabase/functions/mmm-level-descriptor-save/index.ts",
+        "explicit_environment_names": [
+          "SUPABASE_URL"
+        ],
+        "server_key_selector": "SUPABASE_SECRET_KEYS[APGI_SUPABASE_SECRET_KEY_NAME or default]; legacy SUPABASE_SERVICE_ROLE_KEY only if modern dictionary absent",
+        "public_key_selector": null,
+        "application_authentication_markers": [
+          "validateJWT"
+        ],
+        "literal_slug_reference_paths": [
+          "apps/mmm/src/components/assessment/CriteriaManagement.tsx"
+        ],
+        "marker_limit": "Source references are not proof of a live caller or complete authentication assessment"
+      },
+      {
+        "slug": "mmm-framework-approval-action",
+        "version": 53,
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "source_path": "supabase/functions/mmm-framework-approval-action/index.ts",
+        "explicit_environment_names": [
+          "SUPABASE_URL"
+        ],
+        "server_key_selector": "SUPABASE_SECRET_KEYS[APGI_SUPABASE_SECRET_KEY_NAME or default]; legacy SUPABASE_SERVICE_ROLE_KEY only if modern dictionary absent",
+        "public_key_selector": null,
+        "application_authentication_markers": [
+          "validateJWT"
+        ],
+        "literal_slug_reference_paths": [],
+        "marker_limit": "Source references are not proof of a live caller or complete authentication assessment"
+      },
+      {
+        "slug": "mmm-approval-decision-submit",
+        "version": 39,
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "source_path": "supabase/functions/mmm-approval-decision-submit/index.ts",
+        "explicit_environment_names": [
+          "SUPABASE_URL"
+        ],
+        "server_key_selector": "SUPABASE_SECRET_KEYS[APGI_SUPABASE_SECRET_KEY_NAME or default]; legacy SUPABASE_SERVICE_ROLE_KEY only if modern dictionary absent",
+        "public_key_selector": null,
+        "application_authentication_markers": [
+          "validateJWT"
+        ],
+        "literal_slug_reference_paths": [
+          "apps/mmm/src/hooks/useSubmitApprovalDecision.ts",
+          "apps/mmm/src/components/approval/Level2Workspace.tsx",
+          "apps/mmm/src/lib/approval/approvalFoundation.ts"
+        ],
+        "marker_limit": "Source references are not proof of a live caller or complete authentication assessment"
+      },
+      {
+        "slug": "mmm-approval-invite-accept",
+        "version": 40,
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "source_path": "supabase/functions/mmm-approval-invite-accept/index.ts",
+        "explicit_environment_names": [
+          "SUPABASE_URL"
+        ],
+        "server_key_selector": "SUPABASE_SECRET_KEYS[APGI_SUPABASE_SECRET_KEY_NAME or default]; legacy SUPABASE_SERVICE_ROLE_KEY only if modern dictionary absent",
+        "public_key_selector": null,
+        "application_authentication_markers": [],
+        "literal_slug_reference_paths": [
+          "apps/mmm/src/lib/approval/approvalFoundation.ts"
+        ],
+        "marker_limit": "Source references are not proof of a live caller or complete authentication assessment"
+      },
+      {
+        "slug": "mmm-approval-level1-response-submit",
+        "version": 42,
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "source_path": "supabase/functions/mmm-approval-level1-response-submit/index.ts",
+        "explicit_environment_names": [
+          "SUPABASE_URL"
+        ],
+        "server_key_selector": "SUPABASE_SECRET_KEYS[APGI_SUPABASE_SECRET_KEY_NAME or default]; legacy SUPABASE_SERVICE_ROLE_KEY only if modern dictionary absent",
+        "public_key_selector": null,
+        "application_authentication_markers": [
+          "validateJWT"
+        ],
+        "literal_slug_reference_paths": [
+          "apps/mmm/src/lib/approval/approvalFoundation.ts"
+        ],
+        "marker_limit": "Source references are not proof of a live caller or complete authentication assessment"
+      },
+      {
+        "slug": "mmm-approval-lock-transition",
+        "version": 42,
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "source_path": "supabase/functions/mmm-approval-lock-transition/index.ts",
+        "explicit_environment_names": [
+          "MMM_SERVICE_ROLE_SECRET",
+          "SUPABASE_URL"
+        ],
+        "server_key_selector": "SUPABASE_SECRET_KEYS[APGI_SUPABASE_SECRET_KEY_NAME or default]; legacy SUPABASE_SERVICE_ROLE_KEY only if modern dictionary absent",
+        "public_key_selector": null,
+        "application_authentication_markers": [],
+        "literal_slug_reference_paths": [
+          "apps/mmm/src/lib/approval/approvalFoundation.ts"
+        ],
+        "marker_limit": "Source references are not proof of a live caller or complete authentication assessment"
+      },
+      {
+        "slug": "mmm-approval-proposed-changes-submit",
+        "version": 40,
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "source_path": "supabase/functions/mmm-approval-proposed-changes-submit/index.ts",
+        "explicit_environment_names": [
+          "SUPABASE_URL"
+        ],
+        "server_key_selector": "SUPABASE_SECRET_KEYS[APGI_SUPABASE_SECRET_KEY_NAME or default]; legacy SUPABASE_SERVICE_ROLE_KEY only if modern dictionary absent",
+        "public_key_selector": null,
+        "application_authentication_markers": [
+          "validateJWT"
+        ],
+        "literal_slug_reference_paths": [
+          "apps/mmm/src/hooks/useSubmitProposedChanges.ts",
+          "apps/mmm/src/components/approval/Level2Workspace.tsx",
+          "apps/mmm/src/lib/approval/approvalFoundation.ts"
+        ],
+        "marker_limit": "Source references are not proof of a live caller or complete authentication assessment"
+      },
+      {
+        "slug": "mmm-approval-round-create",
+        "version": 40,
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "source_path": "supabase/functions/mmm-approval-round-create/index.ts",
+        "explicit_environment_names": [
+          "SUPABASE_URL"
+        ],
+        "server_key_selector": "SUPABASE_SECRET_KEYS[APGI_SUPABASE_SECRET_KEY_NAME or default]; legacy SUPABASE_SERVICE_ROLE_KEY only if modern dictionary absent",
+        "public_key_selector": null,
+        "application_authentication_markers": [
+          "validateJWT"
+        ],
+        "literal_slug_reference_paths": [
+          "apps/mmm/src/hooks/useCreateApprovalRound.ts",
+          "apps/mmm/src/components/approval/Level2InviteModal.tsx",
+          "apps/mmm/src/lib/approval/approvalFoundation.ts"
+        ],
+        "marker_limit": "Source references are not proof of a live caller or complete authentication assessment"
+      },
+      {
+        "slug": "mmm-approval-workspace-read",
+        "version": 42,
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "source_path": "supabase/functions/mmm-approval-workspace-read/index.ts",
+        "explicit_environment_names": [
+          "SUPABASE_URL"
+        ],
+        "server_key_selector": "SUPABASE_SECRET_KEYS[APGI_SUPABASE_SECRET_KEY_NAME or default]; legacy SUPABASE_SERVICE_ROLE_KEY only if modern dictionary absent",
+        "public_key_selector": null,
+        "application_authentication_markers": [
+          "validateJWT"
+        ],
+        "literal_slug_reference_paths": [],
+        "marker_limit": "Source references are not proof of a live caller or complete authentication assessment"
+      }
+    ],
+    "gateway_verification_enabled": 37,
+    "gateway_verification_disabled": 7
+  },
+  "live_schema_metadata": {
+    "checked_at_utc": "2026-12-09T14:46:31.322480+00:00",
+    "project": "ujucvyyspfxlxlfdamda",
+    "read_only": true,
+    "query": "SELECT table_name,column_name,data_type,is_nullable FROM information_schema.columns WHERE table_schema='public' AND table_name IN ('mmm_pit_exports','mmm_evidence','mmm_score_proposals','mmm_assessments','mmm_criteria','mmm_audit_logs','mmm_frameworks','mmm_maturity_process_steps','mmm_domains') ORDER BY table_name,ordinal_position",
+    "application_rows_requested": false,
+    "columns": [
+      {
+        "table_name": "mmm_assessments",
+        "column_name": "id",
+        "data_type": "uuid",
+        "is_nullable": "NO"
+      },
+      {
+        "table_name": "mmm_assessments",
+        "column_name": "organisation_id",
+        "data_type": "uuid",
+        "is_nullable": "NO"
+      },
+      {
+        "table_name": "mmm_assessments",
+        "column_name": "framework_id",
+        "data_type": "uuid",
+        "is_nullable": "NO"
+      },
+      {
+        "table_name": "mmm_assessments",
+        "column_name": "status",
+        "data_type": "text",
+        "is_nullable": "NO"
+      },
+      {
+        "table_name": "mmm_assessments",
+        "column_name": "started_at",
+        "data_type": "timestamp with time zone",
+        "is_nullable": "YES"
+      },
+      {
+        "table_name": "mmm_assessments",
+        "column_name": "completed_at",
+        "data_type": "timestamp with time zone",
+        "is_nullable": "YES"
+      },
+      {
+        "table_name": "mmm_assessments",
+        "column_name": "created_by",
+        "data_type": "uuid",
+        "is_nullable": "YES"
+      },
+      {
+        "table_name": "mmm_assessments",
+        "column_name": "created_at",
+        "data_type": "timestamp with time zone",
+        "is_nullable": "NO"
+      },
+      {
+        "table_name": "mmm_assessments",
+        "column_name": "updated_at",
+        "data_type": "timestamp with time zone",
+        "is_nullable": "NO"
+      },
+      {
+        "table_name": "mmm_audit_logs",
+        "column_name": "id",
+        "data_type": "uuid",
+        "is_nullable": "NO"
+      },
+      {
+        "table_name": "mmm_audit_logs",
+        "column_name": "action_type",
+        "data_type": "text",
+        "is_nullable": "NO"
+      },
+      {
+        "table_name": "mmm_audit_logs",
+        "column_name": "actor_id",
+        "data_type": "uuid",
+        "is_nullable": "YES"
+      },
+      {
+        "table_name": "mmm_audit_logs",
+        "column_name": "target_entity_type",
+        "data_type": "text",
+        "is_nullable": "YES"
+      },
+      {
+        "table_name": "mmm_audit_logs",
+        "column_name": "target_entity_id",
+        "data_type": "uuid",
+        "is_nullable": "YES"
+      },
+      {
+        "table_name": "mmm_audit_logs",
+        "column_name": "before_state",
+        "data_type": "jsonb",
+        "is_nullable": "YES"
+      },
+      {
+        "table_name": "mmm_audit_logs",
+        "column_name": "after_state",
+        "data_type": "jsonb",
+        "is_nullable": "YES"
+      },
+      {
+        "table_name": "mmm_audit_logs",
+        "column_name": "created_at",
+        "data_type": "timestamp with time zone",
+        "is_nullable": "NO"
+      },
+      {
+        "table_name": "mmm_criteria",
+        "column_name": "id",
+        "data_type": "uuid",
+        "is_nullable": "NO"
+      },
+      {
+        "table_name": "mmm_criteria",
+        "column_name": "mps_id",
+        "data_type": "uuid",
+        "is_nullable": "NO"
+      },
+      {
+        "table_name": "mmm_criteria",
+        "column_name": "name",
+        "data_type": "text",
+        "is_nullable": "NO"
+      },
+      {
+        "table_name": "mmm_criteria",
+        "column_name": "code",
+        "data_type": "text",
+        "is_nullable": "NO"
+      },
+      {
+        "table_name": "mmm_criteria",
+        "column_name": "sort_order",
+        "data_type": "integer",
+        "is_nullable": "NO"
+      },
+      {
+        "table_name": "mmm_criteria",
+        "column_name": "maturity_level_target",
+        "data_type": "integer",
+        "is_nullable": "YES"
+      },
+      {
+        "table_name": "mmm_criteria",
+        "column_name": "created_at",
+        "data_type": "timestamp with time zone",
+        "is_nullable": "NO"
+      },
+      {
+        "table_name": "mmm_criteria",
+        "column_name": "updated_at",
+        "data_type": "timestamp with time zone",
+        "is_nullable": "NO"
+      },
+      {
+        "table_name": "mmm_domains",
+        "column_name": "id",
+        "data_type": "uuid",
+        "is_nullable": "NO"
+      },
+      {
+        "table_name": "mmm_domains",
+        "column_name": "framework_id",
+        "data_type": "uuid",
+        "is_nullable": "NO"
+      },
+      {
+        "table_name": "mmm_domains",
+        "column_name": "name",
+        "data_type": "text",
+        "is_nullable": "NO"
+      },
+      {
+        "table_name": "mmm_domains",
+        "column_name": "code",
+        "data_type": "text",
+        "is_nullable": "NO"
+      },
+      {
+        "table_name": "mmm_domains",
+        "column_name": "sort_order",
+        "data_type": "integer",
+        "is_nullable": "NO"
+      },
+      {
+        "table_name": "mmm_domains",
+        "column_name": "created_at",
+        "data_type": "timestamp with time zone",
+        "is_nullable": "NO"
+      },
+      {
+        "table_name": "mmm_domains",
+        "column_name": "updated_at",
+        "data_type": "timestamp with time zone",
+        "is_nullable": "NO"
+      },
+      {
+        "table_name": "mmm_evidence",
+        "column_name": "id",
+        "data_type": "uuid",
+        "is_nullable": "NO"
+      },
+      {
+        "table_name": "mmm_evidence",
+        "column_name": "assessment_id",
+        "data_type": "uuid",
+        "is_nullable": "NO"
+      },
+      {
+        "table_name": "mmm_evidence",
+        "column_name": "criterion_id",
+        "data_type": "uuid",
+        "is_nullable": "NO"
+      },
+      {
+        "table_name": "mmm_evidence",
+        "column_name": "type",
+        "data_type": "text",
+        "is_nullable": "NO"
+      },
+      {
+        "table_name": "mmm_evidence",
+        "column_name": "storage_ref",
+        "data_type": "text",
+        "is_nullable": "YES"
+      },
+      {
+        "table_name": "mmm_evidence",
+        "column_name": "status",
+        "data_type": "text",
+        "is_nullable": "NO"
+      },
+      {
+        "table_name": "mmm_evidence",
+        "column_name": "reviewed_at",
+        "data_type": "timestamp with time zone",
+        "is_nullable": "YES"
+      },
+      {
+        "table_name": "mmm_evidence",
+        "column_name": "reviewed_by",
+        "data_type": "uuid",
+        "is_nullable": "YES"
+      },
+      {
+        "table_name": "mmm_evidence",
+        "column_name": "created_at",
+        "data_type": "timestamp with time zone",
+        "is_nullable": "NO"
+      },
+      {
+        "table_name": "mmm_evidence",
+        "column_name": "updated_at",
+        "data_type": "timestamp with time zone",
+        "is_nullable": "NO"
+      },
+      {
+        "table_name": "mmm_frameworks",
+        "column_name": "id",
+        "data_type": "uuid",
+        "is_nullable": "NO"
+      },
+      {
+        "table_name": "mmm_frameworks",
+        "column_name": "organisation_id",
+        "data_type": "uuid",
+        "is_nullable": "NO"
+      },
+      {
+        "table_name": "mmm_frameworks",
+        "column_name": "name",
+        "data_type": "text",
+        "is_nullable": "NO"
+      },
+      {
+        "table_name": "mmm_frameworks",
+        "column_name": "version",
+        "data_type": "integer",
+        "is_nullable": "NO"
+      },
+      {
+        "table_name": "mmm_frameworks",
+        "column_name": "status",
+        "data_type": "text",
+        "is_nullable": "NO"
+      },
+      {
+        "table_name": "mmm_frameworks",
+        "column_name": "source_type",
+        "data_type": "text",
+        "is_nullable": "YES"
+      },
+      {
+        "table_name": "mmm_frameworks",
+        "column_name": "origin_mode",
+        "data_type": "text",
+        "is_nullable": "YES"
+      },
+      {
+        "table_name": "mmm_frameworks",
+        "column_name": "created_at",
+        "data_type": "timestamp with time zone",
+        "is_nullable": "NO"
+      },
+      {
+        "table_name": "mmm_frameworks",
+        "column_name": "updated_at",
+        "data_type": "timestamp with time zone",
+        "is_nullable": "NO"
+      },
+      {
+        "table_name": "mmm_maturity_process_steps",
+        "column_name": "id",
+        "data_type": "uuid",
+        "is_nullable": "NO"
+      },
+      {
+        "table_name": "mmm_maturity_process_steps",
+        "column_name": "domain_id",
+        "data_type": "uuid",
+        "is_nullable": "NO"
+      },
+      {
+        "table_name": "mmm_maturity_process_steps",
+        "column_name": "name",
+        "data_type": "text",
+        "is_nullable": "NO"
+      },
+      {
+        "table_name": "mmm_maturity_process_steps",
+        "column_name": "code",
+        "data_type": "text",
+        "is_nullable": "NO"
+      },
+      {
+        "table_name": "mmm_maturity_process_steps",
+        "column_name": "sort_order",
+        "data_type": "integer",
+        "is_nullable": "NO"
+      },
+      {
+        "table_name": "mmm_maturity_process_steps",
+        "column_name": "intent_statement",
+        "data_type": "text",
+        "is_nullable": "YES"
+      },
+      {
+        "table_name": "mmm_maturity_process_steps",
+        "column_name": "created_at",
+        "data_type": "timestamp with time zone",
+        "is_nullable": "NO"
+      },
+      {
+        "table_name": "mmm_maturity_process_steps",
+        "column_name": "updated_at",
+        "data_type": "timestamp with time zone",
+        "is_nullable": "NO"
+      },
+      {
+        "table_name": "mmm_pit_exports",
+        "column_name": "id",
+        "data_type": "uuid",
+        "is_nullable": "NO"
+      },
+      {
+        "table_name": "mmm_pit_exports",
+        "column_name": "assessment_id",
+        "data_type": "uuid",
+        "is_nullable": "NO"
+      },
+      {
+        "table_name": "mmm_pit_exports",
+        "column_name": "organisation_id",
+        "data_type": "uuid",
+        "is_nullable": "NO"
+      },
+      {
+        "table_name": "mmm_pit_exports",
+        "column_name": "status",
+        "data_type": "text",
+        "is_nullable": "NO"
+      },
+      {
+        "table_name": "mmm_pit_exports",
+        "column_name": "payload_json",
+        "data_type": "jsonb",
+        "is_nullable": "YES"
+      },
+      {
+        "table_name": "mmm_pit_exports",
+        "column_name": "sent_at",
+        "data_type": "timestamp with time zone",
+        "is_nullable": "YES"
+      },
+      {
+        "table_name": "mmm_pit_exports",
+        "column_name": "pit_task_id",
+        "data_type": "text",
+        "is_nullable": "YES"
+      },
+      {
+        "table_name": "mmm_pit_exports",
+        "column_name": "created_at",
+        "data_type": "timestamp with time zone",
+        "is_nullable": "NO"
+      },
+      {
+        "table_name": "mmm_score_proposals",
+        "column_name": "id",
+        "data_type": "uuid",
+        "is_nullable": "NO"
+      },
+      {
+        "table_name": "mmm_score_proposals",
+        "column_name": "assessment_id",
+        "data_type": "uuid",
+        "is_nullable": "NO"
+      },
+      {
+        "table_name": "mmm_score_proposals",
+        "column_name": "criterion_id",
+        "data_type": "uuid",
+        "is_nullable": "NO"
+      },
+      {
+        "table_name": "mmm_score_proposals",
+        "column_name": "proposed_score",
+        "data_type": "integer",
+        "is_nullable": "NO"
+      },
+      {
+        "table_name": "mmm_score_proposals",
+        "column_name": "proposed_by_ai",
+        "data_type": "boolean",
+        "is_nullable": "NO"
+      },
+      {
+        "table_name": "mmm_score_proposals",
+        "column_name": "source_evidence_ids",
+        "data_type": "ARRAY",
+        "is_nullable": "YES"
+      },
+      {
+        "table_name": "mmm_score_proposals",
+        "column_name": "created_at",
+        "data_type": "timestamp with time zone",
+        "is_nullable": "NO"
+      }
+    ]
+  },
+  "holds": [
+    "No actual PIT backend/callback sender observed in the audited workspace/team or repository source; no cross-account absence claim",
+    "PIT_RETURN_SERVICE_TOKEN and PIT_RETURN_ORGANISATION_ID are absent from current Supabase secret-name metadata; neither provisioned by this work",
+    "maturion-pit still builds isms-portal, not a commissioned PIT callback producer",
+    "Live schema lacks multiple evidence/proposal/audit columns written by current callback; auth protection alone is not live workflow acceptance",
+    "No observed runtime key-use, canary, all-account consumer proof, old-credential rejection or token retirement performed",
+    "Public repo, billing, CodeQL settings, gateway verification and provider deployment settings unchanged"
+  ],
+  "cross_repository_search_evidence": [
+    {
+      "file": "github-cross-repo-workflow-search.json",
+      "sha256": "10bcda7ca3e155b81baa11e2490ce1621a167a373a900f3490852bcecd25dca2",
+      "scope": "Bounded GitHub indexed search supplied by root; not runtime consumption proof"
+    },
+    {
+      "file": "github-project-ref-search.json",
+      "sha256": "2fdd1372d8bdf7883346c42f174e81f2162593491480c0ead9c55d8a9d4bb118",
+      "scope": "Bounded GitHub indexed search supplied by root; not runtime consumption proof"
+    }
+  ]
+}

@@ -167,12 +167,9 @@ async function extractXlsxText(fileBlob: Blob): Promise<string> {
 }
 
 function decodeXmlEntities(input: string): string {
-  return input
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&amp;/g, '&')
-    .replace(/&quot;/g, '"')
-    .replace(/&apos;/g, "'");
+  // One pass: decoding &amp; must not expose a second entity to a later replace.
+  const entities: Record<string, string> = {lt: '<', gt: '>', amp: '&', quot: '"', apos: "'"};
+  return input.replace(/&(lt|gt|amp|quot|apos);/g, (_entity, name: string) => entities[name]);
 }
 
 function wordXmlToText(xml: string): string {

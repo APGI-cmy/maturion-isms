@@ -44,7 +44,7 @@ serve(async (req) => {
         console.error('Error fetching data sources:', error);
         return new Response(JSON.stringify({ 
           success: false, 
-          error: error.message,
+          error: 'Data source operation failed',
           test: 'list_data_sources'
         }), {
           status: 500,
@@ -90,7 +90,7 @@ serve(async (req) => {
             console.error('Error creating temp data source for evidence:', tempError);
             return new Response(JSON.stringify({ 
               success: false, 
-              error: `Failed to create temp data source: ${tempError.message}`,
+              error: 'Failed to create temporary data source',
               test: 'create_evidence_submission' 
             }), {
               status: 500,
@@ -135,7 +135,7 @@ serve(async (req) => {
           console.error('Error creating evidence submission:', error);
           return new Response(JSON.stringify({ 
             success: false, 
-            error: error.message,
+            error: 'Data source operation failed',
             test: 'create_evidence_submission' 
           }), {
             status: 500,
@@ -176,7 +176,7 @@ serve(async (req) => {
             console.error('Error creating temp data source for logging:', tempError);
             return new Response(JSON.stringify({ 
               success: false, 
-              error: `Failed to create temp data source: ${tempError.message}`,
+              error: 'Failed to create temporary data source',
               test: 'create_api_log'
             }), {
               status: 500,
@@ -215,7 +215,7 @@ serve(async (req) => {
           console.error('Error creating API log:', error);
           return new Response(JSON.stringify({ 
             success: false, 
-            error: error.message,
+            error: 'Data source operation failed',
             test: 'create_api_log'
           }), {
             status: 500,
@@ -273,7 +273,7 @@ serve(async (req) => {
           console.error('Error creating data source:', error);
           return new Response(JSON.stringify({ 
             success: false, 
-            error: error.message,
+            error: 'Data source operation failed',
             test: 'create_data_source'
           }), {
             status: 500,
@@ -339,11 +339,8 @@ serve(async (req) => {
       
       return new Response(JSON.stringify({ 
         success: false, 
-        error: error instanceof Error ? error.message : 'Unknown error',
-        error_details: error instanceof Error ? {
-          name: error.name,
-          stack: error.stack?.split('\n').slice(0, 3).join('\n')
-        } : null
+        error: 'Internal server error',
+        error_details: null
       }), {
         status: 500,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },

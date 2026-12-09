@@ -871,18 +871,19 @@
   function updateDragTooltip(x, y, text, type){
     const tooltip = document.getElementById('timeline-drag-tooltip');
     if(tooltip){
-      // Format tooltip with HTML for better display
-      let html = '';
-      if(type === 'move'){
-        html = `<div style="font-size:12px;opacity:0.8;margin-bottom:4px;">MOVING TIMELINE</div><div>${text}</div>`;
-      } else if(type === 'resize-left'){
-        html = `<div style="font-size:12px;opacity:0.8;margin-bottom:4px;">START DATE</div><div style="font-size:16px;">${text}</div>`;
-      } else if(type === 'resize-right'){
-        html = `<div style="font-size:12px;opacity:0.8;margin-bottom:4px;">END DATE</div><div style="font-size:16px;">${text}</div>`;
-      } else {
-        html = text;
+      const titles = { move: 'MOVING TIMELINE', 'resize-left': 'START DATE', 'resize-right': 'END DATE' };
+      const title = Object.hasOwn(titles, type) ? titles[type] : null;
+      tooltip.replaceChildren();
+      if (title) {
+        const heading = document.createElement('div');
+        heading.style.cssText = 'font-size:12px;opacity:0.8;margin-bottom:4px;';
+        heading.textContent = title;
+        tooltip.appendChild(heading);
       }
-      tooltip.innerHTML = html;
+      const content = document.createElement('div');
+      content.textContent = String(text ?? '');
+      if (type === 'resize-left' || type === 'resize-right') content.style.fontSize = '16px';
+      tooltip.appendChild(content);
       tooltip.style.left = (x + 20) + 'px';
       tooltip.style.top = (y - 40) + 'px'; // Position above cursor
       tooltip.style.display = 'block';
@@ -1203,7 +1204,9 @@
     const p = document.querySelector('[data-testid="TID-TLT-PROBLEMS"]');
     if(p){
       if(out.length){
-        p.innerHTML = '<ul>' + out.map(s => '<li>' + s + '</li>').join('') + '</ul>';
+        const list = document.createElement('ul');
+        out.forEach(message => { const item = document.createElement('li'); item.textContent = message; list.appendChild(item); });
+        p.replaceChildren(list);
         p.removeAttribute('hidden');
       } else {
         p.setAttribute('hidden', '');
@@ -1272,8 +1275,8 @@
     if(projSel && !projSel._bound){
       if(window.projectsLoad){
         const projects = window.projectsLoad();
-        projSel.innerHTML = '<option>All Projects</option>' + 
-          projects.map((p, i) => `<option value="${i}">${p.name || 'Untitled'}</option>`).join('');
+        projSel.replaceChildren(new Option('All Projects', 'All Projects'),
+          ...projects.map((project, index) => new Option(project.name || 'Untitled', String(index))));
       }
       projSel.addEventListener('change', () => {
         if(projSel.value && projSel.value !== 'All Projects' && window.projectsLoad){

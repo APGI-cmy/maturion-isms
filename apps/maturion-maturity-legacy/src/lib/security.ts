@@ -78,7 +78,7 @@ export const validateSecureInput = (input: string, maxLength: number = 1000): { 
 
   // Additional XSS pattern detection
   const xssPatterns = [
-    /<script[^>]*>.*?<\/script>/gi,
+    /<\s*script\b/i, // Detect the opening tag; no end-tag spelling assumption
     /javascript:/gi,
     /on\w+\s*=/gi,
     /<iframe[^>]*>/gi,

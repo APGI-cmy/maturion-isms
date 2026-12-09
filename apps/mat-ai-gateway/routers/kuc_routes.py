@@ -14,7 +14,7 @@ from typing import Any
 
 from docx import Document as DocxDocument
 from fastapi import APIRouter, File, Form, UploadFile
-from PyPDF2 import PdfReader
+from pypdf import PdfReader
 import pdfplumber
 
 router = APIRouter(prefix="/api/upload", tags=["KUC Upload"])
@@ -33,7 +33,7 @@ def _safe_json(raw: str | None) -> dict[str, Any]:
 
 
 def _extract_text_from_pdf(content: bytes) -> str:
-    # Pass 1: PyPDF2
+    # Pass 1: pypdf
     pages: list[str] = []
     try:
         reader = PdfReader(io.BytesIO(content))
@@ -48,7 +48,7 @@ def _extract_text_from_pdf(content: bytes) -> str:
     if primary:
         return primary
 
-    # Pass 2: pdfplumber fallback (better for some PDFs where PyPDF2 yields empty text)
+    # Pass 2: pdfplumber fallback (better for some PDFs where pypdf yields empty text)
     fallback_pages: list[str] = []
     try:
         with pdfplumber.open(io.BytesIO(content)) as pdf:
@@ -100,9 +100,9 @@ async def upload_framework_source(
     extraction_error: str | None = None
     try:
         extracted_text = _extract_text(payload, file.filename or "", file.content_type)
-    except Exception as exc:
+    except Exception:
         extracted_text = ""
-        extraction_error = str(exc)
+        extraction_error = "Document text extraction failed."
     parse_job_id = str(uuid.uuid4())
     upload_id = str(uuid.uuid4())
 
@@ -144,9 +144,9 @@ async def upload_evidence(
     extraction_error: str | None = None
     try:
         extracted_text = _extract_text(payload, file.filename or "", file.content_type)
-    except Exception as exc:
+    except Exception:
         extracted_text = ""
-        extraction_error = str(exc)
+        extraction_error = "Document text extraction failed."
     upload_id = str(uuid.uuid4())
 
     return {

@@ -1,65 +1,61 @@
-#!/bin/bash
-# YAML Validation Script
-# Authority: MERGE_GATE_PHILOSOPHY.md (BL-028)
-# Purpose: Validates YAML syntax with zero warnings
+#!/usr/bin/env bash
+# Trusted criteria validate candidate Git blobs as data; no candidate executable is run.
+set -eu
+echo '=== YAML Syntax Validation (BL-028) ==='
+SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 
-set -e
-
-echo "=== YAML Syntax Validation (BL-028) ==="
-echo ""
-
-# Find all YAML files
-YAML_FILES=$(find .github governance -name "*.yml" -o -name "*.yaml" 2>/dev/null || echo "")
-
-if [ -z "$YAML_FILES" ]; then
-    echo "ℹ️  No YAML files found to validate"
-    exit 0
+if [ -n "${GATE_PR_HEAD_SHA:-}" ]; then
+  YAML_ROOT=$(mktemp -d "${TMPDIR:-/tmp}/isms-formal-yaml-XXXXXX")
+  node "$SCRIPT_DIR/prepare-formal-gate-data.cjs" --yaml "$YAML_ROOT"
+else
+  YAML_ROOT=.
 fi
 
-# Check if yamllint is available
-if ! command -v yamllint &> /dev/null; then
-    echo "⚠️  yamllint not found - installing..."
-    pip install --quiet yamllint || {
-        echo "❌ Failed to install yamllint"
-        exit 1
-    }
+# Input paths/configuration come from this trusted script. Never load head .yamllint config.
+FILE_LIST=$(mktemp "${TMPDIR:-/tmp}/isms-formal-yaml-files-XXXXXX")
+trap 'rm -f -- "$FILE_LIST"' EXIT
+find "$YAML_ROOT/.github" "$YAML_ROOT/governance" -type f \( -name '*.yml' -o -name '*.yaml' \) -print0 > "$FILE_LIST"
+if [ ! -s "$FILE_LIST" ]; then
+  echo 'No YAML inputs found.'
+  exit 0
 fi
-
-echo "✓ yamllint available"
-
-# Run yamllint with lenient configuration for workflow files
-# Workflow files often have long lines for shell commands
-TEMP_FILE=$(mktemp)
-echo "$YAML_FILES" | while read -r file; do
-    if [ -f "$file" ]; then
-        echo "  Checking: $file"
-        # Use extended line-length for workflow files
-        if [[ "$file" == *"workflows"* ]]; then
-            CONFIG="{extends: relaxed, rules: {line-length: {max: 120}}}"
-        else
-            CONFIG="relaxed"
-        fi
-        
-        if yamllint -d "$CONFIG" "$file" 2>&1 | grep -qE "error"; then
-            echo "    ❌ Has errors"
-            echo "1" >> "$TEMP_FILE"
-        else
-            echo "    ✓ Valid"
-        fi
-    fi
-done
-
-ERRORS=$(wc -l < "$TEMP_FILE" 2>/dev/null || echo "0")
-rm -f "$TEMP_FILE"
-
-if [ "$ERRORS" -gt 0 ]; then
-    echo ""
-    echo "❌ YAML validation FAILED: $ERRORS file(s) with errors"
-    echo "   Required by: MERGE_GATE_PHILOSOPHY.md (BL-028)"
-    echo "   Remediation: Fix all YAML errors"
-    exit 1
+YAMLLINT_BIN=$(command -v yamllint 2>/dev/null || true)
+YAMLLINT_VERSION=
+if [ -n "$YAMLLINT_BIN" ]; then
+  YAMLLINT_VERSION=$("$YAMLLINT_BIN" --version 2>/dev/null) || YAMLLINT_VERSION=
+  YAMLLINT_VERSION=${YAMLLINT_VERSION%$'\r'}
 fi
-
-echo ""
-echo "✅ YAML validation PASSED: All files valid, zero warnings"
-exit 0
+if [ "$YAMLLINT_VERSION" != 'yamllint 1.38.0' ]; then
+  TOOLS_ROOT=$(mktemp -d "${TMPDIR:-/tmp}/isms-formal-yaml-tools-XXXXXX")
+  python3 -m venv "$TOOLS_ROOT"
+  TOOLS_PYTHON="$TOOLS_ROOT/bin/python"
+  [ -x "$TOOLS_PYTHON" ] || TOOLS_PYTHON="$TOOLS_ROOT/Scripts/python.exe"
+  "$TOOLS_PYTHON" -m pip install --quiet --disable-pip-version-check yamllint==1.38.0
+  YAMLLINT_BIN="$TOOLS_ROOT/bin/yamllint"
+  [ -x "$YAMLLINT_BIN" ] || YAMLLINT_BIN="$TOOLS_ROOT/Scripts/yamllint.exe"
+fi
+YAMLLINT_VERSION=$("$YAMLLINT_BIN" --version)
+YAMLLINT_VERSION=${YAMLLINT_VERSION%$'\r'}
+if [ "$YAMLLINT_VERSION" != 'yamllint 1.38.0' ]; then
+  echo 'Pinned yamllint version could not be verified.'
+  exit 1
+fi
+ERRORS=0
+while IFS= read -r -d '' file; do
+  if [[ "$file" == *'/workflows/'* ]]; then
+    CONFIG='{extends: relaxed, rules: {line-length: {max: 120}}}'
+  else
+    CONFIG=relaxed
+  fi
+  # The process status is authoritative, including tool/configuration failures.
+  if "$YAMLLINT_BIN" --strict -d "$CONFIG" "$file"; then
+    echo 'YAML input passed.'
+  else
+    ERRORS=$((ERRORS + 1))
+  fi
+done < "$FILE_LIST"
+if [ "$ERRORS" -ne 0 ]; then
+  echo "YAML validation failed for $ERRORS input(s)."
+  exit 1
+fi
+echo 'YAML validation passed.'

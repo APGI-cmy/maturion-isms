@@ -20,7 +20,7 @@ import urllib.parse
 from typing import Any, TypedDict
 
 import httpx
-from PyPDF2 import PdfReader as PdfReader
+from pypdf import PdfReader as PdfReader
 from docx import Document as DocxDocument
 from fastapi import APIRouter, HTTPException
 from openai import OpenAI
@@ -155,7 +155,7 @@ class ParsedDomain(TypedDict, total=False):
 # ── Text extraction helpers ─────────────────────────────────────────────────────
 
 def _extract_text_from_pdf(content: bytes) -> str:
-    """Extract raw text from a PDF document using PyPDF2."""
+    """Extract raw text from a PDF document using pypdf."""
     reader = PdfReader(io.BytesIO(content))
     pages = []
     for page in reader.pages:
@@ -582,7 +582,7 @@ async def parse_document(request: ParseRequest) -> ParseResponse:
 
     except Exception as exc:
         logger.exception("Document parsing failed for tenant=%s", request.tenant_id)
-        raise HTTPException(status_code=500, detail=str(exc)) from exc
+        raise HTTPException(status_code=500, detail="Document parsing failed. Please contact support.") from exc
 
 
 class DocumentParser:
@@ -668,11 +668,11 @@ class DocumentParser:
                 "document_url": document_url,
                 "tenant_id": tenant_id,
             }
-        except Exception as exc:
+        except Exception:
             logger.exception("DocumentParser.parse failed for tenant=%s", tenant_id)
             return {
                 "status": "failed",
-                "error": str(exc),
+                "error": "Document parsing failed. Please contact support.",
                 "document_url": document_url,
                 "tenant_id": tenant_id,
                 "needs_human_review": True,

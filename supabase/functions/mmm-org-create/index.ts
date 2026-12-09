@@ -1,3 +1,4 @@
+import { getSupabaseServerKey } from '../_shared/supabase-keys.ts';
 /**
  * Supabase Edge Function: mmm-org-create
  *
@@ -28,7 +29,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { corsHeaders, jsonResponse } from '../_shared/mmm-auth.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL') ?? '';
-const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
+const SUPABASE_SERVICE_ROLE_KEY = getSupabaseServerKey();
 const UNIQUE_VIOLATION_CODE = '23505';
 
 function toSlug(name: string): string {
@@ -93,6 +94,10 @@ Deno.serve(async (req: Request) => {
     return jsonResponse({ error: 'Invalid JSON body' }, 400);
   }
 
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
+    return jsonResponse({ error: 'Body must be a JSON object' }, 400);
+  }
+
   const { name, tier, context } = body;
 
   if (!name || typeof name !== 'string' || name.trim() === '') {
@@ -103,17 +108,35 @@ Deno.serve(async (req: Request) => {
     return jsonResponse({ error: 'tier is required' }, 400);
   }
 
+  if (name.length > 200 || !['STARTER', 'PROFESSIONAL', 'ENTERPRISE'].includes(tier)) {
+    return jsonResponse({ error: 'Invalid organisation name or tier' }, 400);
+  }
+
+  if (context !== undefined && (context === null || typeof context !== 'object' ||
+      Array.isArray(context) || JSON.stringify(context).length > 50_000)) {
+    return jsonResponse({ error: 'Invalid onboarding context' }, 400);
+  }
+
   // Check if user already has an organisation (maturion-isms#13 — existing-user safety)
   // If they do, UPDATE the existing org with the new context + onboarding_complete rather than
   // creating a second org and repointing the profile. This prevents orphaning existing org data
   // when the migration sets onboarding_complete=false for all pre-existing organisations.
-  const { data: existingProfile } = await supabase
+  const { data: existingProfile, error: profileReadError } = await supabase
     .from('mmm_profiles')
-    .select('organisation_id')
+    .select('organisation_id, role')
     .eq('id', userData.user.id)
     .maybeSingle();
 
+  // A failed membership read must never fall through to privileged creation.
+  if (profileReadError) {
+    return jsonResponse({ error: 'Failed to verify organisation membership' }, 500);
+  }
+
   if (existingProfile?.organisation_id) {
+    // The service-role client bypasses RLS: enforce the same ADMIN boundary here.
+    if (existingProfile.role !== 'ADMIN') {
+      return jsonResponse({ error: 'Organisation administrator role required' }, 403);
+    }
     // Existing organisation — update context and mark onboarding complete
     // Both fullName AND title are required by the wizard (step 2 validation) — require both
     const onboarding_complete = !!(context?.fullName && context?.title);

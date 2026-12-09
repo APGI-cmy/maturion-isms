@@ -29,8 +29,20 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v5
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
+          ref: ${{ github.event.pull_request.base.sha || github.sha }}
+          persist-credentials: false
           fetch-depth: 0
+
+      - name: Prepare bounded PR metadata with protected-base code
+        if: github.event_name == 'pull_request_target'
+        env:
+          FORMAL_GATE_REPOSITORY: ${{ github.repository }}
+          FORMAL_GATE_PR_NUMBER: ${{ github.event.pull_request.number }}
+          FORMAL_GATE_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          FORMAL_GATE_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          FORMAL_GATE_BASE_REF: ${{ github.event.pull_request.base.ref }}
+          FORMAL_GATE_READ_TOKEN: ${{ github.token }}
+        run: node .github/scripts/prepare-formal-gate-data.cjs
 
       - name: Detect changed agent contract files
         id: detect
@@ -59,7 +71,7 @@ jobs:
           BASE_SHA="${{ github.event.pull_request.base.sha }}"
           HEAD_SHA="${{ github.event.pull_request.head.sha }}"
 
-          CHANGED=$(git diff --name-only "$BASE_SHA" "$HEAD_SHA" -- '.github/agents/*.md' | head -50)
+          CHANGED=$(git diff --name-only "$BASE_SHA" "$HEAD_SHA" -- '.github/agents/*.md')
 
           if [ -z "$CHANGED" ]; then
             echo "ℹ️  No .github/agents/*.md files changed in this PR."
@@ -88,8 +100,20 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v5
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
+          ref: ${{ github.event.pull_request.base.sha || github.sha }}
+          persist-credentials: false
           fetch-depth: 0
+
+      - name: Prepare bounded PR metadata with protected-base code
+        if: github.event_name == 'pull_request_target'
+        env:
+          FORMAL_GATE_REPOSITORY: ${{ github.repository }}
+          FORMAL_GATE_PR_NUMBER: ${{ github.event.pull_request.number }}
+          FORMAL_GATE_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          FORMAL_GATE_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          FORMAL_GATE_BASE_REF: ${{ github.event.pull_request.base.ref }}
+          FORMAL_GATE_READ_TOKEN: ${{ github.token }}
+        run: node .github/scripts/prepare-formal-gate-data.cjs
 
       - name: Create YAML validation script
         run: |
@@ -316,8 +340,20 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v5
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
+          ref: ${{ github.event.pull_request.base.sha || github.sha }}
+          persist-credentials: false
           fetch-depth: 0
+
+      - name: Prepare bounded PR metadata with protected-base code
+        if: github.event_name == 'pull_request_target'
+        env:
+          FORMAL_GATE_REPOSITORY: ${{ github.repository }}
+          FORMAL_GATE_PR_NUMBER: ${{ github.event.pull_request.number }}
+          FORMAL_GATE_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          FORMAL_GATE_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          FORMAL_GATE_BASE_REF: ${{ github.event.pull_request.base.ref }}
+          FORMAL_GATE_READ_TOKEN: ${{ github.token }}
+        run: node .github/scripts/prepare-formal-gate-data.cjs
 
       - name: Check for stub/placeholder values (CORE-007)
         env:
@@ -407,6 +443,8 @@ jobs:
     needs: [detect-changes, yaml-validation, placeholder-check]
     if: always()
     runs-on: ubuntu-latest
+    env:
+      DETECTION_RESULT: ${{ needs.detect-changes.result }}
     steps:
       - name: Evaluate final verdict
         run: |
@@ -422,10 +460,20 @@ jobs:
           echo "  Placeholder check: $PLACEHOLDER_RESULT"
           echo ""
 
-          # No agent files changed — nothing to validate
-          if [ "$CHANGES" != "true" ]; then
+          if [ "$DETECTION_RESULT" != "success" ]; then
+            echo "::error::Agent-contract format change detection did not succeed."
+            exit 1
+          fi
+
+          # Successful detection must explicitly report no changed files.
+          if [ "$CHANGES" = "false" ]; then
             echo "✅ PASS — No agent contract files changed. Format gate not applicable."
             exit 0
+          fi
+
+          if [ "$CHANGES" != "true" ]; then
+            echo "::error::Missing or unknown agent-contract format classification."
+            exit 1
           fi
 
           # Both checks must succeed (skipped counts as no-op pass)

@@ -11,10 +11,10 @@
   },
   "dependencies": {
     "@maturion/ai-centre": "workspace:*",
-    "@supabase/supabase-js": "^2.38.0"
+    "@supabase/supabase-js": "^2.120.0"
   },
   "devDependencies": {
-    "@playwright/test": "^1.44.0",
-    "tsx": "^4.7.0"
+    "@playwright/test": "^1.65.2",
+    "tsx": "^4.23.15"
   }
 }

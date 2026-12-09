@@ -1,4 +1,4 @@
-"""Pytest QA checks derived from ARC-APP-SHELL-001 (lightweight, stdlib only).
+"""Pytest QA checks derived from ARC-APP-SHELL-001 (HTML5 parsing follows browser tokenization).
 
 These tests validate the static evidence expected by the architecture:
 - presence of key data-testid attributes in src/frontend/index.html
@@ -10,6 +10,7 @@ This avoids PowerShell and uses pytest so it runs cross-platform.
 """
 import re
 import os
+import html5lib
 
 
 ROOT = os.path.dirname(os.path.dirname(__file__))
@@ -49,13 +50,11 @@ def test_required_tids_present():
 
 
 def test_no_inline_style_attributes():
-    html = load_index()
-    # detect style=" or style=' attribute usage in HTML
-    if re.search(r"style\s*=\s*\"", html) or re.search(r"style\s*=\s*\'", html):
-        # allow style occurrences inside <script> blocks (JS strings) but fail if attribute-like pattern outside scripts
-        # crude approach: remove script blocks then search again
-        stripped = re.sub(r"<script[\s\S]*?</script>", '', html, flags=re.IGNORECASE)
-        assert not re.search(r"style\s*=\s*\"|style\s*=\s*\'", stripped), "Found inline style attributes in index.html"
+    # A browser-compatible parser handles malformed end tags and comments;
+    # regular expressions and HTMLParser's script CDATA handling do not.
+    document = html5lib.parse(load_index(), namespaceHTMLElements=False)
+    styled = [element.tag for element in document.iter() if 'style' in element.attrib]
+    assert not styled, f"Found inline style attributes on elements: {styled}"
 
 
 def test_required_function_names_exist():

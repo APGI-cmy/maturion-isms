@@ -1,3 +1,4 @@
+import { getSupabaseServerKey } from '../_shared/supabase-keys.ts';
 /**
  * Supabase Edge Function: mmm-approval-level1-response-submit
  * Route: POST /mmm-approval-level1-response-submit
@@ -25,7 +26,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { jsonResponse, corsHeaders, validateJWT } from '../_shared/mmm-auth.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL') ?? '';
-const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
+const SUPABASE_SERVICE_ROLE_KEY = getSupabaseServerKey();
 
 type L1Action = 'accepted' | 'edited_by_level_1' | 'rejected';
 type LearningDecision = 'accepted' | 'rejected' | 'edited' | 'superseded' | 'final_signed_off';
@@ -317,6 +318,6 @@ Deno.serve(async (req: Request) => {
     });
   } catch (e) {
     if (e instanceof Response) return e;
-    return jsonResponse({ error: 'Internal server error', details: String(e) }, 500);
+    return jsonResponse({ error: 'Internal server error' }, 500);
   }
 });
