@@ -29,6 +29,17 @@ function fixture(change){
   return {root,options:{repoRoot:root,repository:'APGI-cmy/maturion-isms',prNumber:'2089',headSha,baseSha,baseRef:'main'}};
 }
 function clean(root){const resolved=path.resolve(root);assert.equal(path.dirname(resolved),path.resolve(os.tmpdir()));assert.ok(path.basename(resolved).startsWith('isms-formal-data-'));fs.rmSync(resolved,{recursive:true,force:true});}
+
+test('metadata and branch validation reject every ASCII control code without rejecting ordinary paths',()=>{
+  const valid={repository:'APGI-cmy/maturion-isms',prNumber:'2089',headSha:'a'.repeat(40),baseSha:'b'.repeat(40),baseRef:'main'};
+  for(const code of [...Array(32).keys(),127]){
+    assert.throws(()=>helper.safePath('proof/'+String.fromCharCode(code)+'.md'));
+    assert.throws(()=>helper.validateIdentity({...valid,baseRef:'main'+String.fromCharCode(code)+'branch'}));
+  }
+  assert.throws(()=>helper.validateIdentity({...valid,baseRef:'main branch'}));
+  assert.equal(helper.safePath('proof/ordinary name.md'),'proof/ordinary name.md');
+  assert.doesNotThrow(()=>helper.validateIdentity(valid));
+});
 test('projection uses exact head evidence and removes stale base proofs without head execution',()=>{
   const {root,options}=fixture();try{
     const result=helper.prepareSnapshot(options);assert.equal(result.headSha,options.headSha);assert.equal(result.metadataFiles,3);

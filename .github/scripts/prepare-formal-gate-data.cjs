@@ -7,14 +7,18 @@ const {execFileSync}=require('node:child_process');
 const {TextDecoder}=require('node:util');
 const LIMITS=Object.freeze({files:5000,fileBytes:1024*1024,totalBytes:64*1024*1024,treeBytes:8*1024*1024});
 const DATA_PREFIXES=['assurance','builder-appointments','scope-declarations','prs','prehandover','evidence','rca','checkpoints','delegation-proofs','signoffs','owner-decisions'].map(name=>`.agent-admin/${name}/`).concat(['.agent-admin/control/delegation-orders/','.agent-admin/control/wave-reviews/']);
+function hasControl(value,maximum){
+  for(const character of value){const code=character.codePointAt(0);if(code<=maximum||code===127)return true;}
+  return false;
+}
 function validateIdentity({repository,prNumber,headSha,baseSha,baseRef}){
   if(typeof repository!=='string'||!/^[A-Za-z0-9][A-Za-z0-9_.-]*\/[A-Za-z0-9][A-Za-z0-9_.-]*$/.test(repository))throw new Error('Invalid canonical repository');
   if(!/^[1-9][0-9]{0,9}$/.test(String(prNumber)))throw new Error('Invalid PR number');
   for(const sha of [headSha,baseSha])if(typeof sha!=='string'||!/^[a-f0-9]{40}$/.test(sha))throw new Error('Invalid commit identity');
-  if(typeof baseRef!=='string'||!baseRef||baseRef.startsWith('-')||/[\x00-\x20\x7f\\:~^?*[\]]/.test(baseRef)||baseRef.includes('..')||baseRef.includes('@{'))throw new Error('Invalid base ref');
+  if(typeof baseRef!=='string'||!baseRef||baseRef.startsWith('-')||hasControl(baseRef,32)||/[\\:~^?*[\]]/.test(baseRef)||baseRef.includes('..')||baseRef.includes('@{'))throw new Error('Invalid base ref');
 }
 function safePath(name){
-  if(typeof name!=='string'||!name||Buffer.byteLength(name)>1024||/[\x00-\x1f\x7f\\:]/.test(name))throw new Error('Invalid metadata path');
+  if(typeof name!=='string'||!name||Buffer.byteLength(name)>1024||hasControl(name,31)||/[\\:]/.test(name))throw new Error('Invalid metadata path');
   const parts=name.split('/');
   if(parts.some(p=>!p||p==='.'||p==='..'||p.toLowerCase()==='.git'||/[. ]$/.test(p)||/^(con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i.test(p)))throw new Error('Unsafe metadata path');
   return name;
@@ -58,7 +62,7 @@ function prepareSnapshot({repoRoot,repository,prNumber,headSha,baseSha,baseRef,l
   validateIdentity({repository,prNumber,headSha,baseSha,baseRef});
   const root=fs.realpathSync(repoRoot);
   if(git(root,['rev-parse','--verify','HEAD']).trim()!==baseSha)throw new Error('Workspace is not the protected event base');
-  let symbolic=false;try{symbolic=Boolean(execFileSync('git',['symbolic-ref','-q','HEAD'],{cwd:root,encoding:'utf8',stdio:['ignore','pipe','pipe']}).trim());}catch{}
+  let symbolic=false;try{symbolic=Boolean(execFileSync('git',['symbolic-ref','-q','HEAD'],{cwd:root,encoding:'utf8',stdio:['ignore','pipe','pipe']}).trim());}catch{/* A detached HEAD has no symbolic reference. */}
   if(symbolic)throw new Error('Formal preparation requires detached base checkout');
   git(root,['check-ref-format','refs/heads/'+baseRef]);
   git(root,['merge-base',baseSha,headSha]);
