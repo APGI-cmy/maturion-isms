@@ -449,9 +449,10 @@ serve(async (req: Request): Promise<Response> => {
                 
                 // Extract text content from slide XML
                 // Look for text in <a:t> tags which contain slide text content
-                const textMatches = slideXml.match(/<a:t[^>]*>([^<]*)<\/a:t>/g) || [];
+                // Capture XML text directly. Tag deletion can recombine nested markup.
+                const textMatches = [...slideXml.matchAll(/<a:t(?:\s[^>]*)?>([^<]*)<\/a:t\s*>/g)];
                 const slideText = textMatches
-                  .map(match => match.replace(/<[^>]*>/g, ''))
+                  .map(match => match[1])
                   .join(' ')
                   .trim();
                 
@@ -472,9 +473,9 @@ serve(async (req: Request): Promise<Response> => {
             for (const notesFile of notesFiles) {
               try {
                 const notesXml = await zip.files[notesFile].async('text');
-                const textMatches = notesXml.match(/<a:t[^>]*>([^<]*)<\/a:t>/g) || [];
+                const textMatches = [...notesXml.matchAll(/<a:t(?:\s[^>]*)?>([^<]*)<\/a:t\s*>/g)];
                 const notesText = textMatches
-                  .map(match => match.replace(/<[^>]*>/g, ''))
+                  .map(match => match[1])
                   .join(' ')
                   .trim();
                 

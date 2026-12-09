@@ -256,7 +256,7 @@ serve(async (req) => {
         expectedPath,
         contentType,
         error: 'PROCESS_TRIGGER_FAILED',
-        details: processError?.message || String(processError),
+        details: 'Document processing could not be started.',
       }), {
         status: 502,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
@@ -276,7 +276,7 @@ serve(async (req) => {
     console.error('Error requeuing document:', error);
     const msg = error?.message || String(error);
     const isForbidden = msg?.includes('401') || msg?.includes('403');
-    return new Response(JSON.stringify({ success: false, error: msg }), {
+    return new Response(JSON.stringify({ success: false, error: isForbidden ? 'Access denied' : 'Internal server error' }), {
       status: isForbidden ? 403 : 500,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });

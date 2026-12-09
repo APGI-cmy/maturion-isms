@@ -103,3 +103,157 @@ for (const endpoint of ['mmm-approval-decision-submit','mmm-approval-invite-acce
     }
   });
 }
+
+
+// Remaining CodeQL batch, 9 December: exercise production behavior without network access.
+test('secure input rejects script start tags independently of end-tag spelling', async () => {
+  const {JSDOM}=await import('../../node_modules/jsdom/lib/api.js');
+  const {createRequire}=require('node:module');
+  const legacy=createRequire(path.join(root,'apps/maturion-maturity-legacy/package.json'));
+  const dom=new JSDOM('');
+  try {
+    const exports={};
+    const source=fs.readFileSync(path.join(root,'apps/maturion-maturity-legacy/src/lib/security.ts'),'utf8');
+    vm.runInNewContext(ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText,{exports,require:()=>({default:legacy('dompurify')(dom.window)}),navigator:{userAgent:'fixture'},window:{location:{href:'https://fixture.invalid'}},console:{warn(){}}});
+    for(const text of ['<script>alert(1)</script >','<ScRiPt>\nalert(1)\n</ScRiPt\t>','<script src=x>','<scr<script>ipt>alert(1)']) {
+      assert.equal(exports.validateSecureInput(text).isValid,false,text);
+    }
+    assert.equal(exports.validateSecureInput('Review the Monday plan.').isValid,true);
+  } finally {dom.window.close();}
+});
+
+test('chat input preserves plain text and cannot recombine nested markup or protocols',async()=>{
+  const sanitize=pureFunction('apps/maturion-maturity-legacy/supabase/functions/maturion-ai-chat/lib/utils.ts','sanitizeInput');
+  const {JSDOM}=await import('../../node_modules/jsdom/lib/api.js');
+  const dom=new JSDOM('');
+  try {
+    for(const input of ['<scr<script>ipt>alert(1)</script>','<img src=x ononload=alert(1)>','data:text/html,<svg onload=alert(1)>','vbscript:fixture','javascript:fixture',`A & B < C > D "quoted" 'text'`,'Monday oncall=Alice']) {
+      dom.window.document.body.innerHTML=sanitize(input);
+      assert.equal(dom.window.document.body.children.length,0,input);
+      assert.equal(dom.window.document.body.textContent,input,input);
+    }
+  } finally {dom.window.close();}
+});
+
+function drawingExtraction(variable,xml) {
+  const file='apps/maturion-maturity-legacy/supabase/functions/process-ai-document/index.ts';
+  const ast=ts.createSourceFile(file,fs.readFileSync(path.join(root,file),'utf8'),ts.ScriptTarget.Latest,true);
+  let target;
+  function visit(node){if(ts.isVariableDeclaration(node)&&node.name.getText(ast)===variable)target=node;ts.forEachChild(node,visit);}
+  visit(ast);assert.ok(target);
+  const statements=target.parent.parent.parent.statements;
+  const source=statements.filter(node=>ts.isVariableStatement(node)&&node.declarationList.declarations.some(d=>['textMatches',variable].includes(d.name.getText(ast)))).map(node=>node.getText(ast)).join('\n');
+  const compiled=ts.transpileModule(`function extract(slideXml,notesXml){${source}\nreturn ${variable};}`,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
+  const sandbox={};vm.runInNewContext(compiled,sandbox);return sandbox.extract(xml,xml);
+}
+for(const variable of ['slideText','notesText'])test(`${variable} captures XML text without deleting/recombining tags`,()=>{
+  assert.equal(drawingExtraction(variable,'<a:t>First &amp; second</a:t ><a:t xml:space="preserve">Third</a:t>'),'First &amp; second Third');
+  assert.equal(drawingExtraction(variable,'<a:text>not a DrawingML text element</a:t>'),'');
+  assert.equal(drawingExtraction(variable,'<a:t><scr<script>ipt>invalid child markup</a:t>'),'');
+  assert.equal(drawingExtraction(variable,'<a:t>&lt;script&gt; is literal slide text</a:t>'),'&lt;script&gt; is literal slide text');
+});
+
+function legacyHandler(endpoint,failure,factory) {
+  let handler;
+  const file=`apps/maturion-maturity-legacy/supabase/functions/${endpoint}/index.ts`;
+  const compiled=ts.transpileModule(fs.readFileSync(path.join(root,file),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText;
+  const sandbox={exports:{},Response,Request,URL,Error,crypto:require('node:crypto').webcrypto,console:{error(){},warn(){},log(){}},Deno:{env:{get:()=> 'invalid-fixture-configuration'},serve:fn=>{handler=fn;}}};
+  sandbox.require=name=>{
+    if(name.includes('supabase-js'))return {createClient:factory??(()=>{throw failure;})};
+    if(name.includes('/http/'))return {serve:fn=>{handler=fn;}};
+    if(name.includes('/xhr@'))return {};
+    throw new Error('Unexpected test import');
+  };
+  vm.runInNewContext(compiled,sandbox);assert.equal(typeof handler,'function');return handler;
+}
+for(const endpoint of ['test-data-sources-api','sync-data-source','relink-legacy-storage','requeue-pending-document'])test(`legacy ${endpoint} never returns thrown message/name/stack`,async()=>{
+  const failure=new Error('synthetic-private-database-path');failure.name='PrivateDriverFailure';failure.stack='PrivateDriverFailure at /private/server/file.ts:99';
+  const handler=legacyHandler(endpoint,failure);
+  const response=await handler(new Request(`https://fixture.invalid/${endpoint}`,{method:'POST',headers:{Authorization:'Bearer invalid-fixture'},body:'{}'}));
+  assert.equal(response.status,500);
+  const text=await response.text();
+  for(const diagnostic of [failure.message,failure.name,failure.stack])assert.equal(text.includes(diagnostic),false,text);
+});
+
+function photoHarness(decode=async()=>({width:4,height:2,close(){}})) {
+  const state=[],refs=[];let stateIndex=0,refIndex=0,cleanup;
+  const captured=[];
+  const canvas={width:0,height:0,getContext:()=>({drawImage(){}}),toDataURL:()=> 'data:image/png;base64,Zml4dHVyZQ=='};
+  const sandbox={exports:{},Blob,File,URL:{createObjectURL:()=> 'blob:https://fixture.invalid/untrusted-file'},document:{createElement:()=>canvas},createImageBitmap:decode,navigator:{userAgent:'fixture'}};
+  const hooks={useState:initial=>{const i=stateIndex++;if(!(i in state))state[i]=initial;return [state[i],v=>{state[i]=v;}];},useRef:initial=>{const i=refIndex++;return refs[i]??(refs[i]={current:initial});},useMemo:fn=>fn(),useEffect:fn=>{cleanup=fn();}};
+  function compile(file){const context={...sandbox,exports:{}};vm.runInNewContext(ts.transpileModule(fs.readFileSync(path.join(root,file),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX}}).outputText,context);return context.exports;}
+  sandbox.require=name=>{
+    if(name==='react')return hooks;
+    if(name==='react/jsx-runtime')return {jsx:(type,props)=>({type,props}),jsxs:(type,props)=>({type,props})};
+    if(name==='lucide-react')return {Image:()=>null,Camera:()=>null,X:()=>null};
+    if(name==='./photoPreview')return compile('modules/mat/frontend/src/components/evidence/photoPreview.ts');
+    throw new Error('Unexpected photo test import');
+  };
+  const component=compile('modules/mat/frontend/src/components/evidence/PhotoCapture.tsx');
+  function render(){stateIndex=refIndex=0;return component.PhotoCapture({onCapture:file=>captured.push(file)});}
+  function find(tree,type){if(!tree||typeof tree!=='object')return undefined;if(tree.type===type)return tree;for(const child of [tree.props?.children].flat(Infinity)){const found=find(child,type);if(found)return found;}}
+  return {captured,render,find,cleanup:()=>cleanup?.()};
+}
+test('photo selection rejects active formats instead of accepting the input accept hint',async()=>{
+  for(const type of ['image/svg+xml','text/html']){
+    const app=photoHarness();const tree=app.render();
+    await app.find(tree,'input').props.onChange({target:{files:[new File(['<svg onload="bad()"/>'],'photo.svg',{type})]}});
+    assert.equal(app.captured.length,0,type);
+    assert.equal(app.find(app.render(),'img'),undefined,type);
+    app.cleanup();
+  }
+});
+test('photo selection previews re-encoded pixels and preserves the original upload file',async()=>{
+  const app=photoHarness();const file=new File(['invalid-synthetic-png-bytes'],'photo.png',{type:'image/png'});
+  await app.find(app.render(),'input').props.onChange({target:{files:[file]}});
+  const preview=app.find(app.render(),'img');assert.ok(preview);
+  assert.match(preview.props.src,/^data:image\/png;base64,/);
+  assert.equal(app.captured[0],file);app.cleanup();
+});
+
+
+test('legacy sync errors retain controlled HTTP/error-code semantics without private text',async()=>{
+  for(const [message,status,code] of [['private permission exception',403,'SYNC_ACCESS_DENIED_403'],['private not found exception',404,'SYNC_RESOURCE_NOT_FOUND_404'],['private conflict exception',409,'SYNC_CONFLICT_409']]) {
+    const response=await legacyHandler('sync-data-source',new Error(message))(new Request('https://fixture.invalid',{method:'POST',body:'{}'}));
+    assert.equal(response.status,status);const body=await response.json();assert.equal(body.error_code,code);assert.equal(JSON.stringify(body).includes('private'),false);
+  }
+});
+test('legacy QA list preserves success and redacts SDK error objects',async()=>{
+  for(const error of [null,{message:'private driver path',stack:'private stack'}]) {
+    const client={from:()=>({select:async()=>({data:error?null:[],error})})};
+    const response=await legacyHandler('test-data-sources-api',null,()=>client)(new Request('https://fixture.invalid/test-data-sources-api'));
+    assert.equal(response.status,error?500:200);const body=await response.json();assert.equal(JSON.stringify(body).includes('private'),false);if(!error)assert.equal(body.count,0);
+  }
+});
+test('per-document relink failures retain an error code but never the caught exception',()=>{
+  const file='apps/maturion-maturity-legacy/supabase/functions/relink-legacy-storage/index.ts';
+  const ast=ts.createSourceFile(file,fs.readFileSync(path.join(root,file),'utf8'),ts.ScriptTarget.Latest,true);let caught;
+  function visit(node){if(ts.isCatchClause(node)&&node.block.getText(ast).includes("base.error_code = 'unknown'"))caught=node;ts.forEachChild(node,visit);}visit(ast);assert.ok(caught);
+  const sandbox={base:{},results:[],console:{error(){}}};
+  const source=`function fail(${caught.variableDeclaration.getText(ast)}) ${caught.block.getText(ast)}`;
+  vm.runInNewContext(ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText,sandbox);
+  sandbox.fail(new Error('private document stack'));assert.equal(sandbox.results[0].error_code,'unknown');assert.equal(JSON.stringify(sandbox.results).includes('private'),false);
+});
+test('oversized photo files cannot reach preview or upload callbacks',async()=>{
+  const app=photoHarness();const file=new File(['fixture'],'photo.png',{type:'image/png'});Object.defineProperty(file,'size',{value:50*1024*1024+1});
+  await app.find(app.render(),'input').props.onChange({target:{files:[file]}});assert.equal(app.captured.length,0);assert.equal(app.find(app.render(),'img'),undefined);app.cleanup();
+});
+
+
+test('slower photo decoding cannot replace a newer selection or upload stale data',async()=>{
+  let finish;
+  const app=photoHarness(file=>file.name==='first.png'?new Promise(resolve=>{finish=resolve;}):Promise.resolve({width:2,height:2,close(){}}));
+  const first=new File(['fixture'],'first.png',{type:'image/png'}),second=new File(['fixture'],'second.png',{type:'image/png'});
+  const pending=app.find(app.render(),'input').props.onChange({target:{files:[first]}});
+  await app.find(app.render(),'input').props.onChange({target:{files:[second]}});
+  finish({width:2,height:2,close(){}});await pending;assert.deepEqual(app.captured,[second]);app.cleanup();
+});
+test('unmounting or failed decoding cannot publish a pending or invalid photo',async()=>{
+  let finish;
+  const app=photoHarness(()=>new Promise(resolve=>{finish=resolve;}));
+  const pending=app.find(app.render(),'input').props.onChange({target:{files:[new File(['fixture'],'photo.png',{type:'image/png'})]}});
+  app.cleanup();finish({width:2,height:2,close(){}});await pending;assert.equal(app.captured.length,0);
+  const failed=photoHarness(async()=>{throw new Error('private local decoder diagnostic');});
+  await failed.find(failed.render(),'input').props.onChange({target:{files:[new File(['bad'],'photo.png',{type:'image/png'})]}});
+  assert.equal(failed.captured.length,0);assert.equal(failed.find(failed.render(),'img'),undefined);failed.cleanup();
+});

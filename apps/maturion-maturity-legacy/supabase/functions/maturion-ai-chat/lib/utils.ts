@@ -32,16 +32,14 @@ export function determineKnowledgeTier(context: string): 'INTERNAL_SECURE' | 'OR
   return 'ORGANIZATIONAL_CONTEXT';
 }
 
-// Function to sanitize and validate input
+// Encode untrusted input for HTML text, without deleting/recombining tokens.
+// This is not a URL validator: prompts are text data, never URL attributes.
 export function sanitizeInput(input: string): string {
   if (!input || typeof input !== 'string') return '';
-  
-  // Basic sanitization - remove potentially dangerous characters
-  return input
-    .replace(/[<>]/g, '') // Remove angle brackets
-    .replace(/javascript:/gi, '') // Remove javascript: protocol
-    .replace(/on\w+\s*=/gi, '') // Remove event handlers
-    .trim();
+  const entities: Record<string, string> = {
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+  };
+  return input.trim().replace(/[&<>"']/g, character => entities[character]);
 }
 
 // Function to validate MPS number

@@ -6,7 +6,8 @@
  * Mobile: uses <input capture="environment"> for native camera
  * Desktop: offers getUserMedia stream capture with file-input fallback
  */
-import { useRef, useState, useMemo } from 'react';
+import { useRef, useState, useMemo, useEffect } from 'react';
+import { createPhotoPreview } from './photoPreview';
 import { Image, Camera, X } from 'lucide-react';
 
 interface PhotoCaptureProps {
@@ -16,6 +17,8 @@ interface PhotoCaptureProps {
 export function PhotoCapture({ onCapture }: PhotoCaptureProps = {}) {
   const [preview, setPreview] = useState<string | null>(null);
   const [isCapturing, setIsCapturing] = useState(false);
+  const [previewError, setPreviewError] = useState<string | null>(null);
+  const selectionRef = useRef(0);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -27,15 +30,31 @@ export function PhotoCapture({ onCapture }: PhotoCaptureProps = {}) {
     []
   );
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  useEffect(() => () => {
+    selectionRef.current += 1;
+    streamRef.current?.getTracks().forEach(track => track.stop());
+  }, []);
+
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    const url = URL.createObjectURL(file);
-    setPreview(url);
-    onCapture?.(file);
+    const selection = ++selectionRef.current;
+    setPreview(null);
+    setPreviewError(null);
+    try {
+      const image = await createPhotoPreview(file);
+      if (selection !== selectionRef.current) return;
+      setPreview(image);
+      onCapture?.(file);
+    } catch {
+      if (selection === selectionRef.current) {
+        setPreviewError('Please select a valid JPEG, PNG or WebP photo up to 50 MB.');
+      }
+    }
   };
 
   const startDesktopCapture = async () => {
+    selectionRef.current += 1;
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
       streamRef.current = stream;
@@ -57,8 +76,7 @@ export function PhotoCapture({ onCapture }: PhotoCaptureProps = {}) {
     canvas.toBlob((blob) => {
       if (!blob) return;
       const file = new File([blob], `photo-${Date.now()}.jpg`, { type: 'image/jpeg' });
-      const url = URL.createObjectURL(blob);
-      setPreview(url);
+      setPreview(canvas.toDataURL('image/jpeg'));
       onCapture?.(file);
       stopStream();
     }, 'image/jpeg');
@@ -76,12 +94,14 @@ export function PhotoCapture({ onCapture }: PhotoCaptureProps = {}) {
       <input
         ref={fileInputRef}
         type="file"
-        accept="image/*"
+        accept="image/jpeg,image/png,image/webp"
         {...(isMobile && { capture: 'environment' as const })}
         onChange={handleFileChange}
         className="hidden"
         aria-label="Capture photo"
       />
+
+      {previewError && <p role="alert">{previewError}</p>}
 
       {!isCapturing ? (
         <div className="flex flex-col items-center gap-4">

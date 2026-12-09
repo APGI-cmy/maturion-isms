@@ -197,7 +197,8 @@ Deno.serve(async (req) => {
             if (dlErr) {
               base.status = 'found_but_failed'
               base.error_code = 'download_failed'
-              base.error = dlErr.message
+              console.error('Relink download failed', dlErr)
+              base.error = 'File download failed'
               results.push(base)
               continue
             }
@@ -207,7 +208,8 @@ Deno.serve(async (req) => {
             if (upErr) {
               base.status = 'found_but_failed'
               base.error_code = 'upload_failed'
-              base.error = upErr.message
+              console.error('Relink upload failed', upErr)
+              base.error = 'File upload failed'
               results.push(base)
               continue
             }
@@ -230,7 +232,8 @@ Deno.serve(async (req) => {
           if (updErr) {
             base.status = 'found_but_failed'
             base.error_code = 'db_update_failed'
-            base.error = updErr.message
+            console.error('Relink database update failed', updErr)
+            base.error = 'Document update failed'
             results.push(base)
             continue
           }
@@ -242,7 +245,8 @@ Deno.serve(async (req) => {
           } catch (pe: any) {
             base.processingTriggered = false
             base.error_code = 'processing_trigger_failed'
-            base.error = pe?.message
+            console.error('Relink processing trigger failed', pe)
+            base.error = 'Document processing could not be started'
           }
 
           base.status = 'found_and_relinked'
@@ -257,7 +261,8 @@ Deno.serve(async (req) => {
       } catch (e: any) {
         base.status = 'found_but_failed'
         base.error_code = 'unknown'
-        base.error = e?.message || String(e)
+        console.error('Relink document failed', e)
+        base.error = 'Document relink failed'
         results.push(base)
       }
     }
@@ -281,7 +286,7 @@ Deno.serve(async (req) => {
   } catch (error: any) {
     console.error('Relink legacy storage error:', error)
     return new Response(
-      JSON.stringify({ error: 'Internal server error', details: error?.message || String(error) }),
+      JSON.stringify({ error: 'Internal server error' }),
       { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
     )
   }

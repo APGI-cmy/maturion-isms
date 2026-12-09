@@ -10,6 +10,7 @@ This avoids PowerShell and uses pytest so it runs cross-platform.
 """
 import re
 import os
+from html.parser import HTMLParser
 
 
 ROOT = os.path.dirname(os.path.dirname(__file__))
@@ -48,14 +49,22 @@ def test_required_tids_present():
     assert not missing, f"Missing required data-testid values in index.html: {missing}"
 
 
+class InlineStylePolicy(HTMLParser):
+    """Inspect real HTML attributes; script text is not parsed as markup."""
+    def __init__(self):
+        super().__init__(convert_charrefs=False)
+        self.style_lines = []
+
+    def handle_starttag(self, _tag, attrs):
+        if any(name == 'style' for name, _value in attrs):
+            self.style_lines.append(self.getpos()[0])
+
+
 def test_no_inline_style_attributes():
-    html = load_index()
-    # detect style=" or style=' attribute usage in HTML
-    if re.search(r"style\s*=\s*\"", html) or re.search(r"style\s*=\s*\'", html):
-        # allow style occurrences inside <script> blocks (JS strings) but fail if attribute-like pattern outside scripts
-        # crude approach: remove script blocks then search again
-        stripped = re.sub(r"<script[\s\S]*?</script>", '', html, flags=re.IGNORECASE)
-        assert not re.search(r"style\s*=\s*\"|style\s*=\s*\'", stripped), "Found inline style attributes in index.html"
+    parser = InlineStylePolicy()
+    parser.feed(load_index())
+    parser.close()
+    assert not parser.style_lines, f"Found inline style attributes at lines: {parser.style_lines}"
 
 
 def test_required_function_names_exist():

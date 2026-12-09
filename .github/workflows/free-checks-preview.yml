@@ -60,6 +60,7 @@ jobs:
           python -m venv "$RUNNER_TEMP/gateway-security-tests"
           "$RUNNER_TEMP/gateway-security-tests/bin/python" -m pip install --only-binary=:all: pip==26.3 pytest==9.2.0 -r apps/mat-ai-gateway/requirements.txt
           "$RUNNER_TEMP/gateway-security-tests/bin/python" -m pytest apps/mat-ai-gateway/tests --tb=short -q
+          "$RUNNER_TEMP/gateway-security-tests/bin/python" -m pytest apps/pit/Legacy/tests/test_qa_shell.py apps/pit/Legacy/tests/test_html_style_policy.py --tb=short -q
       - name: Retain sanitized metadata reports
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
