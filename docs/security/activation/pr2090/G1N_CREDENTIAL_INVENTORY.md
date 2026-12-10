@@ -68,6 +68,17 @@ are not sufficient proof of issuer, permission or runtime binding.
 
 ## Open inventory obligations
 
+Later collection updates are additive: the
+[account-list supplement](g1n-inventory-app-lists-update.json) and
+[OAuth grant supplement](g1n-inventory-oauth-grants-update.json), with their
+[independent review binding](g1n-inventory-oauth-review-binding.json), retain the
+original evidence below. All eight current OAuth detail pages were inspected:
+six include repository control and two grant email access only. These are OAuth
+authorization scopes, not installed GitHub App permissions, current token use or
+runtime custody. Installed/authorized GitHub App grants and the current read
+PAT's full selection/permissions remain unverified. GitHub requires owner
+authentication before the blocked App settings views can be inspected.
+
 1. Confirm the read token's actual current grants/selection and reconcile the
    remaining fine-grained/classic PAT, OAuth and installed/authorized-App grants.
    Keep unrelated account metadata in the private evidence, not public Git.
