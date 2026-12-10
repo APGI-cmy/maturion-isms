@@ -1,0 +1,50 @@
+{
+  "status": "registration-settings-proposal-not-created",
+  "name": "APGI ISMS Formal Gate Publisher",
+  "owner": "APGI-cmy",
+  "homepage": "https://github.com/APGI-cmy/maturion-isms/pull/2090",
+  "public": false,
+  "permissions": {
+    "checks": "write"
+  },
+  "automatic_permission": "metadata:read",
+  "webhooks_enabled": false,
+  "oauth_user_authorization": false,
+  "selected_repository_ids": [
+    1108482416
+  ],
+  "app_id": null,
+  "installation_id": null,
+  "key_storage": {
+    "environment": "isms-formal-gate-publisher",
+    "secret_name": "FORMAL_GATE_APP_PRIVATE_KEY",
+    "deployment_branch_policy": {
+      "protected_branches": false,
+      "custom_branch_policies": true
+    },
+    "deployment_branch_rules": [
+      {
+        "name": "main",
+        "type": "branch"
+      }
+    ],
+    "initial_owner_review_required": true,
+    "private_key_in_repository_secrets": false
+  },
+  "publisher_implementation": "not-yet-implemented",
+  "publisher_mode": "probe",
+  "required_check_names": [
+    "merge-gate/verdict",
+    "governance/alignment",
+    "stop-and-fix/enforcement",
+    "agent-contract/authority-check"
+  ],
+  "probe_check_prefix": "formal-gate-probe/",
+  "workflow_token_permissions": {
+    "contents": "read",
+    "pull-requests": "read",
+    "actions": "read"
+  },
+  "fallback_to_actions_or_user_token": false,
+  "app_is_ruleset_bypass_actor": false
+}

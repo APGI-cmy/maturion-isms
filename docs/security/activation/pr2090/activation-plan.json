@@ -1,0 +1,106 @@
+{
+  "schema_version": 1,
+  "state": "prepared-not-activated",
+  "repository": "APGI-cmy/maturion-isms",
+  "pr": 2090,
+  "draft_only": true,
+  "activation_ready": false,
+  "live_writes_authorized": false,
+  "approved_design_record": "owner-design-decision.json",
+  "required_contexts": [
+    "merge-gate/verdict",
+    "governance/alignment",
+    "stop-and-fix/enforcement",
+    "agent-contract/authority-check"
+  ],
+  "current_source_app_id": 15368,
+  "proposed_source_app_id": null,
+  "preserve_billing": true,
+  "preserve_codeql": true,
+  "preserve_visibility": "public",
+  "owner_approvals": [
+    {
+      "id": "A1",
+      "status": "not-approved",
+      "action": "Dedicated publisher design, single-repository App grant and protected key storage; reuse only an independently verified equivalent publisher."
+    },
+    {
+      "id": "A2",
+      "status": "not-approved",
+      "action": "Controlled gate-only protected-base installation at the final reviewed SHA, including any narrowly scoped bootstrap merge exception and deployment interlocks."
+    },
+    {
+      "id": "A3",
+      "status": "not-approved",
+      "action": "Exact event policies and four required-check source bindings to the verified App ID, with publisher remaining in probe mode."
+    },
+    {
+      "id": "A4",
+      "status": "not-approved",
+      "action": "Promote the protected publisher from probe to enforcing authority after exact-head positive and adversarial hosted proof."
+    }
+  ],
+  "technical_prerequisites": [
+    {
+      "id": "E1",
+      "status": "open",
+      "action": "Implement and independently review the trusted publisher and startup/cancellation handling; the App profile is not a working publisher."
+    },
+    {
+      "id": "E2",
+      "status": "open",
+      "action": "Refresh Render/Vercel deployment controls and verify no application release can be triggered by bootstrap; metadata from9December is a planning reference only."
+    },
+    {
+      "id": "E3",
+      "status": "open",
+      "action": "Obtain current-head formal review or explicit scoped bootstrap disposition; design approval is not IAA acceptance or a chronology waiver."
+    },
+    {
+      "id": "E4",
+      "status": "open",
+      "action": "Resolve inherited narrative/label evidence shortcuts and current-PR/head/canonical binding gaps; forged or stale proof must fail before authority is promoted."
+    }
+  ],
+  "phases": [
+    "approve-publisher",
+    "implement-and-review-authority",
+    "provision-reviewed-publisher",
+    "control-deployments",
+    "approved-bootstrap-install",
+    "bind-required-source-while-probe",
+    "apply-deny-other-policy",
+    "apply-formal-policy",
+    "hosted-adversarial-proof",
+    "owner-promote-enforce"
+  ],
+  "negative_proofs": [
+    "wrong-app-same-name",
+    "head-workflow-replacement",
+    "head-or-base-race",
+    "missing-failed-skipped-review",
+    "cancelled-rerun-after-success",
+    "forged-or-stale-evidence",
+    "untrusted-key-access",
+    "probe-never-required-success",
+    "unrelated-target-event-stays-blocked",
+    "codeql-and-ruleset-unrelated-fields-unchanged",
+    "read-only-no-application-side-effects"
+  ],
+  "rollback": {
+    "retain_app_bound_requirements": true,
+    "restore_actions_source_id": false,
+    "keep_merges_blocked": true,
+    "deny_target_before_source_revert": true,
+    "never_restore_compromised_keys": true
+  },
+  "excluded": [
+    "PR2089-merge",
+    "PIT-commissioning",
+    "credential-retirement",
+    "repository-privacy-change",
+    "billing-change",
+    "CodeQL-change"
+  ],
+  "approval_is_not_self_attestation": true
+}
