@@ -7,10 +7,11 @@
   "authorizing_context": "The owner's explicit G1-R implementation instruction includes the gate-engine work described in the approved request. This bounded authoring appointment does not expand generic agent-contract authority or activate any role.",
   "existing_roles": {
     "supervision": ".github/agents/foreman-v2-agent.md",
+    "red_test_authoring": ".github/agents/qa-builder.md",
     "implementation": ".github/agents/integration-builder.md",
     "independent_review": ".github/agents/independent-assurance-agent.md"
   },
-  "contract_scope_caveat": "The static builder module write scope does not include .github/scripts. The specific gate-engine authoring scope below derives from this direct owner-approved task, not a claim that the static contract already grants it. No protected contract is edited.",
+  "contract_scope_caveat": "The static builder module write scopes do not include .github/scripts. The specific gate-engine authoring scope below derives from this direct owner-approved task, not a claim that the static contracts already grant it. QA-builder is limited to new tests/fixtures, integration-builder to implementation. No protected contract is edited.",
   "bounded_new_authoring_paths": [
     ".github/scripts/formal-g1r*.cjs",
     "docs/security/activation/pr2090/g1r*.json",
