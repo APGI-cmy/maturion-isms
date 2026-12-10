@@ -41,6 +41,8 @@ function expectedPlan(config){
 function makeFixture(edits={}){
   let actualSource=SOURCE,sourceWorkspace=ROOT;
   const old=coreFixture.makeFixture(),now=old.now,time=delta=>new Date(now+delta).toISOString(),keys={};
+  // Opt-in HTTP/JWT clock movement never changes existing signed evidence times.
+  let serverNow=now;const serverTime=delta=>new Date(serverNow+delta).toISOString();
   for(const name of ['root','provider','control','producer','iaa','health'])keys[name]=crypto.generateKeyPairSync('ed25519');
   const rsa_=sharedRsa(),files=old.files,registry=structuredClone(old.registry);
   registry.providerKey.publicKey=pub(keys.provider);registry.ownerControlKey.publicKey=pub(keys.control);
@@ -115,10 +117,11 @@ function makeFixture(edits={}){
   }
   buildGit();
   function oidc(index,changes={}){const run=runs[index],workflow=config.workflows[index],seconds=Math.floor(now/1000),claims={iss:'https://token.actions.githubusercontent.com',aud:boundAudience(config.identityAudience,{prNumber:subject.pr,headSha:HEAD,baseSha:actualSource,runId:run.id,attempt:run.run_attempt}),sub:'repo:'+REPOSITORY+':pull_request',iat:seconds-5,nbf:seconds-5,exp:seconds+300,jti:'g1n-oidc-source-'+index,repository:REPOSITORY,repository_id:String(REPOSITORY_ID),repository_owner_id:String(OWNER_ID),event_name:'pull_request_target',workflow_ref:REPOSITORY+'/'+workflow.path+'@refs/heads/main',workflow_sha:actualSource,run_id:String(run.id),run_attempt:String(run.run_attempt),...changes};const body=Buffer.from(JSON.stringify({alg:'RS256',kid:'g1n-test-oidc',typ:'JWT'})).toString('base64url')+'.'+Buffer.from(JSON.stringify(claims)).toString('base64url');return body+'.'+crypto.sign('RSA-SHA256',Buffer.from(body),rsa_.oidc.privateKey).toString('base64url');}
-  const response=(value,status=200,headers={})=>new Response(Buffer.isBuffer(value)||typeof value==='string'?value:canonical(value),{status,headers:{date:new Date(now).toUTCString(),'content-type':'application/json',...headers}});
+  const response=(value,status=200,headers={})=>new Response(Buffer.isBuffer(value)||typeof value==='string'?value:canonical(value),{status,headers:{date:new Date(serverNow).toUTCString(),'content-type':'application/json',...headers}});
   // HTTP adapter is added below; it never substitutes a verifier/custody Boolean.
   const f={old,now,time,config,selector,selectorBytes,registry,registryEnvelope,registryBytes,subject,plan,native,nativeDigest,inventory,inventoryBytes,inventoryRef,hosted,hostedProofBytes,hostedRef,providerState,checks,requests,writes,publishers,files,runs,jobs,codeqlRun,codeqlJobs,analyses,alerts,sign,oidc,response,buildGit,refreshEffective,
     privateKey:role=>pem(rsa_[role]),healthPrivateKey:()=>pem(keys.health),
+    advanceServerClock(milliseconds){assert.ok(Number.isSafeInteger(milliseconds)&&milliseconds>=0);serverNow+=milliseconds;},
     get bundle(){return bundle;},get bundleBytes(){return Buffer.from(canonical(bundle));},get control(){return control;},get controlBytes(){return Buffer.from(canonical(control));},
     setSemantic(value){semantic(value);ownerControl();},setControl(value,id_){return ownerControl(value,id_);},
     setPhase(value){native.rulesets[2]={id:config.rulesetIds.custody,source_type:'Repository',source:REPOSITORY,...structuredClone(value==='owner-window'?plan.custodyOwnerWindow:plan.custodyHeld)};refreshEffective();},
@@ -134,7 +137,7 @@ function makeFixture(edits={}){
     if(parts.length!==3)return null;
     let header,claims;try{header=JSON.parse(Buffer.from(parts[0],'base64url'));claims=JSON.parse(Buffer.from(parts[1],'base64url'));}catch{return null;}
     const role=Object.keys(apps).find(name=>config[name==='formal'?'formalApp':'assuranceApp'].id===Number(claims.iss));
-    if(!role||header.alg!=='RS256'||!crypto.verify('RSA-SHA256',Buffer.from(parts[0]+'.'+parts[1]),rsa_[role].publicKey,Buffer.from(parts[2],'base64url'))||claims.exp<=Math.floor(now/1000)||claims.iat>Math.floor(now/1000)+30)return null;
+    if(!role||header.alg!=='RS256'||!crypto.verify('RSA-SHA256',Buffer.from(parts[0]+'.'+parts[1]),rsa_[role].publicKey,Buffer.from(parts[2],'base64url'))||claims.exp<=Math.floor(serverNow/1000)||claims.iat>Math.floor(serverNow/1000)+30)return null;
     return role;
   }
   async function fetchImpl(input,options={}){
@@ -144,7 +147,7 @@ function makeFixture(edits={}){
     if(url.origin===config.core.providerOrigin){
       assert.equal(method,'GET');assert.equal(url.pathname,config.core.providerPath);assert.equal(Object.keys(options.headers||{}).some(name=>name.toLowerCase()==='authorization'),false);
       if(failures.provider||!providerState.available)return response({unavailable:true},503);
-      const payload={subjectDigest:providerState.subjectDigest,controlDigest:providerState.coreControlDigest,inspectionNonce:url.searchParams.get('nonce'),ledgerId:config.core.ledgerId,stateStoreId:config.core.stateStoreId,sequence:providerState.sequence,currentVerdictDigest:providerState.verdictDigest,status:providerState.status,revokedFingerprints:providerState.revokedFingerprints,issuedAt:time(0),expiresAt:time(10000)};
+      const payload={subjectDigest:providerState.subjectDigest,controlDigest:providerState.coreControlDigest,inspectionNonce:url.searchParams.get('nonce'),ledgerId:config.core.ledgerId,stateStoreId:config.core.stateStoreId,sequence:providerState.sequence,currentVerdictDigest:providerState.verdictDigest,status:providerState.status,revokedFingerprints:providerState.revokedFingerprints,issuedAt:serverTime(0),expiresAt:serverTime(10000)};
       if(edits.checkpoint)edits.checkpoint(payload,f);return response(sign('g1r','checkpoint',payload,'provider'));
     }
     if(url.origin===config.healthOrigin){
