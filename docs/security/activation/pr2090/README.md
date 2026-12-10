@@ -1,15 +1,23 @@
 # PR2090 safe activation plan — 10 December 2026
 
-**Status: independently reviewed engineering checkpoint; enforcement remains incomplete and activation is not authorised or ready.**
+**Status: approved G2 implementation candidate independently reviewed. Merge and activation remain held.**
 
-**New design proposal:** [G2 supervised admission and native release](enforcement-design.md)
-separates immutable App assessment from native independent review and owner-controlled
-merging. It explicitly changes expiry/rerun semantics; it is not approved or implemented.
-Its [independent design review](enforcement-design-review-summary.json) passed 77 model tests
-and 43 adversarial probes. This is a conditional design review, not hosted or formal IAA acceptance.
-[G2 approval wording](enforcement-design-approval.md) grants design/implementation only,
-not any live action. Until G2 and later separately scoped decisions are approved,
-the existing probe-only runtime and all holds below remain in force.
+**Current G2 implementation:** [owner decision](owner-g2-decision.json),
+[implementation checkpoint](G2_IMPLEMENTATION.md) and
+[remaining exact approvals](G2_APPROVAL_PACKAGE.md). The supervised lifecycle is
+approved for implementation/review only. The new closed-commissioning engine and
+read-only release guard require separate A1/G1/A2/A3/A4 before any live operation.
+[Independent implementation/integration review](g2-implementation-review-summary.json)
+found no remaining blocking candidate finding: 582 local tests, 46 additional security
+probes and 13 default-integration probes pass. These are fixture/source reviews,
+not hosted acceptance or formal IAA.
+The new G2 App proposal adds Contents/Issues **read** only; those scopes are not
+granted. Actual host, reviewer identities and native control proofs remain absent.
+
+The earlier probe-plan material below remains historical preparation. Its old
+`enforce` switch remains disabled; new G2 commissioning is a separately gated
+implementation, not a toggle or a live setting change. The earlier continuous
+expiry/latest-rerun contract is not claimed.
 
 The earlier separate plan review found no remaining blocking preparation defect. Its
 [summary](review-summary.json) records 50 plan tests, 94 independent negative probes

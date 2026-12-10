@@ -1,0 +1,28 @@
+{
+  "record_type": "direct-owner-g2-design-decision",
+  "date_local": "2026-12-10",
+  "timezone": "Africa/Johannesburg",
+  "source": "direct user instruction in this chat",
+  "quote": "I approve G2\u2019s supervised lifecycle for implementation and independent review only. Please proceed. Keep ISMS public, leave billing and CodeQL settings unchanged, and do not merge or activate yet.",
+  "design_id": "PR2090-G2-SUPERVISED-ADMISSION-v1",
+  "reviewed_design_commit": "d7082a3ec59dad9c1321fd70dc711fa732df31ed",
+  "approved_scope": [
+    "supervised lifecycle implementation",
+    "independent source review"
+  ],
+  "not_authorized": [
+    "merge",
+    "activation",
+    "App-or-collaborator-access-grant",
+    "keys-or-host-provisioning",
+    "live-ruleset-or-event-policy-application",
+    "production-deployment",
+    "billing-change",
+    "CodeQL-change",
+    "privacy-change",
+    "PR2089-merge",
+    "historical-chronology-waiver"
+  ],
+  "formal_assurance_token": false,
+  "live_authority": false
+}

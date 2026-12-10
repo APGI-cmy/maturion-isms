@@ -1,3 +1,7 @@
+> Current status: the owner approved G2 implementation and independent review on 10 December.
+> [Decision](owner-g2-decision.json); [implementation checkpoint](G2_IMPLEMENTATION.md).
+> The following original design/wording remains historical context, not a new approval request.
+
 # Exact approval preparation for G2
 
 **Unapproved draft. Only G2 design is ready to consider after independent review.**

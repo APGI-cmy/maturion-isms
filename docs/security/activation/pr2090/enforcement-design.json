@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "design_id": "PR2090-G2-SUPERVISED-ADMISSION-v1",
-  "status": "proposal-not-approved-not-implemented",
+  "status": "owner-approved-for-implementation-not-activated",
   "repository": "APGI-cmy/maturion-isms",
   "repository_id": 1108482416,
   "owner_user_id": 253484265,
@@ -17,8 +17,9 @@
   "activation_ready": false,
   "merge_authorized": false,
   "g2_decision": {
-    "status": "not-approved",
-    "scope": "Adopt the supervised immutable-admission/native-release contract for implementation and independent review only; no access, merge or activation grant."
+    "status": "approved-implementation-only",
+    "scope": "Adopt the supervised immutable-admission/native-release contract for implementation and independent review only; no access, merge or activation grant.",
+    "decision_record": "owner-g2-decision.json"
   },
   "contract": {
     "evidence_age_at_admission_seconds": 86400,

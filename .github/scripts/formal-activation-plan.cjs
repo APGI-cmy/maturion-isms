@@ -21,6 +21,7 @@ function load(directory=DIRECTORY){
 function validate(bundle){
   const {decision,baseline,policies,publisher,plan}=bundle;const errors=[];
   const requireValue=(ok,message)=>{if(!ok)errors.push(message);};
+  requireValue(plan.g2_owner_decision_record==='owner-g2-decision.json'&&plan.g2_implementation_profile==='g2-implementation-profile.json'&&plan.current_approval_package==='G2_APPROVAL_PACKAGE.md','Current G2 decision, access profile and live approval package must remain explicit');
   requireValue(plan.repository==='APGI-cmy/maturion-isms'&&plan.pr===2090,'Wrong repository or PR');
   requireValue(plan.state==='prepared-not-activated'&&plan.draft_only===true&&plan.activation_ready===false&&plan.live_writes_authorized===false,'Preparation must not grant live authority');
   requireValue(plan.preserve_visibility==='public'&&plan.preserve_billing===true&&plan.preserve_codeql===true,'Visibility, billing and CodeQL must be preserved');
@@ -42,7 +43,7 @@ function validate(bundle){
   requireValue(publisher.probe_scope==='single-prospective-canary'&&publisher.probe_pr_number===null,'Only one separately selected prospective canary may be commissioned; no repository-wide rollout is approved');
   requireValue(publisher.key_storage.kind==='isolated-owner-managed-secret-store'&&publisher.key_storage.hosting_target===null&&publisher.key_storage.private_key_in_repository_secrets===false&&publisher.key_storage.initial_owner_review_required===true,'External protected hosting/key storage remains unprovisioned and owner-reviewed');
   requireValue(publisher.key_storage.actions_key_access===false&&publisher.key_storage.secret_name==='FORMAL_GATE_APP_PRIVATE_KEY'&&publisher.key_storage.webhook_secret_name==='FORMAL_GATE_WEBHOOK_SECRET','No Actions job may access the App or webhook keys');
-  requireValue(publisher.enforcement_status==='unavailable-new-reviewed-implementation-required','Enforcing implementation is absent; approval or local proof cannot enable it');
+  requireValue(publisher.enforcement_status==='unavailable-new-reviewed-implementation-required','Legacy probe enforcement remains disabled; the separate G2 implementation requires actual grants and native commissioning');
   requireValue(equal(publisher.workflow_token_permissions,{contents:'read','pull-requests':'read',actions:'read',issues:'read'}),'Workflow token must remain read-only; issue access only corroborates canonical provenance');
   requireValue(equal(publisher.source_identity_job_permissions,{contents:'read','id-token':'write'})&&publisher.source_identity_job==='formal-source/identity','Only the protected source-identity job may mint the narrowly scoped OIDC proof');
   requireValue(equal(publisher.source_identity_claims,['repository_id','repository_owner_id','run_id','run_attempt','event_name','workflow_ref','workflow_sha'])&&publisher.source_identity_audience===null&&publisher.public_workflow_variable==='FORMAL_GATE_BROKER_URL','OIDC source proof and unresolved broker audience must remain explicit');

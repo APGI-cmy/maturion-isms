@@ -1,0 +1,315 @@
+{
+  "record_type": "read-only-partial-G2-credential-authority-inventory",
+  "checked_at_utc": "2026-12-10T09:31:26.902982+00:00",
+  "repository_id": 1108482416,
+  "owner_type": "User",
+  "visibility": "public",
+  "allow_auto_merge": true,
+  "collaborators": [
+    {
+      "id": 247353184,
+      "login": "JohanRas788",
+      "role": "write",
+      "permissions": {
+        "admin": false,
+        "maintain": false,
+        "push": true,
+        "triage": true,
+        "pull": true
+      }
+    },
+    {
+      "id": 253484265,
+      "login": "APGI-cmy",
+      "role": "admin",
+      "permissions": {
+        "admin": true,
+        "maintain": true,
+        "push": true,
+        "triage": true,
+        "pull": true
+      }
+    }
+  ],
+  "deploy_key_metadata": [],
+  "workflow_token_defaults": {
+    "default_workflow_permissions": "write",
+    "can_approve_pull_request_reviews": true
+  },
+  "repository_secret_names": [
+    "AIMC_BASE_URL",
+    "APGI_CROSS_REPO_READ_TOKEN",
+    "ISMS_VERCEL_AUTOMATION_BYPASS_SECRET",
+    "ISMS_VERCEL_ORG_ID",
+    "ISMS_VERCEL_PROJECT_ID",
+    "ISMS_VERCEL_TOKEN",
+    "LIVENESS_TEST_EMAIL",
+    "LIVENESS_TEST_PASSWORD",
+    "MATURION_BOT_TOKEN",
+    "MAT_E2E_REFRESH_TOKEN",
+    "MAT_E2E_TEST_TOKEN",
+    "MCP_TOKEN",
+    "MMM_PREVIEW_URL",
+    "MMM_TEST_ADMIN_EMAIL",
+    "MMM_TEST_ADMIN_PASSWORD",
+    "MMM_TEST_ADMIN_USER_ID",
+    "MMM_TEST_ORGANISATION_ID",
+    "MMM_VERCEL_AUTOMATION_BYPASS_SECRET",
+    "MMM_VERCEL_ORG_ID",
+    "MMM_VERCEL_PROJECT_ID",
+    "MMM_VERCEL_TOKEN",
+    "OPENAI_API_KEY",
+    "PIT_TEST_PROJECT_MANAGER_EMAIL",
+    "PIT_TEST_PROJECT_MANAGER_PASSWORD",
+    "PIT_VERCEL_AUTOMATION_BYPASS_SECRET",
+    "PIT_VERCEL_ORG_ID",
+    "PIT_VERCEL_PROJECT_ID",
+    "PIT_VERCEL_TOKEN",
+    "RENDER_API_KEY",
+    "RENDER_SERVICE_ID",
+    "RENDER_SERVICE_ID_STAGING",
+    "RENDER_SERVICE_URL",
+    "RENDER_SERVICE_URL_STAGING",
+    "SUPABASE_ACCESS_TOKEN",
+    "SUPABASE_DB_URL",
+    "SUPABASE_PROJECT_REF",
+    "SUPABASE_SERVICE_ROLE_KEY",
+    "VERCEL_AUTOMATION_BYPASS_SECRET",
+    "VERCEL_ORG_ID",
+    "VERCEL_PROJECT_ID",
+    "VERCEL_TEAM_ID",
+    "VERCEL_TOKEN",
+    "VITE_API_BASE_URL",
+    "VITE_LIVE_DEPLOYMENT_URL",
+    "VITE_SUPABASE_ANON_KEY",
+    "VITE_SUPABASE_URL"
+  ],
+  "repository_secret_count": 46,
+  "workflow_source_references": [
+    {
+      "path": ".github/workflows/deploy-isms-portal-vercel.yml",
+      "secret_reference_names": [
+        "ISMS_VERCEL_AUTOMATION_BYPASS_SECRET",
+        "ISMS_VERCEL_ORG_ID",
+        "ISMS_VERCEL_PROJECT_ID",
+        "ISMS_VERCEL_TOKEN"
+      ],
+      "owner_token_provenance": "unknown-from-source-names",
+      "declares_contents_write": false,
+      "potential_merge_command": false
+    },
+    {
+      "path": ".github/workflows/deploy-mcp-render-staging.yml",
+      "secret_reference_names": [
+        "RENDER_API_KEY",
+        "RENDER_SERVICE_ID_STAGING"
+      ],
+      "owner_token_provenance": "unknown-from-source-names",
+      "declares_contents_write": false,
+      "potential_merge_command": false
+    },
+    {
+      "path": ".github/workflows/deploy-mmm-ai-gateway.yml",
+      "secret_reference_names": [
+        "LIVENESS_TEST_EMAIL",
+        "LIVENESS_TEST_PASSWORD",
+        "RENDER_API_KEY",
+        "RENDER_SERVICE_ID",
+        "RENDER_SERVICE_ID_STAGING",
+        "RENDER_SERVICE_URL",
+        "RENDER_SERVICE_URL_STAGING",
+        "SUPABASE_SERVICE_ROLE_KEY",
+        "VITE_LIVE_DEPLOYMENT_URL",
+        "VITE_SUPABASE_ANON_KEY",
+        "VITE_SUPABASE_URL"
+      ],
+      "owner_token_provenance": "unknown-from-source-names",
+      "declares_contents_write": false,
+      "potential_merge_command": false
+    },
+    {
+      "path": ".github/workflows/deploy-mmm-edge-functions.yml",
+      "secret_reference_names": [
+        "MATURION_BOT_TOKEN",
+        "SUPABASE_ACCESS_TOKEN",
+        "SUPABASE_PROJECT_REF"
+      ],
+      "owner_token_provenance": "unknown-from-source-names",
+      "declares_contents_write": false,
+      "potential_merge_command": false
+    },
+    {
+      "path": ".github/workflows/deploy-mmm-supabase-migrations.yml",
+      "secret_reference_names": [
+        "SUPABASE_ACCESS_TOKEN",
+        "SUPABASE_PROJECT_REF"
+      ],
+      "owner_token_provenance": "unknown-from-source-names",
+      "declares_contents_write": false,
+      "potential_merge_command": false
+    },
+    {
+      "path": ".github/workflows/deploy-mmm-vercel.yml",
+      "secret_reference_names": [
+        "MMM_VERCEL_AUTOMATION_BYPASS_SECRET",
+        "MMM_VERCEL_ORG_ID",
+        "MMM_VERCEL_PROJECT_ID",
+        "MMM_VERCEL_TOKEN",
+        "VITE_API_BASE_URL",
+        "VITE_SUPABASE_ANON_KEY",
+        "VITE_SUPABASE_URL"
+      ],
+      "owner_token_provenance": "unknown-from-source-names",
+      "declares_contents_write": false,
+      "potential_merge_command": false
+    },
+    {
+      "path": ".github/workflows/deploy-pit-vercel.yml",
+      "secret_reference_names": [
+        "PIT_VERCEL_AUTOMATION_BYPASS_SECRET",
+        "PIT_VERCEL_ORG_ID",
+        "PIT_VERCEL_PROJECT_ID",
+        "PIT_VERCEL_TOKEN"
+      ],
+      "owner_token_provenance": "unknown-from-source-names",
+      "declares_contents_write": false,
+      "potential_merge_command": false
+    },
+    {
+      "path": ".github/workflows/governance-ripple-sync.yml",
+      "secret_reference_names": [
+        "MATURION_BOT_TOKEN"
+      ],
+      "owner_token_provenance": "unknown-from-source-names",
+      "declares_contents_write": true,
+      "potential_merge_command": false
+    },
+    {
+      "path": ".github/workflows/layer-up-dispatch.yml",
+      "secret_reference_names": [
+        "MATURION_BOT_TOKEN"
+      ],
+      "owner_token_provenance": "unknown-from-source-names",
+      "declares_contents_write": false,
+      "potential_merge_command": false
+    },
+    {
+      "path": ".github/workflows/layer-up-trigger.yml",
+      "secret_reference_names": [
+        "MATURION_BOT_TOKEN"
+      ],
+      "owner_token_provenance": "unknown-from-source-names",
+      "declares_contents_write": false,
+      "potential_merge_command": false
+    },
+    {
+      "path": ".github/workflows/liveness.yml",
+      "secret_reference_names": [
+        "AI_CHAT_URL",
+        "AI_DOC_PARSER_URL",
+        "AI_GATEWAY_URL",
+        "AI_REPORT_URL",
+        "AI_SCORING_URL",
+        "LIVENESS_TEST_EMAIL",
+        "LIVENESS_TEST_PASSWORD"
+      ],
+      "owner_token_provenance": "unknown-from-source-names",
+      "declares_contents_write": false,
+      "potential_merge_command": false
+    },
+    {
+      "path": ".github/workflows/maturion-bot-writer.yml",
+      "secret_reference_names": [
+        "MATURION_BOT_TOKEN"
+      ],
+      "owner_token_provenance": "unknown-from-source-names",
+      "declares_contents_write": true,
+      "potential_merge_command": false
+    },
+    {
+      "path": ".github/workflows/mmm-descriptor-live-closure.yml",
+      "secret_reference_names": [
+        "MMM_PREVIEW_URL",
+        "MMM_TEST_ADMIN_EMAIL",
+        "MMM_TEST_ADMIN_PASSWORD",
+        "MMM_VERCEL_AUTOMATION_BYPASS_SECRET"
+      ],
+      "owner_token_provenance": "unknown-from-source-names",
+      "declares_contents_write": false,
+      "potential_merge_command": false
+    },
+    {
+      "path": ".github/workflows/mmm-live-dashboard-diagnosis.yml",
+      "secret_reference_names": [
+        "GITHUB_TOKEN",
+        "MMM_PREVIEW_URL",
+        "MMM_TEST_ADMIN_EMAIL",
+        "MMM_TEST_ADMIN_PASSWORD",
+        "MMM_TEST_ADMIN_USER_ID",
+        "MMM_TEST_ORGANISATION_ID",
+        "MMM_VERCEL_AUTOMATION_BYPASS_SECRET",
+        "SUPABASE_ACCESS_TOKEN",
+        "SUPABASE_PROJECT_REF"
+      ],
+      "owner_token_provenance": "unknown-from-source-names",
+      "declares_contents_write": false,
+      "potential_merge_command": false
+    },
+    {
+      "path": ".github/workflows/qa-policy-source-hold.yml",
+      "secret_reference_names": [
+        "canonical_reader"
+      ],
+      "owner_token_provenance": "unknown-from-source-names",
+      "declares_contents_write": false,
+      "potential_merge_command": false
+    },
+    {
+      "path": ".github/workflows/ripple-integration.yml",
+      "secret_reference_names": [
+        "MATURION_BOT_TOKEN"
+      ],
+      "owner_token_provenance": "unknown-from-source-names",
+      "declares_contents_write": true,
+      "potential_merge_command": true
+    },
+    {
+      "path": ".github/workflows/update-liveness.yml",
+      "secret_reference_names": [
+        "GITHUB_TOKEN",
+        "MATURION_BOT_TOKEN"
+      ],
+      "owner_token_provenance": "unknown-from-source-names",
+      "declares_contents_write": true,
+      "potential_merge_command": true
+    },
+    {
+      "path": ".github/workflows/verify-supabase-readonly.yml",
+      "secret_reference_names": [
+        "SUPABASE_ACCESS_TOKEN",
+        "SUPABASE_PROJECT_REF"
+      ],
+      "owner_token_provenance": "unknown-from-source-names",
+      "declares_contents_write": false,
+      "potential_merge_command": false
+    }
+  ],
+  "connected_connector_installation": {
+    "installation_id": 103045644,
+    "repository_selection": "all",
+    "account_id": 253484265,
+    "scope": "Only the connected Codex connector installation was listed; not all installed Apps or token grants."
+  },
+  "complete": false,
+  "credential_isolation_verified": false,
+  "unattended_owner_paths_quarantined": false,
+  "blocking_unknowns": [
+    "Actual owner PAT/OAuth token issuers/scopes/holders cannot be determined from secret names or workflow source.",
+    "Complete installed-App Administration and main-write/merge authority inventory is not available through the connected installation listing.",
+    "No independent IAA is selected; account diversity is not proof of human independence.",
+    "Existing unattended workflows/keys must be reviewed by owner against actual issuer/credential inventory before any native release window."
+  ],
+  "secrets_or_values_exported": false,
+  "settings_or_grants_changed": false,
+  "live_authority": false
+}

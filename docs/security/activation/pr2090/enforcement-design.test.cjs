@@ -7,9 +7,9 @@ const design=require('./enforcement-design.cjs');
 const oldPlan=require('../../../../.github/scripts/formal-activation-plan.cjs');
 const HEAD='a'.repeat(40),BASE='b'.repeat(40),T=Date.parse('2026-12-10T10:00:00Z');
 function fixture(){return {now:T,pr:{number:2100,headSha:HEAD,baseSha:BASE,authorId:100,lastPusherId:100,unattributedAutomation:false},certificate:{repositoryId:1108482416,prNumber:2100,headSha:HEAD,baseSha:BASE,epoch:BASE,appId:77777777,admittedAt:T-60000,reviewSubmittedAt:T-120000,evidenceExpiresAt:T+3600000,assessmentSucceeded:true,sourceVerified:true,iaaId:200,producerIds:[100]},native:{state:'APPROVED',aggregateDecision:'APPROVED',codeownerId:200,reviewHeadSha:HEAD,eligible:true,codeownersValid:true,hasBlockingReviews:false,approvalCount:1},controls:{epoch:BASE,appId:77777777,overlayHasNoBypass:true,fourAppChecksRequired:true,baselinePreserved:true,nativeCustody:'owner-pr-window',allowAutoMerge:false,pendingAutoMergeIntents:false,knownCounterevidence:false,identityOrPolicyDrift:false,freshAuthenticatedBrief:true,currentCodeqlPass:true,unresolvedDiagnosticOutcomes:false,controlPlaneInventoryVerified:true,unattendedOwnerCredentialPathsDisabled:true},operator:{id:253484265,manual:true,exactHeadConditionalMerge:true,noConcurrentOwnerOperations:true}};}
-test('design is consistent but neither approved nor activation ready',()=>{const d=design.read();assert.deepEqual(design.validate(d),[]);assert.equal(d.activation_ready,false);assert.equal(d.strict_original_contract.satisfied_by_this_design,false);});
+test('approved implementation design is consistent but never grants activation',()=>{const d=design.read();assert.deepEqual(design.validate(d),[]);assert.equal(d.activation_ready,false);assert.equal(d.strict_original_contract.satisfied_by_this_design,false);});
 for(const [name,mutate] of [
-  ['fake design approval',d=>d.g2_decision.status='approved'],
+  ['implementation approval recast as activation',d=>d.g2_decision.status='approved-for-activation'],
   ['live activation',d=>d.live_authority=true],
   ['privacy change',d=>d.preserve.visibility='private'],
   ['billing change',d=>d.preserve.billing=false],

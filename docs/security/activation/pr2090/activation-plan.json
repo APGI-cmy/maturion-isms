@@ -22,7 +22,7 @@
     {
       "id": "A1",
       "status": "not-approved",
-      "action": "Exact external publisher profile: one selected ISMS repository, Checks write, Actions/PR read, five signed webhook subscriptions, isolated hosting/state/secret store and reviewed authority-policy issuer identities. No grant or hosting provision yet."
+      "action": "Approve exact G2 access/host profile: single ISMS repo; Checks write, Actions/PR/Contents/Issues read plus Metadata read; separate read-only scanning guard credential; actual host/IDs/keys/ACL and issuer identity selection remain unresolved. No grant is made by G2."
     },
     {
       "id": "G1",
@@ -49,7 +49,7 @@
     {
       "id": "E1",
       "status": "open",
-      "action": "Independently review the external probe broker implementation; enforcing publication is deliberately unavailable until native cancellation/notification-gap safety is resolved and hosted proof exists. Local code is not a deployed publisher."
+      "action": "New G2 admission, shared native/control verifier, closed-commissioning host and authenticated read-only release guard are implemented candidates. Complete independent review and actual A1/G1/A2/A3 provisioning/hosted proof before any live publication; legacy probe enforce remains unavailable."
     },
     {
       "id": "E2",
@@ -108,5 +108,9 @@
     "billing-change",
     "CodeQL-change"
   ],
-  "approval_is_not_self_attestation": true
+  "approval_is_not_self_attestation": true,
+  "g2_owner_decision_record": "owner-g2-decision.json",
+  "g2_implementation_profile": "g2-implementation-profile.json",
+  "current_approval_package": "G2_APPROVAL_PACKAGE.md",
+  "legacy_probe_phases_note": "The phases below describe the earlier probe plan, not an executable G2 activation. Current G2 uses closed native custody commissioning and separate supervised release as recorded in G2_IMPLEMENTATION.md."
 }

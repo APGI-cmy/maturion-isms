@@ -9,6 +9,7 @@ test('the completed preparation is consistent but does not authorise activation'
   const bundle=pristine();assert.deepEqual(plan.validate(bundle),[]);assert.equal(bundle.plan.activation_ready,false);
 });
 const mutations=[
+  ['G2 record omitted',b=>delete b.plan.g2_owner_decision_record],
   ['broader exception',b=>b.decision.approved_scope.push('merge')],
   ['design approval recast as merge authority',b=>b.decision.not_authorized=b.decision.not_authorized.filter(x=>x!=='merge')],
   ['live application claim',b=>b.plan.live_writes_authorized=true],
