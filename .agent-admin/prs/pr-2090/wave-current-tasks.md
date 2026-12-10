@@ -1,4 +1,41 @@
-# PR2090 current task — G1-R implementation preparation
+# PR2090 active task — G1-N native rejection/release and credential inventory
+
+Active work item: PR2090-G1N-20261210. Starting head:
+`baa94f37813b8fde5b77d80c77d81e1b7d826cbf`. Parent remains PR2090.
+The root relayed the owner's new instruction to finish native rejection/release
+integration and credential inventory with independent review. Exact owner decision
+and bounded path appointment are root-owned records; no live action is approved.
+Only APGI-cmy/existing AI roles; public, billing and CodeQL unchanged; no merge,
+activation, real App/key/token/host creation, and A1a stays deferred.
+
+Architecture/API/wire/native/state/QA contract:
+`g1n/architecture.md`. New phase scope is additive real prospective G1-N App
+publication and read-only release briefing, preserving G1-R/G2 modules. Exactly
+three existing protected workflow sources may route structurally inapplicable
+User-review checks through a protected-base-file selector; default legacy behavior
+is preserved, genuine mechanical checks are not waived.
+
+Qualifying tasks: G1N-EVIDENCE-CONTROLS; G1N-TWO-PUBLISHERS-JOURNAL;
+G1N-SOURCE-ROUTER; G1N-HEALTH-GUARD; G1N-INVENTORY; G1N-INDEPENDENT-REVIEW.
+All are gate-control/security work. Required evidence: canonical prebrief before
+QA/build, real signature/JWT/OIDC/HTTP/native/CodeQL tests RED then GREEN,
+separate producer and non-producing source/integration reviews, immutable source
+hashes and exact future final-G1/access/commissioning approval requests.
+
+Root owns actual read-only credential collection. It found unresolved issuer/
+scope/custody for MATURION_BOT_TOKEN and agent secret
+COPILOT_MCP_GITHUB_PERSONAL_ACCESS_TOKEN, broad owner OAuth, writer defaults and
+unattended merge paths. Full inventory/isolation/quarantine are NOT complete;
+unknown metadata must remain explicit holds. Candidate flags never prove them.
+
+New native protocol is owner-supervised with asynchronous failure observation;
+native B failure blocks, unavailable B/provider/API means no guard eligibility and
+owner closes custody. Zero-delay unseen revocation and automatic native TTL are
+not claimed. Exact changed contract needs final G1 approval before activation.
+
+## Historical G1-R preparation phase (preserved)
+
+# PR2090 previous task — G1-R implementation preparation
 
 Work item: PR2090-G1R-20261210. Parent: existing PR2090 safe-activation job.
 Starting reviewed head: `cd00c379ded1c1cf11a5580ad3ed56a14162a507`.
