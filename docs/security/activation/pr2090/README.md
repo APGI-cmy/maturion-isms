@@ -4,12 +4,18 @@
 authority inventory and operational acceptance remain incomplete. No merge or
 activation is approved.**
 
-The [current source-review checkpoint](g1n-final-readiness.json) binds843 passing
-local tests,17-file lint/syntax, both full independent reviews and their separate
+The [current source-review checkpoint](g1n-final-readiness.json) binds 843 passing
+local tests, 17-file lint/syntax, both full independent reviews and their separate
 QA portability applicability checks. Source review is not hosted commissioning
 or formal/native IAA. Actual final-head Ubuntu CI and uploaded CodeQL analyses
 are verified separately after draft publication; older scan results cannot be
 reused for this candidate.
+
+The same checkpoint records the independently reviewed wave-record consolidation:
+the original G1R declaration remains an exact prefix and the full G1N transcript,
+all amendments and original Git chronology remain preserved in the single
+canonical carrier. The current layout repair does not backdate pre-build approval,
+waive a gate or change executable code. Actual post-repair CI remains required.
 
 The [G1-N implementation](G1N_IMPLEMENTATION.md) adds the prospective two-App
 publisher, independent failure check, read-only release guard and protected-source

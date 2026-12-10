@@ -83,6 +83,20 @@
     "Actual published Ubuntu CI and CodeQL analyses must match the final head/base/merge; old candidate results cannot be reused."
   ],
   "approval_document": "G1N_APPROVALS.md",
+  "evidence_layout_repair": {
+    "reviewed_commit": "849456f9",
+    "canonical_carrier": ".agent-admin/assurance/iaa-wave-record-pr2090-g1r-20261210.md",
+    "canonical_lf_sha256": "f64b453bc3693427711600692090165e9016a31a1cd4939f83fa2ab7cdcd5e7f",
+    "author_report": "g1n-source-review-20261210/wave-record-consolidation-20261210/evidence-layout-repair-review.json",
+    "author_report_sha256": "e1cd51a46f8a4e8492da350a5a7262768ec03815224eac3e9e37d39da33065cb",
+    "independent_review": "g1n-integration-review-20261210/governance-layout-849456f9/independent-layout-applicability-849456f9.json",
+    "independent_review_sha256": "e8f5ce0135bee44092d58e9fa2f880b09cfebeb7200da6b42e1b658b6e8649f3",
+    "original_G1R_prefix_and_G1N_transcript_preserved": true,
+    "retrospective_prebuild_or_waiver_claimed": false,
+    "source_QA_routing_or_gate_changed": false,
+    "local_added_carrier_count": 1,
+    "actual_postrepair_CI_required": true
+  },
   "preservation": {
     "old_G1R_publisher_release_guard_agent_canon_CodeQL_sources_changed_by_G1N": false,
     "authorized_workflow_router_commands_changed": 7,
