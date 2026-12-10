@@ -29,6 +29,12 @@ had one PASS (new admission refused) and one RED (retaining an existing cohort
 while release files are staged under actual held custody). Raw log SHA256
 20d3351a342f173580184c576de8a19416d08cbfcd234c3846f61a6f029699db.
 
+An ordinary packaging correction also remains within the original null selector
+path appointment: remove its trailing LF so the actual bytes satisfy canonical
+JSON parsing, preserving exact null/null semantics. Producer verifies actual
+bytes; root reruns genuine legacy CLI tests after the selector exists in the
+candidate HEAD, since pre-commit absence exercised only the absence branch.
+
 Select actual custody phase from an authenticated observation and validate the
 same full exact plan; do not catch-and-ignore unrelated drift, renew immutable
 cohort/admission timestamps, create a new cohort or resurrect a latched hold.

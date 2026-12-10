@@ -180,7 +180,7 @@ jobs:
       - name: Check for CS2 authorization reference
         env:
           FORMAL_GATE_READ_TOKEN: ${{ github.token }}
-        run: node .github/scripts/formal-evidence.cjs --role cs2
+        run: node .github/scripts/formal-g1n-source.cjs --role cs2
 
   # ============================================================================
   # JOB 3: Actor Authority Check
@@ -214,7 +214,7 @@ jobs:
       - name: Verify actor authority for agent contract changes
         env:
           FORMAL_GATE_READ_TOKEN: ${{ github.token }}
-        run: node .github/scripts/formal-evidence.cjs --role actor
+        run: node .github/scripts/formal-g1n-source.cjs --role actor
 
   # ============================================================================
   # JOB 4: IAA Assurance Token Check
@@ -248,7 +248,7 @@ jobs:
       - name: Check for IAA assurance token artifact
         env:
           FORMAL_GATE_READ_TOKEN: ${{ github.token }}
-        run: node .github/scripts/formal-evidence.cjs --role iaa
+        run: node .github/scripts/formal-g1n-source.cjs --role iaa
 
   # ============================================================================
   # JOB 5: Always-run gate — satisfies the required branch protection check

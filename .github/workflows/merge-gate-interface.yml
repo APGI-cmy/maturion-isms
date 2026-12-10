@@ -188,7 +188,7 @@ jobs:
       - name: Validate authenticated current-head assurance
         env:
           FORMAL_GATE_READ_TOKEN: ${{ github.token }}
-        run: node .github/scripts/formal-evidence.cjs --role gate
+        run: node .github/scripts/formal-g1n-source.cjs --role gate
 
   # ============================================================================
   # JOB 3: Governance Alignment
@@ -223,7 +223,7 @@ jobs:
       - name: Validate authenticated governance alignment
         env:
           FORMAL_GATE_READ_TOKEN: ${{ github.token }}
-        run: node .github/scripts/formal-evidence.cjs --role gate
+        run: node .github/scripts/formal-g1n-source.cjs --role gate
 
   # ============================================================================
   # JOB 4: Agent Contract Self-Modification Prevention
@@ -254,7 +254,7 @@ jobs:
       - name: Check authenticated actor and contract ownership
         env:
           FORMAL_GATE_READ_TOKEN: ${{ github.token }}
-        run: node .github/scripts/formal-evidence.cjs --role self-modification
+        run: node .github/scripts/formal-g1n-source.cjs --role self-modification
 
   # ============================================================================
   # JOB 5: Stop-and-Fix Enforcement
@@ -284,7 +284,7 @@ jobs:
       - name: Check for Stop-and-Fix Violations
         env:
           FORMAL_GATE_READ_TOKEN: ${{ github.token }}
-        run: node .github/scripts/formal-evidence.cjs --role stop-and-fix
+        run: node .github/scripts/formal-g1n-source.cjs --role stop-and-fix
 
   # ============================================================================
   # JOB 6: Governance Artifact Path Enforcement
