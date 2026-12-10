@@ -1,0 +1,38 @@
+{
+  "record_type": "independent-safe-enforcement-design-review",
+  "date": "2026-12-10",
+  "design_id": "PR2090-G2-SUPERVISED-ADMISSION-v1",
+  "reviewer": "separate enforcement design reviewer",
+  "result": "No remaining blocking design/preparation finding after correction; conditional new supervised contract only.",
+  "dedicated_model_tests_passed": 77,
+  "additional_independent_adversarial_probes_passed": 43,
+  "producer_combined_local_tests_passed": 403,
+  "hosted_provider_behavior_proved": false,
+  "approval_ready": "G2 design adoption/implementation only; no live grant or future SHA approval",
+  "G2_status": "not-approved",
+  "old_continuous_contract_satisfied": false,
+  "runtime_enforcement_available": false,
+  "activation_ready": false,
+  "merge_authorized": false,
+  "formal_iaa_acceptance": false,
+  "actual_identities_or_access_granted": false,
+  "provider_writes": false,
+  "closed_design_findings": [
+    "Mandatory hosted-proof list could be deleted from proposal",
+    "Missing IAA identities could compare equal in fixture model",
+    "Native aggregate review/other rejection/extra approval state needed explicit modeling",
+    "Owner role is not proof of human presence; control-plane and owner-token authority inventory must gate release",
+    "Current CodeQL and unresolved diagnostic outcomes must stop supervised release",
+    "IAA emergency REQUEST_CHANGES must not wait for owner/global hold"
+  ],
+  "unresolved_before_live_actions": [
+    "G2 must explicitly adopt changed expiry/rerun semantics",
+    "New immutable-admission publisher and authenticated per-PR release guard must be implemented and independently reviewed",
+    "Actual independent IAA ID/login/eligibility and write access, App/host/secrets and effective credential-authority inventory remain unresolved",
+    "User-repository native fields, source identities and all mandatory hosted cases remain uncommissioned",
+    "A1/G1/A2/A3/A4 remain separate and unapproved; no deployment interlocks or native rules are applied"
+  ],
+  "external_review_evidence": "C:\\Users\\Johan\\Codex-Work\\ISMS-Free-Checks-20261203\\pit-gates-20261209\\enforcement-design-review-20261210\\independent-final-design-review.json",
+  "external_review_evidence_sha256": "955e851587d9d908fe686138520d690c69baa290e444c6acb02b132cc4142563",
+  "binding_note": "Independent source hashes are preserved in external review; applicability is verified against the published commit separately."
+}

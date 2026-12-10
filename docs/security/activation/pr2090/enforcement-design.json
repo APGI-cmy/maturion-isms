@@ -1,0 +1,119 @@
+{
+  "schema_version": 1,
+  "design_id": "PR2090-G2-SUPERVISED-ADMISSION-v1",
+  "status": "proposal-not-approved-not-implemented",
+  "repository": "APGI-cmy/maturion-isms",
+  "repository_id": 1108482416,
+  "owner_user_id": 253484265,
+  "prepared_from_commit": "842f22963f1c6bdc56f5800a08bc53e04053322b",
+  "preserve": {
+    "visibility": "public",
+    "billing": true,
+    "codeql_settings": true,
+    "baseline_codeql_rules": true
+  },
+  "design_only": true,
+  "live_authority": false,
+  "activation_ready": false,
+  "merge_authorized": false,
+  "g2_decision": {
+    "status": "not-approved",
+    "scope": "Adopt the supervised immutable-admission/native-release contract for implementation and independent review only; no access, merge or activation grant."
+  },
+  "contract": {
+    "evidence_age_at_admission_seconds": 86400,
+    "wall_clock_expiry_after_admission": false,
+    "same_sha_diagnostic_rerun_revokes": false,
+    "native_review_state_is_release_authority": true,
+    "single_designated_release_iaa": true,
+    "owner_manual_merge_only": true,
+    "auto_merge_allowed": false,
+    "app_can_merge": false,
+    "head_or_base_change_requires_fresh_admission": true,
+    "same_sha_cross_pr_certificate_reuse_allowed": false,
+    "policy_or_identity_change_requires_native_hold_first": true,
+    "known_counterevidence_requires_stop_and_native_hold": true,
+    "zero_delay_unobserved_failure_guarantee": false
+  },
+  "native_controls": {
+    "authoritative_overlay_bypass_actors": [],
+    "required_code_owner_review": true,
+    "required_approving_review_count": 1,
+    "dismiss_stale_reviews_on_push": true,
+    "require_last_push_approval": true,
+    "required_review_thread_resolution": true,
+    "require_extra_approval_for_unattributed_changes": true,
+    "review_dismissal_user_ids": [
+      253484265
+    ],
+    "custody_owner_role_id": 5,
+    "custody_bypass_mode": "pull_request",
+    "custody_held_bypass_actors": [],
+    "require_four_app_bound_checks_in_no_bypass_overlay": true,
+    "protect_main_creation_deletion_and_force_updates": true
+  },
+  "selected_identity": {
+    "iaa_user_id": null,
+    "iaa_login": null,
+    "iaa_write_access_approved": false,
+    "same_human_as_owner_or_producer": null,
+    "publisher_app_id": null,
+    "host": null
+  },
+  "current_observation": {
+    "checked_date_local": "2026-12-10",
+    "owner_type": "User",
+    "allow_auto_merge": true,
+    "codeowners_present_on_main": false,
+    "owner_admin_accounts": 1,
+    "other_write_collaborators": 1,
+    "independent_iaa_selected": false,
+    "live_controls_applied": false,
+    "control_plane_credential_authority_inventory": "not-completed",
+    "credential_inventory_lookup": "Connected credential cannot list App installations via the App-user-token endpoint (HTTP403); no new token/access requested."
+  },
+  "strict_original_contract": {
+    "satisfied_by_this_design": false,
+    "disposition": "If continuous expiry/latest-rerun immediate revocation is mandatory, do not approve G2; remain blocked. No polling, timestamp backdating, synthetic check-renewal or proof-shaped flag repairs that contract."
+  },
+  "approval_sequence": [
+    "G2-design-only",
+    "implementation-and-independent-review",
+    "A1-exact-publisher-host-access",
+    "G1-exact-independent-identities-and-native-review-channel",
+    "A2-exact-bootstrap-and-deployment-window",
+    "A3-closed-custody-native-commissioning",
+    "hosted-adversarial-proof",
+    "A4-owner-supervised-release"
+  ],
+  "required_hosted_proofs": [
+    "native-required-review-on-this-User-repository",
+    "single-IAA-eligibility-and-no-Codeowners-fallback",
+    "owner-only-dismissal-restriction",
+    "approval-rejection-dismissal-reapproval-transitions",
+    "native-author-and-last-pusher-exclusion",
+    "no-bypass-assessment-and-review-conjunction",
+    "owner-only-PR-custody-and-direct-push-denial",
+    "bot-and-existing-bypass-App-denial",
+    "auto-merge-intents-disabled",
+    "head-change-and-same-tree-head-change",
+    "base-advance-and-policy-epoch-fence",
+    "same-SHA-cross-PR-release-brief-denial",
+    "conditional-head-merge-race",
+    "control-plane-change-native-hold-first",
+    "publisher-outage-and-existing-success-native-revocation",
+    "CodeQL-and-billing-and-public-visibility-unchanged",
+    "control-plane-and-owner-credential-automation-inventory",
+    "unattended-owner-token-path-quarantine",
+    "unresolved-diagnostic-and-CodeQL-failure-stop",
+    "owner-admin-no-bypass-overlay-enforcement"
+  ],
+  "trust_boundaries": [
+    "Owner control-plane powers remain ultimate authority; no claim to prevent the owner editing rulesets.",
+    "Designated independent IAA performs genuine semantic review; GitHub native approval is not proof of reviewer competence or hidden human independence.",
+    "Owner custody and fresh per-PR release brief are supervised protocol controls, not a GitHub atomic custom-predicate hook.",
+    "CODEOWNERS identity, syntax and write-access drift must be fenced before changes; provider behavior still requires commissioning.",
+    "RepositoryRole5 identifies an account, not a human. Owner PAT/OAuth credentials and Administration-capable Apps can defeat unattended custody assumptions unless inventoried and quarantined."
+  ],
+  "epoch_mode": "full-approved-base-commit-single-candidate"
+}

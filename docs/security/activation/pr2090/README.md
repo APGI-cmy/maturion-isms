@@ -2,6 +2,15 @@
 
 **Status: independently reviewed engineering checkpoint; enforcement remains incomplete and activation is not authorised or ready.**
 
+**New design proposal:** [G2 supervised admission and native release](enforcement-design.md)
+separates immutable App assessment from native independent review and owner-controlled
+merging. It explicitly changes expiry/rerun semantics; it is not approved or implemented.
+Its [independent design review](enforcement-design-review-summary.json) passed 77 model tests
+and 43 adversarial probes. This is a conditional design review, not hosted or formal IAA acceptance.
+[G2 approval wording](enforcement-design-approval.md) grants design/implementation only,
+not any live action. Until G2 and later separately scoped decisions are approved,
+the existing probe-only runtime and all holds below remain in force.
+
 The earlier separate plan review found no remaining blocking preparation defect. Its
 [summary](review-summary.json) records 50 plan tests, 94 independent negative probes
 and additional ordering checks; the unchanged core gate suite adds 60 tests. This
