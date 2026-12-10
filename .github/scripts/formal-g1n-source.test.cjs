@@ -4,7 +4,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
 const {spawnSync}=require('node:child_process');
-const {makeFixture,canonical,REPOSITORY,REPOSITORY_ID,OWNER_ID,HEAD}=require('./formal-g1n-fixture.cjs');
+const {makeFixture,realSourceFactory,canonical,REPOSITORY,REPOSITORY_ID,OWNER_ID,HEAD,SOURCE}=require('./formal-g1n-fixture.cjs');
 const ROOT=path.resolve(__dirname,'../..');
 const ROLES=['gate','stop-and-fix','cs2','actor','iaa','self-modification'];
 function legacyEnvironment(){
@@ -30,6 +30,7 @@ test('router rejects caller-selected config or mode instead of falling back afte
   const f=makeFixture(),source=require('./formal-g1n-source.cjs');
   await assert.rejects(()=>source.routeSource({role:'gate',environment:f.sourceEnvironment(),fetchImpl:f.fetchImpl,config:f.config,mode:'native-v1'}),error=>/^G1[NR]_/.test(error.code));
 });
+test('native source router rejects mismatched actual protected checkout before any HTTP proof',async()=>{const f=makeFixture({sourceFactory:realSourceFactory}),environment=f.sourceEnvironment();environment.GITHUB_SHA=SOURCE;environment.GITHUB_WORKFLOW_SHA=SOURCE;await assert.rejects(()=>require('./formal-g1n-source.cjs').routeSource({role:'gate',environment,fetchImpl:f.fetchImpl}),error=>error.code==='G1N_PROTECTED_CHECKOUT');assert.equal(f.requests.length,0);});
 for(const args of [['--mode','native-v1'],['--role','gate','--config','untrusted.json'],['--role','unknown']])test('source CLI rejects unapproved arguments '+args.join(' '),()=>{
   const result=spawnSync(process.execPath,[path.join(__dirname,'formal-g1n-source.cjs'),...args],{cwd:ROOT,env:legacyEnvironment(),encoding:'utf8'});assert.equal(result.status,1);assert.match(result.stderr,/G1N_/);
 });

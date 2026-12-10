@@ -3,7 +3,7 @@ const test=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
-const {makeFixture,hash,CONTEXTS,B_CONTEXT,SOURCE}=require('./formal-g1n-fixture.cjs');
+const {makeFixture,realSourceFactory,hash,CONTEXTS,B_CONTEXT,SOURCE}=require('./formal-g1n-fixture.cjs');
 const QA='C:\\Users\\Johan\\Codex-Work\\ISMS-Free-Checks-20261203\\pit-gates-20261209\\g1n-qa-20261210';
 function directory(label){fs.mkdirSync(QA,{recursive:true});return fs.mkdtempSync(path.join(QA,label+'-'));}
 function runtime(){return require('./formal-g1n-runtime.cjs');}
@@ -24,7 +24,7 @@ function noMerge(result){assert.equal(result.merge_authorized,false);assert.equa
 function own(f,role){return f.checks.filter(check=>check.app.id===f.config[role==='formal'?'formalApp':'assuranceApp'].id);}
 
 test('real first commissioning B -> protected source gate/OIDC -> four A checks -> held and open owner briefs',async()=>{
-  const f=makeFixture();
+  const f=makeFixture({sourceFactory:realSourceFactory});
   try{
     await seed(f,{route:true});
     assert.equal(f.checks.length,5);assert.ok(f.checks.every(check=>check.status==='completed'&&check.conclusion==='success'));
@@ -70,6 +70,7 @@ for(const [name,change]of [
 });
 for(const [name,change]of [
   ['wrong actual App ID',f=>{f.apps.assurance.id++;}],
+  ['wrong actual App owner despite correct installation owner',f=>{f.apps.assurance.owner.id=247353184;}],
   ['overbroad App Administration permission',f=>{f.apps.assurance.permissions.administration='write';}],
   ['overbroad App Contents permission',f=>{f.apps.assurance.permissions.contents='write';}],
   ['wrong installation owner',f=>{f.installations.assurance.account.id=1;}],

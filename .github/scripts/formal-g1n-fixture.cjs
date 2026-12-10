@@ -3,12 +3,13 @@
 const crypto=require('node:crypto');
 const fs=require('node:fs');
 const path=require('node:path');
+const {spawnSync}=require('node:child_process');
 const assert=require('node:assert/strict');
 const coreFixture=require('./formal-g1r-fixture.cjs');
 const {WORKFLOWS}=require('./formal-publisher.cjs');
 const {boundAudience}=require('./formal-publisher-identity.cjs');
 const {canonical,hash,fingerprint,REPOSITORY,REPOSITORY_ID,OWNER_ID,SOURCE,HEAD,REGISTRY_PATH}=coreFixture;
-const ROOT=path.resolve(__dirname,'../..'),INVENTORY_COMMIT='c'.repeat(40),HOSTED_COMMIT='d'.repeat(40),MERGE='e'.repeat(40);
+const ROOT=path.resolve(__dirname,'../..'),INVENTORY_COMMIT='c'.repeat(40),HOSTED_COMMIT='d'.repeat(40),MERGE='e'.repeat(40),COLLECTOR_COMMIT='f'.repeat(40);
 const CONTEXTS=['merge-gate/verdict','governance/alignment','stop-and-fix/enforcement','agent-contract/authority-check'];
 const B_CONTEXT='assurance/independent-verdict';
 const HOSTED_CASES=['five-check-app-source-conjunction','same-head-pass-to-rejection','missing-b-and-wrong-source-denial','duplicate-owned-check-denial','partial-publication-recovery','cold-corrupt-state-denial','head-base-policy-epoch-advance','same-sha-cross-pr-denial','provider-revocation-and-replay','b-health-outage-before-window','outage-during-window-owner-close','held-custody-no-bypass','owner-pr-window-no-direct-push','codeql-analysis-alert-diagnostic-block','owner-credential-quarantine','protected-router-legacy-native','oidc-source-run-attempt-replay','conditional-head-owner-protocol','actual-check-update-ordering','health-origin-and-deadline','public-billing-codeql-preserved'];
@@ -19,6 +20,15 @@ function sharedRsa(){if(!rsaKeys)rsaKeys={formal:rsa(),assurance:rsa(),oidc:rsa(
 function pub(pair){return pair.publicKey.export({format:'der',type:'spki'}).toString('base64');}
 function pem(pair){return pair.privateKey.export({format:'pem',type:'pkcs8'}).toString();}
 function sourceBytes(file){return Buffer.from(fs.readFileSync(path.join(ROOT,file),'utf8').replace(/\r\n/g,'\n'));}
+function realSourceFactory(selectorBytes,protectedFiles){
+  const base='C:\\Users\\Johan\\Codex-Work\\ISMS-Free-Checks-20261203\\pit-gates-20261209\\g1n-qa-20261210';fs.mkdirSync(base,{recursive:true});
+  const workspace=fs.mkdtempSync(path.join(base,'protected-source-'));
+  for(const [file,bytes]of protectedFiles){assert.equal(path.isAbsolute(file),false);assert.equal(file.split('/').includes('..'),false);const target=path.join(workspace,file);fs.mkdirSync(path.dirname(target),{recursive:true});fs.writeFileSync(target,bytes);}
+  assert.deepEqual(fs.readFileSync(path.join(workspace,'.github/formal-g1n-policy.json')),selectorBytes);
+  const git=args=>{const result=spawnSync('git',args,{cwd:workspace,encoding:'utf8'});assert.equal(result.status,0,result.stderr);return result.stdout.trim();};
+  git(['init','-q']);git(['config','core.autocrlf','false']);git(['add','--all']);git(['-c','core.hooksPath=','-c','user.name=G1N QA Fixture','-c','user.email=g1n-qa@example.invalid','commit','-qm','Frozen protected source fixture']);
+  return {sourceSha:git(['rev-parse','HEAD']),workspace};
+}
 function expectedPlan(config){
   const baseline=JSON.parse(sourceBytes('docs/security/activation/pr2090/baseline.json')).ruleset_payload;
   for(const check of baseline.rules.find(rule=>rule.type==='required_status_checks').parameters.required_status_checks)if(CONTEXTS.includes(check.context))check.integration_id=config.formalApp.id;
@@ -29,6 +39,7 @@ function expectedPlan(config){
   return {baseline,overlay,custodyHeld,custodyOwnerWindow};
 }
 function makeFixture(edits={}){
+  let actualSource=SOURCE,sourceWorkspace=ROOT;
   const old=coreFixture.makeFixture(),now=old.now,time=delta=>new Date(now+delta).toISOString(),keys={};
   for(const name of ['root','provider','control','producer','iaa','health'])keys[name]=crypto.generateKeyPairSync('ed25519');
   const rsa_=sharedRsa(),files=old.files,registry=structuredClone(old.registry);
@@ -38,7 +49,9 @@ function makeFixture(edits={}){
   function sign(domain,kind,payload,keyName){return {schema:'apgi-'+domain+'-'+kind+'-v1',payload:structuredClone(payload),signature:crypto.sign(null,Buffer.concat([Buffer.from('APGI-'+domain.toUpperCase()+'/v1/'+kind+'\0'),Buffer.from(canonical(payload))]),keys[keyName].privateKey).toString('base64')};}
   const registryEnvelope=sign('g1r','registry',registry,'root'),registryBytes=Buffer.from(canonical(registryEnvelope));
   files.set(SOURCE+':'+REGISTRY_PATH,registryBytes);
+  if(edits.sourceFactory){for(const name of fs.readdirSync(__dirname).filter(file=>file.endsWith('.cjs')&&!file.includes('test')&&!file.includes('fixture'))){const file='.github/scripts/'+name;files.set(SOURCE+':'+file,sourceBytes(file));}files.set(SOURCE+':docs/security/activation/pr2090/baseline.json',sourceBytes('docs/security/activation/pr2090/baseline.json'));}
   const core={...structuredClone(old.manifest),rootPublicKey:pub(keys.root),rootFingerprint:fingerprint(pub(keys.root)),registrySha256:hash(registryBytes),custodyRulesetId:28000003};
+  if(edits.sourceFactory)core.buildSha256=hash(Object.fromEntries(['.github/scripts/formal-g1r-closed.cjs','.github/scripts/formal-g1r-evidence.cjs'].map(file=>[file,hash(files.get(SOURCE+':'+file))])));
   const config={schema:'apgi-g1n-config-v1',core,formalApp:{id:77770001,installationId:88880001},assuranceApp:{id:77770002,installationId:88880002},identityAudience:'https://formal.apgi.example/github/identity',healthKey:{id:'assurance-host-health',publicKey:pub(keys.health),notBefore:time(-60000),expiresAt:time(7200000),custodyId:'assurance-host-health-custody'},healthOrigin:'https://assurance.apgi.example',healthPath:'/v1/g1n/health',rulesetIds:{baseline:12682591,overlay:28000002,custody:28000003},workflows:WORKFLOWS.map((workflow,index)=>{
     const bytes=sourceBytes(workflow.path);files.set(SOURCE+':'+workflow.path,bytes);return {...structuredClone(workflow),id:[233506286,239866721,260185734][index],sha256:hash(bytes)};
   }),codeqlWorkflowId:245612273,codeqlWorkflowSha256:hash(files.get(SOURCE+':.github/workflows/codeql.yml')),codeqlJobNames:['Analyze (javascript-typescript)','Analyze (python)'],selectorSha256:'0'.repeat(64)};
@@ -47,9 +60,10 @@ function makeFixture(edits={}){
   const selector={schema:'apgi-g1n-selector-v1',mode:'native-v1',enrollment:template};
   if(edits.selector)edits.selector(selector);
   const selectorBytes=Buffer.from(canonical(selector));config.selectorSha256=hash(selectorBytes);files.set(SOURCE+':.github/formal-g1n-policy.json',selectorBytes);
-  const subject={...structuredClone(old.subject),registrySha256:config.core.registrySha256,base:config.core.sourceSha,source:config.core.sourceSha};
+  if(edits.sourceFactory){const protectedFiles=new Map([...files].filter(([key])=>key.startsWith(SOURCE+':')).map(([key,bytes])=>[key.slice(41),Buffer.from(bytes)])),created=edits.sourceFactory(selectorBytes,protectedFiles);assert.match(created.sourceSha,/^[a-f0-9]{40}$/);actualSource=created.sourceSha;sourceWorkspace=created.workspace;config.core.sourceSha=actualSource;for(const [file,bytes]of protectedFiles)files.set(actualSource+':'+file,bytes);}
+  const subject={...structuredClone(old.subject),registrySha256:config.core.registrySha256,buildSha256:config.core.buildSha256,base:config.core.sourceSha,source:config.core.sourceSha};
   const plan=expectedPlan(config),native=old.native;
-  native.main.ref='refs/heads/main';native.pr.head.repo={id:REPOSITORY_ID,full_name:REPOSITORY};native.pr.merge_commit_sha=MERGE;native.pr.changed_files=1;
+  native.main.ref='refs/heads/main';native.main.object.sha=actualSource;native.pr.base.sha=actualSource;native.pr.head.repo={id:REPOSITORY_ID,full_name:REPOSITORY};native.pr.merge_commit_sha=MERGE;native.pr.changed_files=1;
   native.rulesets=[['baseline',plan.baseline],['overlay',plan.overlay],['custody',plan.custodyHeld]].map(([name,payload])=>({id:config.rulesetIds[name],source_type:'Repository',source:REPOSITORY,...structuredClone(payload)}));
   function refreshEffective(){native.effective=native.rulesets.flatMap(set=>set.rules.map(rule=>({...structuredClone(rule),ruleset_id:set.id,ruleset_source:REPOSITORY,ruleset_source_type:'Repository'})));}
   refreshEffective();
@@ -58,7 +72,7 @@ function makeFixture(edits={}){
   const provenance=sign('g1r','provenance',{subject,closureId:'g1n-complete-closure',producerRuntimeDigests:[hash(runtimes[0])],creatorId:OWNER_ID,commits:[{sha:HEAD,authorId:OWNER_ID,committerId:OWNER_ID,sessionIds:[runtimes[0].payload.sessionId]}],issuedAt:time(-4000),expiresAt:time(600000)},'provider');
   let bundle,control,purpose='closed-commissioning',grantId='g1n-commission-grant-01';
   const providerState={status:'PASS',sequence:10,revokedFingerprints:[],available:true},checks=[],requests=[],writes=[],publishers={};
-  const collectorRef={commit:INVENTORY_COMMIT,path:'.agent-admin/evidence/g1n-collector.json',sha256:hash(Buffer.from('Synthetic credential collector record; no live isolation claim.'))};files.set(collectorRef.commit+':'+collectorRef.path,Buffer.from('Synthetic credential collector record; no live isolation claim.'));
+  const collectorRef={commit:COLLECTOR_COMMIT,path:'.agent-admin/evidence/g1n-collector.json',sha256:hash(Buffer.from('Synthetic credential collector record; no live isolation claim.'))};files.set(collectorRef.commit+':'+collectorRef.path,Buffer.from('Synthetic credential collector record; no live isolation claim.'));
   const identities=[
     {id:'owner',kind:'owner',issuer:'APGI-cmy',scope:['administration'],consumers:['supervised-owner'],custody:'owner-device',state:'isolated',evidence:[collectorRef]},
     {id:'formal-app',kind:'app',issuer:'APGI-cmy',scope:['checks:write','actions:read','contents:read','pull_requests:read','issues:read'],consumers:['formal-host'],custody:'formal-host-custody',state:'isolated',evidence:[collectorRef]},
@@ -70,7 +84,7 @@ function makeFixture(edits={}){
   if(inventory.sourceDigest===initialInventoryDigest)inventory.sourceDigest=hash({identities:inventory.identities,automation:inventory.automation,unknowns:inventory.unknowns});
   const inventoryBytes=Buffer.from(canonical(inventory)),inventoryRef={commit:INVENTORY_COMMIT,path:'.agent-admin/evidence/g1n-inventory.json',sha256:hash(inventoryBytes)};
   files.set(inventoryRef.commit+':'+inventoryRef.path,inventoryBytes);
-  const hosted={schema:'apgi-g1n-hosted-v1',repositoryId:REPOSITORY_ID,sourceSha:SOURCE,configDigest:hash(config),apps:{formalApp:structuredClone(config.formalApp),assuranceApp:structuredClone(config.assuranceApp)},cases:HOSTED_CASES.map(id=>({id,subjectDigest:hash(subject),observedAt:time(-1000),evidence:[collectorRef]}))};
+  const hosted={schema:'apgi-g1n-hosted-v1',repositoryId:REPOSITORY_ID,sourceSha:actualSource,configDigest:hash(config),apps:{formalApp:structuredClone(config.formalApp),assuranceApp:structuredClone(config.assuranceApp)},cases:HOSTED_CASES.map(id=>({id,subjectDigest:hash(subject),observedAt:time(-1000),evidence:[collectorRef]}))};
   if(edits.hosted)edits.hosted(hosted);
   const hostedProofBytes=Buffer.from(canonical(hosted)),hostedRef={commit:HOSTED_COMMIT,path:'.agent-admin/evidence/g1n-hosted.json',sha256:hash(hostedProofBytes)};
   files.set(hostedRef.commit+':'+hostedRef.path,hostedProofBytes);
@@ -84,7 +98,7 @@ function makeFixture(edits={}){
   semantic();if(edits.bundle)edits.bundle(bundle);
   function ownerControl(nextPurpose=purpose,nextGrant=grantId){purpose=nextPurpose;grantId=nextGrant;const payload={subject,purpose,configDigest:hash(config),bundleDigest:hash(bundle),nativePlanDigest:hash(plan),inventoryRef,hostedProofRef:purpose==='closed-commissioning'?null:hostedRef,grantId,issuedAt:time(-500),expiresAt:time(purpose==='closed-commissioning'?600000:50000)};if(edits.control)edits.control(payload);control=sign('g1n','control',payload,'control');return Buffer.from(canonical(control));}
   ownerControl();
-  const runs=config.workflows.map((workflow,index)=>({id:5000+index,run_number:1,run_attempt:1,repository:{id:REPOSITORY_ID},workflow_id:workflow.id,path:workflow.path,name:workflow.name,event:'pull_request_target',head_sha:HEAD,status:'completed',conclusion:'success',pull_requests:[{number:subject.pr,head:{sha:HEAD},base:{sha:SOURCE,repo:{id:REPOSITORY_ID}}}],run_started_at:time(-60000),updated_at:time(-1000)}));
+  const runs=config.workflows.map((workflow,index)=>({id:5000+index,run_number:1,run_attempt:1,repository:{id:REPOSITORY_ID},workflow_id:workflow.id,path:workflow.path,name:workflow.name,event:'pull_request_target',head_sha:HEAD,status:'completed',conclusion:'success',pull_requests:[{number:subject.pr,head:{sha:HEAD},base:{sha:actualSource,repo:{id:REPOSITORY_ID}}}],run_started_at:time(-60000),updated_at:time(-1000)}));
   const jobs=runs.map((run,index)=>[...config.workflows[index].requiredJobs,...config.workflows[index].optionalJobs].map((name,j)=>({id:run.id*100+j,name,run_id:run.id,run_attempt:1,status:'completed',conclusion:config.workflows[index].optionalJobs.includes(name)?'skipped':'success'})));
   const codeqlRun={id:6000,workflow_id:config.codeqlWorkflowId,run_number:1,run_attempt:1,repository:{id:REPOSITORY_ID},head_sha:HEAD,path:'.github/workflows/codeql.yml',name:'CodeQL',event:'pull_request',status:'completed',conclusion:'success',run_started_at:time(-60000),updated_at:time(-1000)};
   const codeqlJobs=config.codeqlJobNames.map((name,index)=>({id:6100+index,name,run_id:6000,run_attempt:1,status:'completed',conclusion:'success'}));
@@ -92,15 +106,15 @@ function makeFixture(edits={}){
   const alerts=[];files.set(HEAD+':.github/workflows/codeql.yml',files.get(SOURCE+':.github/workflows/codeql.yml'));
   function buildGit(){
     old.buildGit();
-    for(const commit of [INVENTORY_COMMIT,HOSTED_COMMIT]){
+    for(const commit of [...(actualSource===SOURCE?[]:[actualSource]),INVENTORY_COMMIT,HOSTED_COMMIT,COLLECTOR_COMMIT]){
       const rows=[...files].filter(([name])=>name.startsWith(commit+':')).map(([name,bytes])=>({parts:name.slice(41).split('/'),bytes}));
       function tree(items){const entries=[],groups=new Map();for(const item of items){if(item.parts.length===1){const sha=coreFixture.gitBlob(item.bytes);old.blobs.set(sha,{sha,encoding:'base64',size:item.bytes.length,content:item.bytes.toString('base64')});entries.push({path:item.parts[0],type:'blob',mode:'100644',sha,size:item.bytes.length});}else{const name=item.parts[0];if(!groups.has(name))groups.set(name,[]);groups.get(name).push({parts:item.parts.slice(1),bytes:item.bytes});}}for(const [name,children]of groups)entries.push({path:name,type:'tree',mode:'040000',sha:tree(children)});entries.sort((a,b)=>Buffer.compare(Buffer.from(a.path+(a.type==='tree'?'/':'')),Buffer.from(b.path+(b.type==='tree'?'/':''))));const raw=Buffer.concat(entries.map(entry=>Buffer.concat([Buffer.from((entry.mode==='040000'?'40000':entry.mode)+' '+entry.path+'\0'),Buffer.from(entry.sha,'hex')]))),sha=crypto.createHash('sha1').update('tree '+raw.length+'\0').update(raw).digest('hex');old.trees.set(sha,{sha,truncated:false,tree:entries});return sha;}
       old.commits.set(commit,{sha:commit,tree:{sha:tree(rows)}});
     }
-    old.commits.set(MERGE,{sha:MERGE,parents:[{sha:SOURCE},{sha:HEAD}]});
+    old.commits.set(MERGE,{sha:MERGE,parents:[{sha:actualSource},{sha:HEAD}]});
   }
   buildGit();
-  function oidc(index,changes={}){const run=runs[index],workflow=config.workflows[index],seconds=Math.floor(now/1000),claims={iss:'https://token.actions.githubusercontent.com',aud:boundAudience(config.identityAudience,{prNumber:subject.pr,headSha:HEAD,baseSha:SOURCE,runId:run.id,attempt:run.run_attempt}),sub:'repo:'+REPOSITORY+':pull_request',iat:seconds-5,nbf:seconds-5,exp:seconds+300,jti:'g1n-oidc-source-'+index,repository:REPOSITORY,repository_id:String(REPOSITORY_ID),repository_owner_id:String(OWNER_ID),event_name:'pull_request_target',workflow_ref:REPOSITORY+'/'+workflow.path+'@refs/heads/main',workflow_sha:SOURCE,run_id:String(run.id),run_attempt:String(run.run_attempt),...changes};const body=Buffer.from(JSON.stringify({alg:'RS256',kid:'g1n-test-oidc',typ:'JWT'})).toString('base64url')+'.'+Buffer.from(JSON.stringify(claims)).toString('base64url');return body+'.'+crypto.sign('RSA-SHA256',Buffer.from(body),rsa_.oidc.privateKey).toString('base64url');}
+  function oidc(index,changes={}){const run=runs[index],workflow=config.workflows[index],seconds=Math.floor(now/1000),claims={iss:'https://token.actions.githubusercontent.com',aud:boundAudience(config.identityAudience,{prNumber:subject.pr,headSha:HEAD,baseSha:actualSource,runId:run.id,attempt:run.run_attempt}),sub:'repo:'+REPOSITORY+':pull_request',iat:seconds-5,nbf:seconds-5,exp:seconds+300,jti:'g1n-oidc-source-'+index,repository:REPOSITORY,repository_id:String(REPOSITORY_ID),repository_owner_id:String(OWNER_ID),event_name:'pull_request_target',workflow_ref:REPOSITORY+'/'+workflow.path+'@refs/heads/main',workflow_sha:actualSource,run_id:String(run.id),run_attempt:String(run.run_attempt),...changes};const body=Buffer.from(JSON.stringify({alg:'RS256',kid:'g1n-test-oidc',typ:'JWT'})).toString('base64url')+'.'+Buffer.from(JSON.stringify(claims)).toString('base64url');return body+'.'+crypto.sign('RSA-SHA256',Buffer.from(body),rsa_.oidc.privateKey).toString('base64url');}
   const response=(value,status=200,headers={})=>new Response(Buffer.isBuffer(value)||typeof value==='string'?value:canonical(value),{status,headers:{date:new Date(now).toUTCString(),'content-type':'application/json',...headers}});
   // HTTP adapter is added below; it never substitutes a verifier/custody Boolean.
   const f={old,now,time,config,selector,selectorBytes,registry,registryEnvelope,registryBytes,subject,plan,native,nativeDigest,inventory,inventoryBytes,inventoryRef,hosted,hostedProofBytes,hostedRef,providerState,checks,requests,writes,publishers,files,runs,jobs,codeqlRun,codeqlJobs,analyses,alerts,sign,oidc,response,buildGit,refreshEffective,
@@ -110,7 +124,7 @@ function makeFixture(edits={}){
     setPhase(value){native.rulesets[2]={id:config.rulesetIds.custody,source_type:'Repository',source:REPOSITORY,...structuredClone(value==='owner-window'?plan.custodyOwnerWindow:plan.custodyHeld)};refreshEffective();},
     packetArgs(extra={}){return {config,bundleBytes:Buffer.from(canonical(bundle)),controlBytes:Buffer.from(canonical(control)),registryEnvelope,subject,nativeDigest,commitShas:[HEAD],inventoryBytes,hostedProofBytes:purpose==='closed-commissioning'?null:hostedProofBytes,now,admittedAt:null,...extra};}
   };
-  const apps={formal:{id:config.formalApp.id,permissions:structuredClone(A_PERMISSIONS)},assurance:{id:config.assuranceApp.id,permissions:structuredClone(B_PERMISSIONS)}};
+  const apps={formal:{id:config.formalApp.id,owner:{id:OWNER_ID,login:'APGI-cmy',type:'User'},permissions:structuredClone(A_PERMISSIONS)},assurance:{id:config.assuranceApp.id,owner:{id:OWNER_ID,login:'APGI-cmy',type:'User'},permissions:structuredClone(B_PERMISSIONS)}};
   const installations=Object.fromEntries(['formal','assurance'].map(role=>{const app=config[role==='formal'?'formalApp':'assuranceApp'];return [role,{id:app.installationId,app_id:app.id,account:{id:OWNER_ID,login:'APGI-cmy',type:'User'},repository_selection:'selected',suspended_at:null,permissions:structuredClone(apps[role].permissions)}];}));
   const tokens={formal:'g1n-fixture-formal-token',assurance:'g1n-fixture-assurance-token'},failures={createContext:null,patch:false,github:false,health:false,provider:false};
   let nextCheck=10000;
@@ -135,11 +149,13 @@ function makeFixture(edits={}){
     }
     if(url.origin===config.healthOrigin){
       assert.equal(method,'GET');assert.equal(url.pathname,config.healthPath);assert.equal(Object.keys(options.headers||{}).some(name=>name.toLowerCase()==='authorization'),false);
+      assert.equal(url.searchParams.get('subject'),hash(subject));assert.equal(url.searchParams.get('config'),hash(config));assert.ok(url.searchParams.get('nonce'));
       if(failures.health||!publishers.assurance)return response({unavailable:true},503);
       return response(await publishers.assurance.health(url.searchParams.get('nonce')));
     }
     if(url.origin===new URL(config.identityAudience).origin){
       assert.equal(method,'GET');assert.equal(url.pathname,'/v1/g1n/evidence');assert.equal(Object.keys(options.headers||{}).some(name=>name.toLowerCase()==='authorization'),false);
+      assert.equal(url.searchParams.get('subject'),hash(subject));
       return response({schema:'apgi-g1n-source-packet-v1',bundle,control});
     }
     if(url.origin==='https://token.actions.githubusercontent.com'){
@@ -202,10 +218,10 @@ function makeFixture(edits={}){
   f.sourceEnvironment=()=>{
     const base='C:\\Users\\Johan\\Codex-Work\\ISMS-Free-Checks-20261203\\pit-gates-20261209\\g1n-qa-20261210';fs.mkdirSync(base,{recursive:true});const directory=fs.mkdtempSync(path.join(base,'target-event-')),eventPath=path.join(directory,'event.json');
     fs.writeFileSync(eventPath,canonical({repository:{id:REPOSITORY_ID,full_name:REPOSITORY,owner:{id:OWNER_ID,login:'APGI-cmy'}},pull_request:structuredClone(native.pr)}));
-    return {GITHUB_EVENT_NAME:'pull_request_target',GITHUB_REPOSITORY:REPOSITORY,GITHUB_SHA:SOURCE,GITHUB_WORKFLOW_SHA:SOURCE,GITHUB_WORKSPACE:ROOT,GITHUB_EVENT_PATH:eventPath,FORMAL_GATE_READ_TOKEN:'g1n-fixture-read-only-token',FORMAL_GATE_REPOSITORY:REPOSITORY,FORMAL_GATE_PR_NUMBER:String(subject.pr),FORMAL_GATE_HEAD_SHA:HEAD,FORMAL_GATE_BASE_SHA:SOURCE,FORMAL_GATE_BASE_REF:'main',GATE_PR_NUMBER:String(subject.pr),GATE_PR_HEAD_SHA:HEAD,GATE_PR_BASE_SHA:SOURCE,GATE_PR_BASE_REF:'main'};
+    return {GITHUB_EVENT_NAME:'pull_request_target',GITHUB_REPOSITORY:REPOSITORY,GITHUB_SHA:actualSource,GITHUB_WORKFLOW_SHA:actualSource,GITHUB_WORKSPACE:sourceWorkspace,GITHUB_EVENT_PATH:eventPath,FORMAL_GATE_READ_TOKEN:'g1n-fixture-read-only-token',FORMAL_GATE_REPOSITORY:REPOSITORY,FORMAL_GATE_PR_NUMBER:String(subject.pr),FORMAL_GATE_HEAD_SHA:HEAD,FORMAL_GATE_BASE_SHA:actualSource,FORMAL_GATE_BASE_REF:'main',GATE_PR_NUMBER:String(subject.pr),GATE_PR_HEAD_SHA:HEAD,GATE_PR_BASE_SHA:actualSource,GATE_PR_BASE_REF:'main'};
   };
   // Keep keys private to this test fixture closure; no key is written to disk.
   f._rsaPublic=role=>rsa_[role].publicKey;
   return f;
 }
-module.exports={makeFixture,expectedPlan,canonical,hash,fingerprint,CONTEXTS,B_CONTEXT,HOSTED_CASES,A_PERMISSIONS,B_PERMISSIONS,REPOSITORY,REPOSITORY_ID,OWNER_ID,SOURCE,HEAD,MERGE};
+module.exports={makeFixture,realSourceFactory,expectedPlan,canonical,hash,fingerprint,CONTEXTS,B_CONTEXT,HOSTED_CASES,A_PERMISSIONS,B_PERMISSIONS,REPOSITORY,REPOSITORY_ID,OWNER_ID,SOURCE,HEAD,MERGE};
