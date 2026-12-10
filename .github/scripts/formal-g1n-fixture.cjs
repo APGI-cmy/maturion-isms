@@ -199,6 +199,11 @@ function makeFixture(edits={}){
   const phase=f.setPhase;f.setPhase=value=>{f.phase=value;phase(value);};
   f.publisherOptions=(role,stateDirectory)=>({role,config,bundleBytes:f.bundleBytes,controlBytes:f.controlBytes,stateDirectory,privateKey:pem(rsa_[role]),...(role==='assurance'?{healthPrivateKey:pem(keys.health)}:{}),fetchImpl});
   f.guardArgs=stage=>({config,bundleBytes:f.bundleBytes,controlBytes:f.controlBytes,token:'g1n-fixture-read-only-token',stage,fetchImpl});
+  f.sourceEnvironment=()=>{
+    const base='C:\\Users\\Johan\\Codex-Work\\ISMS-Free-Checks-20261203\\pit-gates-20261209\\g1n-qa-20261210';fs.mkdirSync(base,{recursive:true});const directory=fs.mkdtempSync(path.join(base,'target-event-')),eventPath=path.join(directory,'event.json');
+    fs.writeFileSync(eventPath,canonical({repository:{id:REPOSITORY_ID,full_name:REPOSITORY,owner:{id:OWNER_ID,login:'APGI-cmy'}},pull_request:structuredClone(native.pr)}));
+    return {GITHUB_EVENT_NAME:'pull_request_target',GITHUB_REPOSITORY:REPOSITORY,GITHUB_SHA:SOURCE,GITHUB_WORKFLOW_SHA:SOURCE,GITHUB_WORKSPACE:ROOT,GITHUB_EVENT_PATH:eventPath,FORMAL_GATE_READ_TOKEN:'g1n-fixture-read-only-token',FORMAL_GATE_REPOSITORY:REPOSITORY,FORMAL_GATE_PR_NUMBER:String(subject.pr),FORMAL_GATE_HEAD_SHA:HEAD,FORMAL_GATE_BASE_SHA:SOURCE,FORMAL_GATE_BASE_REF:'main',GATE_PR_NUMBER:String(subject.pr),GATE_PR_HEAD_SHA:HEAD,GATE_PR_BASE_SHA:SOURCE,GATE_PR_BASE_REF:'main'};
+  };
   // Keep keys private to this test fixture closure; no key is written to disk.
   f._rsaPublic=role=>rsa_[role].publicKey;
   return f;

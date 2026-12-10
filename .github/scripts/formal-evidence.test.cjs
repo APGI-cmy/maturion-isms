@@ -132,7 +132,7 @@ function workflow(name) { return fs.readFileSync(path.join(root, '.github/workfl
 test('closing the supporting issue does not revoke a still-valid exact-head CS2 native review', () => { const f = fixture('cs2'); f.issue.state = 'closed'; assert.equal(verify(f).accepted, true); });
 test('formal workflows have no label, branch, narrative or legacy-token skip mechanisms', () => {
   for (const name of ['merge-gate-interface.yml', 'agent-contract-audit.yml', 'agent-contract-format-gate.yml']) assert.doesNotMatch(workflow(name), /check_governance|is_governance_auto|skip_execution|CS sign-off: approved|TOKEN_FOUND|governance-alignment-auto/);
-  const merge = workflow('merge-gate-interface.yml'); assert.match(merge, /formal-evidence\.cjs --role gate/); assert.match(merge, /formal-evidence\.cjs --role stop-and-fix/);
+  const merge = workflow('merge-gate-interface.yml'); assert.match(merge, /formal-g1n-source\.cjs --role gate/); assert.match(merge, /formal-g1n-source\.cjs --role stop-and-fix/);
   assert.doesNotMatch(merge, /if: needs\.classify-pr\.outputs\.pr_type/);
 });
 test('narrative helper cannot skip execution even when supplied forged PREHANDOVER prose', () => {
