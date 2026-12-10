@@ -16,6 +16,27 @@ permissions:
   pull-requests: read
 
 jobs:
+  # No candidate projection or App key: attest only the protected workflow identity.
+  formal-source-identity:
+    name: "formal-source/identity"
+    if: github.event_name == 'pull_request_target'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '22.23.5'
+      - name: Submit signed protected-source identity to the approved broker
+        env:
+          FORMAL_GATE_BROKER_URL: ${{ vars.FORMAL_GATE_BROKER_URL }}
+        run: node .github/scripts/formal-publisher-identity.cjs
   # ============================================================================
   # JOB 0: Detect which .github/agents/*.md files changed in this PR
   # ============================================================================
@@ -53,17 +74,6 @@ jobs:
           echo "=== Agent Contract Format Gate — Change Detection ==="
           echo "Authority: Issue #1354 — IAA 90/10 restructuring"
           echo ""
-
-          # ----------------------------------------------------------------
-          # Bypass for automated governance alignment PRs
-          # ----------------------------------------------------------------
-          if [[ ( "$PR_LABELS" == *"governance"* && "$PR_LABELS" == *"automated"* && "$PR_LABELS" == *"agent:liaison"* ) || \
-               "$PR_BRANCH" == "governance-alignment-auto" ]]; then
-            echo "✅ Automated governance alignment PR detected — bypassing format gate."
-            echo "agent_files_changed=false" >> "$GITHUB_OUTPUT"
-            echo "changed_files=" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
 
           # ----------------------------------------------------------------
           # Diff base ↔ head to find changed agent contract files
@@ -295,9 +305,8 @@ jobs:
             echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 
             if [ ! -f "$file" ]; then
-              echo "  ⚠️  File not found (may have been deleted) — skipping."
-              echo ""
-              continue
+              echo "::error::Changed agent contract is absent/deleted; explicit contract-retirement review is required."
+              exit 1
             fi
 
             RESULT=$(python3 "$RUNNER_TEMP/validate_contract.py" "$file")
@@ -379,9 +388,8 @@ jobs:
             echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 
             if [ ! -f "$file" ]; then
-              echo "  ⚠️  File not found (may have been deleted) — skipping."
-              echo ""
-              continue
+              echo "::error::Changed agent contract is absent/deleted; explicit contract-retirement review is required."
+              exit 1
             fi
 
             # Search for forbidden patterns, then exclude exempted lines:

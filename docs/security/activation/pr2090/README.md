@@ -1,11 +1,30 @@
 # PR2090 safe activation plan — 10 December 2026
 
-**Status: preparation independently reviewed; activation is not authorised or ready.**
+**Status: independently reviewed engineering checkpoint; enforcement remains incomplete and activation is not authorised or ready.**
 
-The separate plan review found no remaining blocking preparation defect. Its
+The earlier separate plan review found no remaining blocking preparation defect. Its
 [summary](review-summary.json) records 50 plan tests, 94 independent negative probes
 and additional ordering checks; the unchanged core gate suite adds 60 tests. This
 is plan/coding review, not formal IAA acceptance or permission for live actions.
+The new engineering revision has separate [independent review evidence](engineering-review-summary.json):
+326 local tests passed, plus 17 evidence/deployment and 23 publisher adversarial probes.
+The earlier review is not reused as approval of new source. The [probe broker](publisher-runtime.md),
+authenticated evidence verifier and deployment guard are reviewed candidates; no live
+hosting, native gate behavior, App grant or formal IAA acceptance is claimed.
+
+The earlier checks-only, no-webhook profile is superseded. A workflow-only key job
+cannot revoke an earlier success when cancellation happens before that job starts.
+The revised proposal is an isolated GitHub App broker, with **Checks write, Actions
+read and Pull requests read**, authenticated webhooks and separately approved hosting.
+No App, endpoint, key store or permission has been provisioned. Signed notification
+delivery is asynchronous: immediate revocation before notification delivery is not
+claimed. This remains an explicit hosted race/cancellation acceptance hold.
+Enforcing publication is **unavailable in this candidate**, including if a config
+is changed to `enforce`. A new independently reviewed enforcement/lifecycle
+implementation is required before A2/A3/A4 can be actionable. Neither approval nor
+a hosted-proof-shaped Boolean can enable the absent implementation. The phase
+order below is a future installation contract, not a runnable activation procedure
+for the current probe candidate.
 
 The owner has approved the narrow protected-base **design exception**. The exact
 instruction and its limits are recorded in [owner-design-decision.json](owner-design-decision.json).
@@ -17,10 +36,18 @@ appointment or permission to merge. The original gate implementation reviewed at
 
 | ID | Approval still needed | Exact scope and exclusions |
 | --- | --- | --- |
-| A1 | Publisher and access | Approve a dedicated **checks-only** GitHub App for repository ID `1108482416` (`APGI-cmy/maturion-isms`), or an independently verified equivalent existing publisher. Proposed App permission: Checks **write**, plus GitHub's automatic Metadata read. No Contents/Actions/Admin write, repository bypass, webhook, OAuth or other repository access. Approve a new protected key environment restricted specifically to the `main` **branch**, initially owner-reviewed. App registration, installation and key entry are not approved by the design exception. |
+| A1 | Publisher and access | Approve a dedicated GitHub App for repository ID `1108482416` (`APGI-cmy/maturion-isms`), with **Checks write, Actions read, Pull requests read**, automatic Metadata read, and only the five signed webhook subscriptions in `publisher-profile.json`. Approve the exact isolated hosting endpoint, durable state and owner-managed secret storage after they are selected and reviewed. No Contents/Actions/Admin write, repository bypass, OAuth, other repository access or Actions-job key access. No registration, installation, hosting or key entry is approved by the design exception or this engineering instruction. |
 | A2 | Controlled bootstrap installation | Approve the **final reviewed gate-only commit SHA** and installation window, after publisher implementation/review and deployment interlocks are complete. If broken gates prevent an ordinary merge, approve a transparent, one-PR bootstrap disposition through the repository's governance process. This does not waive CodeQL, approve PR2089 or invent historical evidence. No future unreviewed SHA is pre-approved. |
 | A3 | Exact live activation settings, in probe mode | After actual App/installation IDs and source are verified, approve the two workflow-scoped event policies and the four existing required-check **source App IDs**. Preserve all names, strictness, bypass actors, CodeQL/code-quality rules and unrelated settings. This is a separate live configuration decision, not already approved. |
 | A4 | Final promotion to enforcing authority | Approve promotion from `probe` to `enforce` only after the required positive and adversarial hosted tests have passed on the installed source. Probe runs cannot emit successful required check names. Cancellation or a stale result cannot retain a misleading formal pass. |
+
+**G1 — evidence authority is a separate approval.** Before installation, approve
+the exact proposed `.github/formal-evidence-policy.json`, authenticated native
+review schema/channel, maximum review lifetime and verified numeric independent
+IAA/CodexAdvisor issuer identities described in [EVIDENCE_ENGINEERING.md](EVIDENCE_ENGINEERING.md).
+The empty allowlists are deliberate holds. This decision is separate from App
+access and the earlier trigger-design exception; it appoints no historical actor
+and cannot turn coding review into formal IAA acceptance.
 
 These approvals can be assembled into a controlled execution window once the exact
 IDs and reviewed SHAs exist. Until then, A2/A3/A4 are **not actionable approvals**:
@@ -31,12 +58,12 @@ not need to be requested again.
 
 ## Non-approval work still required
 
-**E1 — publisher implementation and review.** The current PR2090 code evaluates
-from protected base, but it does not yet implement the dedicated App publisher.
-The [publisher profile](publisher-profile.json) is a configuration proposal, not a
-registered App or executable publisher. Implementation must be completed and
-independently reviewed before bootstrap approval is requested against a final SHA.
-No current preparation result claims that this engineering work is finished.
+**E1 — publisher implementation and review.** The evaluator runs from protected
+base. The external broker candidate and its tests are separately reviewed before
+bootstrap approval is requested against a final SHA. The
+[publisher profile](publisher-profile.json) is a proposed access configuration,
+not a registered App or deployed publisher. Local implementation and tests do not
+establish live webhook delivery, native required-check behavior or race safety.
 
 The publisher contract must enforce all of the following:
 
@@ -44,14 +71,15 @@ The publisher contract must enforce all of the following:
   base. PR files, strings and artifacts remain bounded data. No head-code execution,
   PR-controlled dependency/configuration loading, artifact-supplied conclusion,
   or implicit trust in an upstream workflow's success.
-- Read current PR and workflow-run identity with the workflow's **read-only** token.
+- Read current PR and workflow-run identity independently with the App's read-only
+  Actions/Pull requests scopes; the workflow token remains read-only too.
   Verify canonical repository, PR number, open state, exact head/base SHA, permitted
   target event, workflow path, protected workflow source SHA and run attempt. Refresh
   current PR identity before publication. A stale head/base publishes no success.
-- Use an App installation token limited to the single selected repository and
-  Checks write. Verify actual App and installation identities; no PAT, user-token
+- Use an App installation token limited to the single selected repository, Checks
+  write and only the two required read scopes. Verify actual App and installation identities; no PAT, user-token
   or generic Actions fallback. The App is never a ruleset bypass actor.
-- Only trusted workflow `needs` results determine the fixed check names. Success
+- Only independently verified trusted workflow/job results determine the fixed check names. Success
   requires every applicable result to be explicit success. Missing, failed,
   cancelled or unexpectedly skipped checks block. Neutral/skipped is not a substitute
   for failure. Include PR/head/base/source/run/attempt provenance in the evidence.
@@ -59,16 +87,33 @@ The publisher contract must enforce all of the following:
   or superseding rerun of the same SHA must not leave an accepted older success.
   Verify the real Checks API lifecycle and native ruleset behavior; do not assume
   duplicate-name ordering or a local fixture proves this.
-- The private key is entered directly by the owner into
-  `isms-formal-gate-publisher`, secret `FORMAL_GATE_APP_PRIVATE_KEY`. Never put it in
-  chat, Git, logs, artifacts, ordinary repository secrets or untrusted jobs. Use
-  selected deployment branch `{name: main, type: branch}`; not `*`, a tag named
-  main, `refs/pull/*/merge`, or the protected-branches fallback that allows all
-  branches when no branch protection exists. Initially require the owner's approval
-  before releasing the key. Any later relaxation needs explicit review/approval.
+- The private key and webhook secret are entered directly by the owner into the
+  separately approved isolated host's secret store as `FORMAL_GATE_APP_PRIVATE_KEY`
+  and `FORMAL_GATE_WEBHOOK_SECRET`. Never put either in chat, Git, logs, artifacts,
+  repository secrets or Actions jobs. The broker runs a frozen, independently
+  reviewed release with durable state outside the synced repository. No automatic
+  update from a PR, main commit, workflow artifact or dependency install is allowed.
+  Fail closed on restart, missing/corrupt state, API failure, duplicate identities
+  or out-of-order run attempts. Do not infer synchronous revocation from asynchronous
+  signed notifications; hosted evidence and an acceptable lifecycle design remain
+  mandatory before enforcing publication is enabled.
 
-**E2 — deployment interlocks.** Refresh provider metadata before installation.
-The 9 December inventory identifies three Render services deploying main on commit:
+**Protected source proof.** Actions run `head_sha` identifies the PR candidate;
+its mutable PR association is not proof of the workflow's historical source.
+Each of the three workflows therefore has an isolated `formal-source/identity`
+job, with only Contents read and `id-token: write`. It checks out protected base,
+never projects PR files and receives no App key. The reviewed broker must verify
+the signed GitHub OIDC issuer/JWKS, exact audience, numeric repository/owner IDs,
+run ID/attempt, target event, exact workflow ref and `workflow_sha`. The signed
+audience also binds the triggering PR number, head/base SHAs and run/attempt;
+two PRs sharing a commit cannot replay each other's source proof. App publication
+also requires live run/job/PR identity checks; a proof from another attempt, source
+or candidate cannot be reused. The proposed public variable
+`FORMAL_GATE_BROKER_URL` and HTTPS identity audience remain unconfigured until
+their exact host/ingress is approved. No live OIDC token was requested in this work.
+
+**E2 — deployment interlocks.** The 10 December read-only
+[provider refresh](deployment-baseline-20261210.json) identifies three Render services deploying main on commit:
 `srv-d6i47fk50q8c73aug28g`, `srv-d8e28mh9rddc73efl38g`, and
 `srv-d8e279kp3tds73844kjg`. Four Vercel projects link to main: `maturion-pit`,
 `maturion-isms-mmm`, `maturion-isms`, and `maturion-isms-portal`. Account for provider
@@ -76,7 +121,12 @@ Git integrations as well as GitHub deployment workflows; a gate-only source diff
 does not itself prevent a production deployment. Record current deployment IDs,
 commit SHAs, settings and an approved prevention/recovery method. If safe deployment
 isolation cannot be established without changing an out-of-scope setting, stop
-before merging and obtain that specific operational approval.
+before merging and obtain that specific operational approval. No interlock has
+been applied. [Deployment safeguards](deployment-safeguards.md) specify the four
+Vercel, three Render and nine GitHub workflow controls, preservation/restoration
+requirements and offline preflight. Fresh observations within the installation
+window are still required; the Render snapshot records its date, not a precise
+observation timestamp. Offline consistency never authenticates provider evidence.
 
 The checked main deployment workflows have path filters, but those do not prove
 Vercel/Render Git integrations will skip a main commit. Do not use `[skip ci]` to
@@ -91,19 +141,22 @@ exception does not cure PR2089/PR2090 historical delegation/prebrief/POLC chrono
 or turn independent coding review into formal IAA acceptance. Do not edit timestamps,
 appoint historical actors or manufacture tokens to make a check green.
 
-**E4 — inherited evidence acceptance.** The existing narrative/label shortcuts and
-current-PR/head/canonical binding gaps are not repaired merely by moving execution
-to protected base or changing the publishing App. Constrain or replace them under
-the governing policy and independent review. Forged, stale or unrelated evidence
-must fail the real evaluator before it can publish authority. This is engineering
-work, not another approval that can substitute for a failing test.
+**E4 — inherited evidence acceptance.** The implementation removes label/branch/
+narrative shortcuts and authenticates submitted review identities against exact
+PR/head/base/canon and candidate artifact bytes. It replaces spoofable Git-author
+self-modification logic with authenticated actor/contract ownership checks.
+[Evidence engineering](EVIDENCE_ENGINEERING.md) defines the proposed channel and
+remaining G1 policy/identity decisions. Empty issuer lists deliberately block.
+Genuine formal assurance and chronology remain required; neither this implementation
+nor independent coding review fabricates them. A failed mechanical test cannot be
+approved into success.
 
 ## Safe installation and activation order
 
 1. Agree the publisher approach and proposed A1 scope, then implement and independently
    review E1/E4 **before** registration, installation or key provisioning. After that
-   review and the exact A1 access approval, the owner provisions the App and protected
-   environment directly. Capture the real App and installation IDs in a new reviewed
+   review, G1 evidence-policy approval and the exact A1 access/hosting approval, the owner provisions the App and
+   isolated protected broker directly. Capture the real App and installation IDs in a new reviewed
    record. The repo owner is currently a **User**;
    organization required-workflow features and an ownership/billing change are not
    assumed. A separately approved alternative must offer equivalent trusted-source
@@ -194,7 +247,8 @@ At the 10 December planning-start refresh: public User-owned repository, main
 design head, four required checks bound to App15368, zero explicit Actions policies,
 and no `isms-formal-gate-publisher` among 17 deployment environments. Zero explicit
 policies does not establish absence of GitHub built-in protections. Production
-provider metadata remains dated 9 December and must be refreshed before A2.
+provider metadata was refreshed on 10 December in the separate deployment baseline
+and must be refreshed again within the approved installation window before A2.
 
 This preparation does not make ISMS private. Future private-repository entitlement
 and key-environment protection must be verified separately; no upgrade or billing

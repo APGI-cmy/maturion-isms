@@ -22,7 +22,12 @@
     {
       "id": "A1",
       "status": "not-approved",
-      "action": "Dedicated publisher design, single-repository App grant and protected key storage; reuse only an independently verified equivalent publisher."
+      "action": "Exact external publisher profile: one selected ISMS repository, Checks write, Actions/PR read, five signed webhook subscriptions, isolated hosting/state/secret store and reviewed authority-policy issuer identities. No grant or hosting provision yet."
+    },
+    {
+      "id": "G1",
+      "status": "not-approved",
+      "action": "Approve the exact proposed protected evidence-policy schema, authenticated native review channel/lifetime and verified numeric independent IAA/CodexAdvisor issuer identities; no formal appointment or chronology waiver is implied. Empty identities remain blocking."
     },
     {
       "id": "A2",
@@ -37,19 +42,19 @@
     {
       "id": "A4",
       "status": "not-approved",
-      "action": "Promote the protected publisher from probe to enforcing authority after exact-head positive and adversarial hosted proof."
+      "action": "Deferred: this candidate cannot enforce. A new independently reviewed lifecycle/enforcement implementation and exact-head hosted proof must exist before approval to promote can be requested. Approval cannot toggle absent code into authority."
     }
   ],
   "technical_prerequisites": [
     {
       "id": "E1",
       "status": "open",
-      "action": "Implement and independently review the trusted publisher and startup/cancellation handling; the App profile is not a working publisher."
+      "action": "Independently review the external probe broker implementation; enforcing publication is deliberately unavailable until native cancellation/notification-gap safety is resolved and hosted proof exists. Local code is not a deployed publisher."
     },
     {
       "id": "E2",
       "status": "open",
-      "action": "Refresh Render/Vercel deployment controls and verify no application release can be triggered by bootstrap; metadata from9December is a planning reference only."
+      "action": "10 December provider metadata and proposed deployment interlocks are prepared; revalidate freshness and obtain operational approval before applying any control. No live isolation is in place."
     },
     {
       "id": "E3",
@@ -59,12 +64,13 @@
     {
       "id": "E4",
       "status": "open",
-      "action": "Resolve inherited narrative/label evidence shortcuts and current-PR/head/canonical binding gaps; forged or stale proof must fail before authority is promoted."
+      "action": "Independently review the implemented removal of label/narrative shortcuts and authenticated PR/head/base/canon review binding. Empty IAA/CodexAdvisor issuer allowlists remain fail-closed until exact owner-approved identities are configured."
     }
   ],
   "phases": [
     "approve-publisher",
     "implement-and-review-authority",
+    "approve-evidence-contract",
     "provision-reviewed-publisher",
     "control-deployments",
     "approved-bootstrap-install",

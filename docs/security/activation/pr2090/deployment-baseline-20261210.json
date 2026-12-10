@@ -1,0 +1,362 @@
+{
+  "checked_at_utc": "2026-12-10T06:34:23.435595+00:00",
+  "read_only": true,
+  "provider_writes": false,
+  "environment_values_or_digests_exported": false,
+  "team_id": "team_KOQzed54bA9hTgta0YarblZq",
+  "vercel": [
+    {
+      "id": "prj_QYcvc2vw7kHZvZ1ufyyZOk9UnvB1",
+      "name": "maturion-pit",
+      "rootDirectory": null,
+      "buildCommand": "pnpm --filter isms-portal build",
+      "installCommand": "corepack enable && pnpm install --no-frozen-lockfile",
+      "outputDirectory": "apps/isms-portal/dist",
+      "framework": "vite",
+      "previewDeploymentsDisabled": false,
+      "sourceFilesOutsideRootDirectory": true,
+      "ignored_build_command_field_present": false,
+      "gitProviderOptions": {
+        "createDeployments": "enabled"
+      },
+      "link": {
+        "type": "github",
+        "repo": "maturion-isms",
+        "repoId": 1108482416,
+        "org": "APGI-cmy",
+        "productionBranch": "main"
+      },
+      "production_target": {
+        "id": "dpl_4Qjq6VUFzVQnFsoH4upK1uVXbw92",
+        "url": "maturion-erz5zzl3k-rassie-ras-projects.vercel.app",
+        "readyState": "READY",
+        "target": "production",
+        "createdAt": 1795872450491,
+        "git": {
+          "githubCommitSha": "819d6de3a095e31010b4600ae5978d9cf4c72772",
+          "githubCommitRef": "main",
+          "githubCommitRepo": "maturion-isms",
+          "githubCommitOrg": "APGI-cmy"
+        }
+      },
+      "latest_preview_target": {
+        "id": "dpl_F8ZcQczxJyFpE4Ft8ofSZFTpjtgv",
+        "url": "maturion-1kyy9pnej-rassie-ras-projects.vercel.app",
+        "readyState": "READY",
+        "target": null,
+        "createdAt": 1796883534567,
+        "git": {
+          "githubCommitSha": "8479bf3603fc33ea52d38b4b6456c2a5cdb876a8",
+          "githubCommitRef": "codex/isms-gates-bootstrap-20261209",
+          "githubCommitRepo": "maturion-isms",
+          "githubCommitOrg": "APGI-cmy"
+        }
+      },
+      "deploy_hook_count": 0
+    },
+    {
+      "id": "prj_qXjiQgVulIY8AC13NEPVOeuY9oXu",
+      "name": "maturion-isms-mmm",
+      "rootDirectory": "apps/mmm",
+      "buildCommand": "pnpm build",
+      "installCommand": "corepack enable && pnpm install --no-frozen-lockfile",
+      "outputDirectory": "dist",
+      "framework": "vite",
+      "previewDeploymentsDisabled": false,
+      "sourceFilesOutsideRootDirectory": true,
+      "commandForIgnoringBuildStep": "",
+      "ignored_build_command_field_present": true,
+      "gitProviderOptions": {
+        "createDeployments": "enabled"
+      },
+      "link": {
+        "type": "github",
+        "repo": "maturion-isms",
+        "repoId": 1108482416,
+        "org": "APGI-cmy",
+        "productionBranch": "main"
+      },
+      "production_target": {
+        "id": "dpl_7vCUAEe3SwGbRTJ4qzhjjjg5huKU",
+        "url": "maturion-isms-gc9ontkdh-rassie-ras-projects.vercel.app",
+        "readyState": "READY",
+        "target": "production",
+        "createdAt": 1795872450460,
+        "git": {
+          "githubCommitSha": "819d6de3a095e31010b4600ae5978d9cf4c72772",
+          "githubCommitRef": "main",
+          "githubCommitRepo": "maturion-isms",
+          "githubCommitOrg": "APGI-cmy"
+        }
+      },
+      "latest_preview_target": {
+        "id": "dpl_HrFQAWHXuZi4n2JgtKmkfVFdm3ZW",
+        "url": "maturion-isms-j6cv6j7ex-rassie-ras-projects.vercel.app",
+        "readyState": "READY",
+        "target": null,
+        "createdAt": 1796883534572,
+        "git": {
+          "githubCommitSha": "8479bf3603fc33ea52d38b4b6456c2a5cdb876a8",
+          "githubCommitRef": "codex/isms-gates-bootstrap-20261209",
+          "githubCommitRepo": "maturion-isms",
+          "githubCommitOrg": "APGI-cmy"
+        }
+      },
+      "deploy_hook_count": 0
+    },
+    {
+      "id": "prj_yGerwVGg4exiB9RRWu7ce3tOdfwS",
+      "name": "maturion-isms",
+      "rootDirectory": null,
+      "buildCommand": null,
+      "installCommand": null,
+      "outputDirectory": null,
+      "framework": null,
+      "previewDeploymentsDisabled": false,
+      "sourceFilesOutsideRootDirectory": true,
+      "commandForIgnoringBuildStep": null,
+      "ignored_build_command_field_present": true,
+      "gitProviderOptions": {
+        "createDeployments": "enabled"
+      },
+      "link": {
+        "type": "github",
+        "repo": "maturion-isms",
+        "repoId": 1108482416,
+        "org": "APGI-cmy",
+        "productionBranch": "main"
+      },
+      "production_target": {
+        "id": "dpl_6yXW6F4m35h8TmiRMa6Mouh1C8YG",
+        "url": "maturion-isms-39r7ed1o6-rassie-ras-projects.vercel.app",
+        "readyState": "READY",
+        "target": "production",
+        "createdAt": 1795872450452,
+        "git": {
+          "githubCommitSha": "819d6de3a095e31010b4600ae5978d9cf4c72772",
+          "githubCommitRef": "main",
+          "githubCommitRepo": "maturion-isms",
+          "githubCommitOrg": "APGI-cmy"
+        }
+      },
+      "latest_preview_target": {
+        "id": "dpl_6FXCjUwWwyUnXM4GwnUgyK2DzkKL",
+        "url": "maturion-isms-ejko1jw2p-rassie-ras-projects.vercel.app",
+        "readyState": "READY",
+        "target": null,
+        "createdAt": 1796883534613,
+        "git": {
+          "githubCommitSha": "8479bf3603fc33ea52d38b4b6456c2a5cdb876a8",
+          "githubCommitRef": "codex/isms-gates-bootstrap-20261209",
+          "githubCommitRepo": "maturion-isms",
+          "githubCommitOrg": "APGI-cmy"
+        }
+      },
+      "deploy_hook_count": 0
+    },
+    {
+      "id": "prj_Qzz18TtgeQuzGNcFAc6MYVbfN9Hz",
+      "name": "maturion-isms-portal",
+      "rootDirectory": null,
+      "buildCommand": "pnpm --filter isms-portal build",
+      "installCommand": "corepack enable && pnpm install --no-frozen-lockfile",
+      "outputDirectory": "apps/isms-portal/dist",
+      "framework": "vite",
+      "previewDeploymentsDisabled": false,
+      "sourceFilesOutsideRootDirectory": true,
+      "ignored_build_command_field_present": false,
+      "gitProviderOptions": {
+        "createDeployments": "enabled"
+      },
+      "link": {
+        "type": "github",
+        "repo": "maturion-isms",
+        "repoId": 1108482416,
+        "org": "APGI-cmy",
+        "productionBranch": "main"
+      },
+      "production_target": {
+        "id": "dpl_7PpDQjzszhbbzYNCmoab7mHvwk94",
+        "url": "maturion-isms-portal-lllok4t34-rassie-ras-projects.vercel.app",
+        "readyState": "READY",
+        "target": "production",
+        "createdAt": 1795872450474,
+        "git": {
+          "githubCommitSha": "819d6de3a095e31010b4600ae5978d9cf4c72772",
+          "githubCommitRef": "main",
+          "githubCommitRepo": "maturion-isms",
+          "githubCommitOrg": "APGI-cmy"
+        }
+      },
+      "latest_preview_target": {
+        "id": "dpl_BFX5BfMeWS2cRPmDkSPcrFTNiPTq",
+        "url": "maturion-isms-portal-6wn5b3c03-rassie-ras-projects.vercel.app",
+        "readyState": "READY",
+        "target": null,
+        "createdAt": 1796883534599,
+        "git": {
+          "githubCommitSha": "8479bf3603fc33ea52d38b4b6456c2a5cdb876a8",
+          "githubCommitRef": "codex/isms-gates-bootstrap-20261209",
+          "githubCommitRepo": "maturion-isms",
+          "githubCommitOrg": "APGI-cmy"
+        }
+      },
+      "deploy_hook_count": 0
+    }
+  ],
+  "github_deployment_workflows": [
+    {
+      "id": 434516148,
+      "name": "Deploy exact Course Creator incident fixture to Render staging",
+      "path": ".github/workflows/deploy-cc-amc-fixture-exact-render.yml",
+      "state": "active"
+    },
+    {
+      "id": 296814469,
+      "name": "Deploy ISMS Portal to Vercel",
+      "path": ".github/workflows/deploy-isms-portal-vercel.yml",
+      "state": "active"
+    },
+    {
+      "id": 328424567,
+      "name": "Deploy MCP endpoint to Render (staging)",
+      "path": ".github/workflows/deploy-mcp-render-staging.yml",
+      "state": "active"
+    },
+    {
+      "id": 265177923,
+      "name": "Deploy MMM AI Gateway",
+      "path": ".github/workflows/deploy-mmm-ai-gateway.yml",
+      "state": "active"
+    },
+    {
+      "id": 265192088,
+      "name": "Deploy MMM Edge Functions",
+      "path": ".github/workflows/deploy-mmm-edge-functions.yml",
+      "state": "active"
+    },
+    {
+      "id": 266537395,
+      "name": "Deploy MMM Supabase Migrations",
+      "path": ".github/workflows/deploy-mmm-supabase-migrations.yml",
+      "state": "active"
+    },
+    {
+      "id": 264629898,
+      "name": "Deploy MMM Frontend to Vercel",
+      "path": ".github/workflows/deploy-mmm-vercel.yml",
+      "state": "active"
+    },
+    {
+      "id": 297705749,
+      "name": "Deploy PIT to Vercel",
+      "path": ".github/workflows/deploy-pit-vercel.yml",
+      "state": "active"
+    },
+    {
+      "id": 275121695,
+      "name": "MMM Live Dashboard Diagnosis",
+      "path": ".github/workflows/mmm-live-dashboard-diagnosis.yml",
+      "state": "active"
+    }
+  ],
+  "pr2090": {
+    "state": "open",
+    "draft": true,
+    "head_sha": "8479bf3603fc33ea52d38b4b6456c2a5cdb876a8",
+    "base_sha": "ea356ca6a4f75324b14a57bbe9fbe2632d2ef5ee",
+    "merged": false,
+    "reviews": []
+  },
+  "completed_at_utc": "2026-12-10T06:34:29.219684+00:00",
+  "render": {
+    "checked_date_local": "2026-12-10",
+    "timezone": "Africa/Johannesburg",
+    "precise_observation_timestamp_recorded": false,
+    "method": "read-only authenticated Render dashboard; visible service Settings and current Live links",
+    "workspace": "GitHub MCP",
+    "services": [
+      {
+        "id": "srv-d6i47fk50q8c73aug28g",
+        "name": "maturion-isms",
+        "branch": "main",
+        "rootDirectory": "apps/mat-ai-gateway",
+        "autoDeployTrigger": "On Commit",
+        "prPreviews": "Off",
+        "liveDeploymentId": "dep-dc4k78uc6qcc73dt5rcg",
+        "liveCommitSha": "6790ca79899b634498fd46108cf6c33174213ba2"
+      },
+      {
+        "id": "srv-d8e28mh9rddc73efl38g",
+        "name": "uvicorn main:app --host 0.0.0.0 --port $PORT",
+        "branch": "main",
+        "rootDirectory": "apps/mat-ai-gateway",
+        "autoDeployTrigger": "On Commit",
+        "prPreviews": "Off",
+        "liveDeploymentId": "dep-dc4k6u8ae00c73dph16g",
+        "liveCommitSha": "6790ca79899b634498fd46108cf6c33174213ba2"
+      },
+      {
+        "id": "srv-d8e279kp3tds73844kjg",
+        "name": "maturion-kuc-staging",
+        "branch": "main",
+        "rootDirectory": "apps/mat-ai-gateway",
+        "autoDeployTrigger": "On Commit",
+        "prPreviews": "Off",
+        "liveDeploymentId": "dep-dc4k6u8ae00c73dph100",
+        "liveCommitSha": "6790ca79899b634498fd46108cf6c33174213ba2"
+      },
+      {
+        "id": "srv-d6ijosea2pns7396gkg0",
+        "name": "maturion-mat-ai-gateway-staging",
+        "branch": "main",
+        "rootDirectory": "apps/mat-ai-gateway",
+        "autoDeployTrigger": "Off",
+        "prPreviews": "Off",
+        "liveDeploymentId": "dep-dc6m4795efls739a9njg",
+        "liveCommitSha": "de146a84d77f6bebc1f9979fcee32d432bb3c9ff"
+      }
+    ]
+  },
+  "schema_version": 1,
+  "status": "observed-not-interlocked",
+  "production_interlocks_applied": false,
+  "workflow_source_blobs": {
+    ".github/workflows/deploy-cc-amc-fixture-exact-render.yml": {
+      "present_on_main": false,
+      "sha256": null
+    },
+    ".github/workflows/deploy-isms-portal-vercel.yml": {
+      "present_on_main": true,
+      "sha256": "016602ea7306f429b097ee054f6f6600a261fff3ffef67b34db92cee990b2f98"
+    },
+    ".github/workflows/deploy-mcp-render-staging.yml": {
+      "present_on_main": true,
+      "sha256": "3763cddd53f4be81dd87aa3b637cef0d054dfc37b1e630b8515903a60cb83870"
+    },
+    ".github/workflows/deploy-mmm-ai-gateway.yml": {
+      "present_on_main": true,
+      "sha256": "4535b0b8565e0798942cc9c2aa91ffab1f3147911f9fcbd47d8a7a7f4a32067e"
+    },
+    ".github/workflows/deploy-mmm-edge-functions.yml": {
+      "present_on_main": true,
+      "sha256": "69cc94d964743dfdd645b5bf72f4d135432d32519bf7a9bd6d5d0b54a0605e3e"
+    },
+    ".github/workflows/deploy-mmm-supabase-migrations.yml": {
+      "present_on_main": true,
+      "sha256": "8a6df8f3bb10f6860c9cb14ac6109488f72c76991ed06cd48a8bbe14ffb66a9e"
+    },
+    ".github/workflows/deploy-mmm-vercel.yml": {
+      "present_on_main": true,
+      "sha256": "45d7895ec1456c5fae71ef02d0f3bb41cc17d64e55752cb65b8bf317a4fbc6d1"
+    },
+    ".github/workflows/deploy-pit-vercel.yml": {
+      "present_on_main": true,
+      "sha256": "eb200a1cd90f7583465c4a8e01b139fabd574573294d472e62154382fecd0493"
+    },
+    ".github/workflows/mmm-live-dashboard-diagnosis.yml": {
+      "present_on_main": true,
+      "sha256": "f7f9f430072a2902fb06e9cdf7483a080e43bdf648ef0dabed611b33f8358679"
+    }
+  }
+}

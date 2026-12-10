@@ -15,7 +15,7 @@ const files=['merge-gate-interface.yml','agent-contract-audit.yml','agent-contra
 for(const file of files)test(`${file} preserves the formal evaluator trust boundary`,()=>{
   const text=workflow(file);const formal=file!=='iaa-prebrief-gate.yml';
   assert.match(text,formal?/\n {2}pull_request_target:\n/:/\n {2}pull_request:\n/);
-  if(formal){assert.doesNotMatch(text,/ref: \$\{\{ github\.event\.pull_request\.head/);assert.match(text,/ref: \$\{\{ github\.event\.pull_request\.base\.sha/);assert.equal((text.match(/run: node \.github\/scripts\/prepare-formal-gate-data\.cjs\n/g)||[]).length,(text.match(/uses: actions\/checkout@/g)||[]).length);}
+  if(formal){assert.doesNotMatch(text,/ref: \$\{\{ github\.event\.pull_request\.head/);assert.match(text,/ref: \$\{\{ github\.event\.pull_request\.base\.sha/);assert.equal((text.match(/run: node \.github\/scripts\/prepare-formal-gate-data\.cjs\n/g)||[]).length,(text.match(/uses: actions\/checkout@/g)||[]).length-1);const identity=job(text,'formal-source-identity');assert.match(identity,/id-token: write/);assert.match(identity,/ref: \$\{\{ github\.event\.pull_request\.base\.sha/);assert.match(identity,/run: node \.github\/scripts\/formal-publisher-identity\.cjs/);assert.doesNotMatch(identity,/prepare-formal-gate-data|FORMAL_GATE_APP_PRIVATE_KEY/);}
   const permissions=text.match(/^permissions:\n((?: {2}.+\n)+)/m)?.[1];assert.ok(permissions);assert.doesNotMatch(permissions,/: write/);
   for(const checkout of text.split(/uses: actions\/checkout@/).slice(1))assert.match(checkout.split(/\n {6}- name:/)[0],/persist-credentials: false/);
 });
@@ -47,7 +47,7 @@ test('PR text remains shell data in the classification step',()=>{
     const output=path.join(dir,'output');const sentinel=path.join(dir,'executed');
     const branch=`feature/$(touch '${sentinel.replace(/\\/g,'/')}')`;
     const rendered=source.replace(/\$\{\{ contains\([^\n]*?\) \}\}/g,'false');
-    const result=execute(rendered,{GATE_PR_HEAD_REF:branch,GATE_PR_BASE_REF:'main',GITHUB_OUTPUT:output});
+    const result=execute(rendered,{GATE_PR_HEAD_REF:branch,GATE_PR_BASE_REF:'main',GATE_PR_BASE_SHA:'HEAD',GATE_PR_HEAD_SHA:'HEAD',GITHUB_OUTPUT:output});
     assert.equal(result.status,0,result.stderr);assert.equal(fs.existsSync(sentinel),false);assert.match(fs.readFileSync(output,'utf8'),/pr_type=code/);
   }finally{const resolved=path.resolve(dir);assert.equal(path.dirname(resolved),path.resolve(os.tmpdir()));assert.ok(path.basename(resolved).startsWith('isms-gate-data-'));fs.rmSync(resolved,{recursive:true,force:true});}
 });
