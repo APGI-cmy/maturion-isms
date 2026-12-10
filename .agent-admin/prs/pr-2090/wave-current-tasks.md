@@ -22,16 +22,36 @@ QA/build, real signature/JWT/OIDC/HTTP/native/CodeQL tests RED then GREEN,
 separate producer and non-producing source/integration reviews, immutable source
 hashes and exact future final-G1/access/commissioning approval requests.
 
-Root owns actual read-only credential collection. It found unresolved issuer/
-scope/custody for MATURION_BOT_TOKEN and agent secret
-COPILOT_MCP_GITHUB_PERSONAL_ACCESS_TOKEN, broad owner OAuth, writer defaults and
-unattended merge paths. Full inventory/isolation/quarantine are NOT complete;
-unknown metadata must remain explicit holds. Candidate flags never prove them.
+Root owns actual read-only credential collection; its current findings and
+owner-provided grant evidence are recorded in G1N_CREDENTIAL_INVENTORY.md and
+the root's subsequent inventory records. Initial unknowns were partly resolved
+by owner evidence, while grant/custody reconciliation, broad owner automation,
+writer defaults and unattended merge paths remain explicit holds. Full inventory,
+isolation and quarantine are NOT complete. Candidate flags never prove them.
 
 New native protocol is owner-supervised with asynchronous failure observation;
 native B failure blocks, unavailable B/provider/API means no guard eligibility and
 owner closes custody. Zero-delay unseen revocation and automatic native TTL are
 not claimed. Exact changed contract needs final G1 approval before activation.
+
+Source milestone, 2026-12-10: separate QA/core/native builders completed the
+prospective six-module pipeline, journal-capacity repair and bounded host/API
+cadence. Corrected new suite140/140 and root's committed-candidate full843/843
+(old703 plus new140) pass with zero failures/cancellations/skips/todos;17 CJS
+syntax/ESLint checks pass. The v3 freeze binds all current source/routing hashes;
+earlier freezes, independently found failures and QA corrections remain preserved.
+The prior122 assertions remain unchanged. The corrected cadence expiry fixture
+is explicitly post-implementation QA correction, not an invented source RED.
+
+Root verified9b46792da2bcefdd9d6c250505e0324c8795c8bc. Private report
+g1n-root-validation-20261210/validation-9b46792d-20261210T155054Z.json SHA256
+400cc710201ac9856acd0e5b4764280d9479b1882aa31f45c8d0564b6632154b.
+Full log SHA2561ab9c7e3febfcd2d58772912a7e65b432507ffabac88c437051f5e0be58231d7.
+Protected agents/canon, old G1R/publisher/release guard and CodeQL workflow bytes
+remain unchanged; no .github reparse points exist. Two final non-producing
+independent reviews and published-candidate checks are pending. G1N_APPROVALS.md
+records concrete remaining decision/evidence boundaries without requesting
+approval for nulls. This is not formal/native assurance or release acceptance.
 
 ## Historical G1-R preparation phase (preserved)
 

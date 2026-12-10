@@ -113,7 +113,9 @@ metadata; existing histories, holds and counters are retained. Automatic failed
 network cycles back off 300, 600, 1200 then at most 1800 seconds and stop at six;
 blocked local ticks consume no failure attempt. Generic transport errors do not
 invent provider quota headers: HostLoop owns automatic-cycle backoff, while all
-direct methods still obey actual observed quota restrictions. Values are fixed,
+direct methods still obey observed quota restrictions and any existing persisted
+automatic-cycle backoff. No direct/manual caller can override that restriction;
+pending negative recording has priority once it permits work. Values are fixed,
 with no caller/CLI/environment interval override. Actual aggregate capacity and
 latency remain unproved commissioning holds.
 

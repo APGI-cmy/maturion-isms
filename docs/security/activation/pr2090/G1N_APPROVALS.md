@@ -13,7 +13,7 @@ closed-only G1-R or unchanged G2 route. A separate assurance App B owns
 Protected workflow/OIDC evidence, independently signed semantics, current
 provider/health, exact native state and owner-signed controls form one conjunction.
 The guard returns read-only advice and always denies merge/activation authority.
-The [corrected engineering freeze](../../../../.agent-admin/prs/pr-2090/g1n/joint-source-freeze-v2.md)
+The [current engineering freeze](../../../../.agent-admin/prs/pr-2090/g1n/joint-source-freeze-v3.json)
 binds source versions; independent review, real commissioning and operational
 approval are separate acceptance boundaries.
 
@@ -158,3 +158,12 @@ quota, aggregate guard/source load, provider latency, native visibility or separ
 runtime custody. Those measurements remain part of the existing A1b/A1c/A3/A4
 commissioning approvals. No interval, healthy-cache exception, live host or access
 grant is approved by this source note.
+
+The persisted scheduling restriction includes observed provider limits and
+recorded automatic failed-cycle backoff. Every publisher-owned GitHub call,
+including a direct/manual negative retry, obeys the existing notBefore/stopped
+restriction. Known negative recording has priority once that restriction permits;
+there is no immediate manual override. During the hold, fresh health/guard
+refuses eligibility even if an earlier native success remains visible. This
+conservative operating condition is part of the final G1/A1b decision, not a
+claim that a generic transport failure supplied a provider rate-limit header.
