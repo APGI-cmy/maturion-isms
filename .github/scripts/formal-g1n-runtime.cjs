@@ -10,6 +10,7 @@ const {ReadOnlyGitHubApi}=require('./formal-release-guard.cjs');
 const {GitHubApi,createJwt,OidcVerifier,validateRun,evaluateJobs}=require('./formal-publisher.cjs');
 const {core,fail,CONTEXTS,B_CONTEXT}=evidence;
 const PREFIX='/repos/'+core.REPOSITORY;
+const NETWORK_INTERVAL_MS=300000,MAX_FAILURES=6;
 const closed=()=>({merge_authorized:false,activation_authorized:false,live_authority:false});
 function typed(error,code='G1N_RUNTIME_REFUSED'){if(typeof error?.code==='string'&&/^G1[NR]_/.test(error.code))return error;return new core.G1RError(code);}
 function externalPath(input,{directory=false,code='G1N_EXTERNAL_PATH'}={}){
@@ -31,6 +32,7 @@ function installationExpiry(value){
   const parsed=Date.parse(value);if(!Number.isFinite(parsed))fail('G1N_TOKEN_SCOPE');const canonical=new Date(parsed).toISOString(),expected=value.includes('.')?canonical:canonical.replace(/\.000Z$/,'Z'),now=Date.now();
   if(value!==expected||parsed<=now||parsed>now+3660000)fail('G1N_TOKEN_SCOPE');return parsed;
 }
+function inputDigest(bundleBytes,controlBytes){return core.hash({bundleSha256:core.hash(bundleBytes),controlSha256:core.hash(controlBytes)});}
 class NativeJournal{
   constructor({directory,role,configDigest,sourceSha}){
     if(!['formal','assurance'].includes(role)||!core.digest(configDigest)||!core.sha(sourceSha))fail('G1N_JOURNAL_IDENTITY');
@@ -41,11 +43,14 @@ class NativeJournal{
       if(fs.existsSync(this.next))fail('G1N_JOURNAL_PARTIAL');
       if(fs.existsSync(this.file)){
         if(fs.lstatSync(this.file).isSymbolicLink()||fs.statSync(this.file).size>core.MAX_BYTES)fail('G1N_JOURNAL_FILE');this.value=core.parseCanonical(fs.readFileSync(this.file));
-        core.exact(this.value,['schema','role','configDigest','sourceSha','proofs','admission','checkIds','sequence','held','holdCode','history','dirty']);
+        const legacy=['schema','role','configDigest','sourceSha','proofs','admission','checkIds','sequence','held','holdCode','history','dirty'];
+        if(!Object.hasOwn(this.value,'rate')){core.exact(this.value,legacy);this.value.rate={notBefore:0,failures:0,stopped:false};}
+        core.exact(this.value,[...legacy,'rate']);core.exact(this.value.rate,['notBefore','failures','stopped']);
+        if(!Number.isSafeInteger(this.value.rate.notBefore)||this.value.rate.notBefore<0||!Number.isSafeInteger(this.value.rate.failures)||this.value.rate.failures<0||this.value.rate.failures>MAX_FAILURES||typeof this.value.rate.stopped!=='boolean'||this.value.rate.failures===MAX_FAILURES&&!this.value.rate.stopped)fail('G1N_JOURNAL_RATE');
         if(this.value.schema!=='apgi-g1n-journal-v1'||this.value.role!==role||this.value.configDigest!==configDigest||this.value.sourceSha!==sourceSha||!Array.isArray(this.value.proofs)||!Array.isArray(this.value.checkIds)||!Array.isArray(this.value.history)||this.value.history.length>200||typeof this.value.held!=='boolean'||typeof this.value.dirty!=='boolean'||!Number.isSafeInteger(this.value.sequence)||this.value.sequence<0||this.value.checkIds.some(id=>!core.positive(id))||new Set(this.value.checkIds).size!==this.value.checkIds.length)fail('G1N_JOURNAL_SCHEMA');
         // A restart never resumes an in-memory authority. Recovery needs a new closed assessment.
         this.value.held=true;this.value.holdCode='G1N_HELD_NEEDS_NEW_HEAD';
-      }else this.value={schema:'apgi-g1n-journal-v1',role,configDigest,sourceSha,proofs:[],admission:null,checkIds:[],sequence:0,held:false,holdCode:null,history:[],dirty:false};
+      }else this.value={schema:'apgi-g1n-journal-v1',role,configDigest,sourceSha,proofs:[],admission:null,checkIds:[],sequence:0,held:false,holdCode:null,history:[],dirty:false,rate:{notBefore:0,failures:0,stopped:false}};
       this.value.dirty=true;this.save();
     }catch(error){this.close();throw typed(error,'G1N_JOURNAL_CORRUPT');}
   }
@@ -82,11 +87,42 @@ async function verifyHealth({config,packet,check,fetchImpl,now}){
   if(value.nonce!==nonce||value.subjectDigest!==core.hash(packet.subject)||value.configDigest!==core.hash(config)||value.appId!==config.assuranceApp.id||value.installationId!==config.assuranceApp.installationId||value.state!=='PASS'||value.checkId!==check.id||value.checkDigest!==checkDigest(check)||value.semanticDigest!==packet.bundleDigest||!core.positive(value.providerSequence)||value.providerSequence<packet.semantic.minimumSequence||!core.digest(value.journalDigest))fail('G1N_HEALTH_HOLD');return value;
 }
 class NativePublisher{
+  #lastCurrentExpiresAt=null;
+  #validatedInputDigest=null;
+  #githubRequests=0;
   constructor(options){
     core.exact(options,['role','config','bundleBytes','controlBytes','stateDirectory','privateKey',...(options.role==='assurance'?['healthPrivateKey']:[]),...(Object.hasOwn(options,'fetchImpl')?['fetchImpl']:[])]);
     this.role=options.role;if(!['formal','assurance'].includes(this.role))fail('G1N_ROLE');this.config=evidence.validateConfig(options.config);this.bundleBytes=Buffer.from(options.bundleBytes);this.controlBytes=Buffer.from(options.controlBytes);this.subject=subjectFor(this.bundleBytes,this.config);this.privateKey=options.privateKey;this.healthPrivateKey=options.healthPrivateKey;this.fetchImpl=options.fetchImpl;
     const key=crypto.createPrivateKey(this.privateKey);if(key.asymmetricKeyType!=='rsa'||key.asymmetricKeyDetails.modulusLength<2048)fail('G1N_APP_KEY');if(this.role==='assurance'&&crypto.createPublicKey(crypto.createPrivateKey(this.healthPrivateKey)).export({format:'der',type:'spki'}).toString('base64')!==this.config.healthKey.publicKey)fail('G1N_HEALTH_KEY');
-    this.writer=new GitHubApi({fetchImpl:this.fetchImpl});this.oidc=new OidcVerifier({fetchImpl:this.fetchImpl});this.journal=new NativeJournal({directory:options.stateDirectory,role:this.role,configDigest:core.hash(this.config),sourceSha:this.config.core.sourceSha});this.busy=false;
+    this.journal=new NativeJournal({directory:options.stateDirectory,role:this.role,configDigest:core.hash(this.config),sourceSha:this.config.core.sourceSha});this.busy=false;
+    this.githubFetch=this.githubRequest.bind(this);this.writer=new GitHubApi({fetchImpl:this.githubFetch});this.oidc=new OidcVerifier({fetchImpl:this.fetchImpl});
+  }
+  get lastCurrentExpiresAt(){return this.#lastCurrentExpiresAt;}
+  get validatedInputDigest(){return this.#validatedInputDigest;}
+  get githubRequestCount(){return this.#githubRequests;}
+  #recordValidated(packet){minimumExpiry(Date.now(),[packet.currentExpiresAt]);this.#lastCurrentExpiresAt=packet.currentExpiresAt;this.#validatedInputDigest=inputDigest(this.bundleBytes,this.controlBytes);}
+  localHold(code){
+    const value=this.journal.value,prior=value.held;let changed=!prior;value.held=true;if(!prior||!value.holdCode){value.holdCode=code;changed=true;}
+    if(!value.history.some(row=>row?.type==='hold')&&value.history.length<200){value.history.push({type:'hold',code:value.holdCode,at:Date.now()});changed=true;}if(changed)this.journal.save();return {held:true,...closed()};
+  }
+  observeLocalDeadline(){if(this.#lastCurrentExpiresAt!==null&&this.#lastCurrentExpiresAt<=Date.now())this.localHold('G1N_LOCAL_DEADLINE_EXPIRED');return {held:this.journal.value.held,...closed()};}
+  async githubRequest(input,options){
+    const url=new URL(input);if(url.origin!=='https://api.github.com'||url.username||url.password||url.hash||url.port)fail('G1N_GITHUB_ORIGIN');
+    const rate=this.journal.value.rate,now=Date.now();if(rate.stopped||rate.notBefore>now)fail('G1N_RATE_HELD');
+    this.#githubRequests++;let response;
+    try{response=await (this.fetchImpl||globalThis.fetch)(input,options);}catch(error){throw typed(error,'G1N_GITHUB_TRANSPORT');}
+    const remaining=response.headers.get('x-ratelimit-remaining'),reset=response.headers.get('x-ratelimit-reset'),retry=response.headers.get('retry-after'),limited=[403,429].includes(response.status);
+    const integer=value=>typeof value==='string'&&/^(?:0|[1-9]\d*)$/.test(value)&&Number.isSafeInteger(Number(value));
+    let malformed=remaining!==null&&!integer(remaining),until=now;
+    const exhausted=remaining==='0';
+    if(exhausted||limited){
+      until=now+NETWORK_INTERVAL_MS;
+      if(exhausted&&reset===null)malformed=true;
+      if(reset!==null){if(!integer(reset)||Number(reset)*1000>now+86400000)malformed=true;else until=Math.max(until,Number(reset)*1000+1000);}
+      if(retry!==null){if(!integer(retry)||Number(retry)>86400)malformed=true;else until=Math.max(until,now+Number(retry)*1000);}
+      rate.notBefore=Math.max(rate.notBefore,until);if(malformed)rate.stopped=true;this.journal.save();fail(malformed?'G1N_RATE_METADATA':'G1N_RATE_HELD');
+    }
+    if(malformed){rate.stopped=true;this.journal.save();fail('G1N_RATE_METADATA');}return response;
   }
   async credentials(){
     const identity=this.config[this.role==='formal'?'formalApp':'assuranceApp'],permissions=this.role==='formal'?evidence.A_PERMISSIONS:evidence.B_PERMISSIONS,jwt=createJwt(identity.id,this.privateKey),app=(await this.writer.request('GET','/app',jwt)).value;
@@ -96,17 +132,18 @@ class NativePublisher{
     const access=(await this.writer.request('POST','/app/installations/'+identity.installationId+'/access_tokens',jwt,{repository_ids:[core.REPOSITORY_ID],permissions})).value;
     const tokenExpires=installationExpiry(access.expires_at);
     if(typeof access.token!=='string'||!access.token||/[\r\n]/.test(access.token)||!same(access.permissions,permissions)||access.repository_selection!=='selected'||!same(access.repositories?.map(row=>({id:row.id,full_name:row.full_name})),[{id:core.REPOSITORY_ID,full_name:core.REPOSITORY}]))fail('G1N_TOKEN_SCOPE');
-    const readApi=new ReadOnlyGitHubApi({token:access.token,fetchImpl:this.fetchImpl}),repositories=await readApi.list('/installation/repositories','repositories');if(!same(repositories.map(row=>({id:row.id,full_name:row.full_name})),[{id:core.REPOSITORY_ID,full_name:core.REPOSITORY}]))fail('G1N_TOKEN_REPOSITORIES');
+    const readApi=new ReadOnlyGitHubApi({token:access.token,fetchImpl:this.githubFetch}),repositories=await readApi.list('/installation/repositories','repositories');if(!same(repositories.map(row=>({id:row.id,full_name:row.full_name})),[{id:core.REPOSITORY_ID,full_name:core.REPOSITORY}]))fail('G1N_TOKEN_REPOSITORIES');
     this.token=access.token;this.tokenExpires=tokenExpires;this.api=readApi;return this.api;
   }
   async acceptIdentity(token){
     if(this.role!=='formal'||this.busy)fail('G1N_IDENTITY_ROLE');
+    this.busy=true;
     try{const proof=await this.oidc.verify(token,{identityAudience:this.config.identityAudience,sourceSha:this.config.core.sourceSha,repository:core.REPOSITORY,repositoryId:core.REPOSITORY_ID,ownerId:core.OWNER_ID,workflows:this.config.workflows});
       if(proof.prNumber!==this.subject.pr||proof.headSha!==this.subject.head||proof.baseSha!==this.subject.base)fail('G1N_OIDC_SUBJECT');
       const api=await this.credentials(),run=(await api.request('GET',PREFIX+'/actions/runs/'+proof.runId)).value,workflow=this.config.workflows.find(row=>row.id===proof.workflowId);
       if(!validateRun(run,workflow,{number:this.subject.pr,head:this.subject.head,base:this.subject.base},{repositoryId:core.REPOSITORY_ID,sourceSha:this.config.core.sourceSha})||run.run_attempt!==proof.attempt)fail('G1N_OIDC_RUN');
       if(this.journal.value.proofs.some(row=>row.jti===proof.jti))fail('G1N_OIDC_REPLAY');this.journal.value.proofs=this.journal.value.proofs.filter(row=>row.workflowId!==proof.workflowId);this.journal.value.proofs.push(proof);this.journal.save();return closed();
-    }catch(error){throw typed(error,'G1N_OIDC_REFUSED');}
+    }catch(error){if(this.journal.value.rate.stopped||this.journal.value.rate.notBefore>Date.now())this.localHold('G1N_RATE_HELD');throw typed(error,'G1N_OIDC_REFUSED');}finally{this.busy=false;}
   }
   async workflowProofs(api){
     const output=[];for(const workflow of this.config.workflows){const proof=this.journal.value.proofs.find(row=>row.workflowId===workflow.id);if(!proof)fail('G1N_OIDC_MISSING');
@@ -144,6 +181,11 @@ class NativePublisher{
     }catch{if(value.holdCode!=='G1N_INVALIDATION_UNCONFIRMED'){value.holdCode='G1N_INVALIDATION_UNCONFIRMED';this.journal.save();}}}
     return {held:true,code:value.holdCode,invalidation_confirmed:confirmed,invalidatedCheckIds:invalidated,...closed()};
   }
+  async retryNegative(){
+    if(this.busy||!this.journal.value.held)fail('G1N_NEGATIVE_RETRY_STATE');this.busy=true;
+    try{await this.credentials();return await this.hold(this.journal.value.holdCode||'G1N_HELD_NEEDS_NEW_HEAD');}
+    catch(error){return await this.hold(typed(error).code);}finally{this.busy=false;}
+  }
   async reconcile(update={}){
     if(this.busy)fail('G1N_RUNTIME_BUSY');this.busy=true;
     try{
@@ -160,19 +202,19 @@ class NativePublisher{
       const checkpoint=await checkpointPair({config:this.config,packet,fetchImpl:this.fetchImpl,now:controls.providerClock(api),minimum:this.journal.value.sequence});this.journal.value.sequence=checkpoint.sequence;this.journal.save();
       let runs=[];if(this.role==='formal'){const b=(await checkSet(api,this.config,subject,['assurance']))[0];if(b.certificate.bundleDigest!==packet.bundleDigest)fail('G1N_B_COHORT');await verifyHealth({config:this.config,packet,check:b.check,fetchImpl:this.fetchImpl,now:controls.providerClock(api)});runs=await this.workflowProofs(api);}
       const names=this.role==='formal'?CONTEXTS:[B_CONTEXT],ownId=this.config[this.role==='formal'?'formalApp':'assuranceApp'].id,checks=await api.list(PREFIX+'/commits/'+subject.head+'/check-runs','check_runs'),owned=checks.filter(row=>row.app?.id===ownId&&names.includes(row.name));
-      if(existing){if(owned.length!==names.length||names.some(name=>owned.filter(row=>row.name===name).length!==1)||owned.some(check=>!this.journal.value.checkIds.includes(check.id)||check.status!=='completed'||check.conclusion!=='success'||!same(certificate(check,this.config,subject,this.role),existing)))fail('G1N_EXISTING_CHECK_CHANGED');await this.validateCurrent(api,native,packet,existing);return {...closed(),admissionId:existing.admissionId};}
+      if(existing){if(owned.length!==names.length||names.some(name=>owned.filter(row=>row.name===name).length!==1)||owned.some(check=>!this.journal.value.checkIds.includes(check.id)||check.status!=='completed'||check.conclusion!=='success'||!same(certificate(check,this.config,subject,this.role),existing)))fail('G1N_EXISTING_CHECK_CHANGED');const verified=await this.validateCurrent(api,native,packet,existing);this.#recordValidated(verified);return {...closed(),admissionId:existing.admissionId};}
       if(owned.length)fail('G1N_COLD_CHECKS');
       const cert={schema:'apgi-g1n-admission-v1',role:this.role,subject:core.copy(subject),configDigest:packet.configDigest,bundleDigest:packet.bundleDigest,heldNativeDigest:native.heldNativeDigest,inventoryDigest:packet.inventoryDigest,commissionControl:packet.control,admittedAt:packet.admittedAt,providerSequence:checkpoint.sequence,verdictDigest:packet.semantic.verdictDigest,runs};cert.admissionId=core.hash(cert);
       this.journal.value.admission=cert;this.journal.value.history.push({type:'admit',admissionId:cert.admissionId,at:packet.admittedAt});this.journal.save();
       const summary=core.canonical({schema:'apgi-g1n-check-v1',role:this.role,certificate:cert,certificateSha256:core.hash(cert)});
       for(const name of names){const result=(await this.writer.request('POST',PREFIX+'/check-runs',this.token,{name,head_sha:subject.head,status:'in_progress',started_at:new Date(packet.admittedAt).toISOString(),external_id:'g1n:'+cert.admissionId+':'+name,output:{title:'G1N assessment pending',summary}})).value;if(!core.positive(result.id)||result.app?.id!==ownId||result.name!==name||result.head_sha!==subject.head)fail('G1N_CREATE_RESPONSE');this.journal.value.checkIds.push(result.id);this.journal.save();}
       for(const id of this.journal.value.checkIds){await this.validateCurrent(api,native,packet,null);await this.writer.request('PATCH',PREFIX+'/check-runs/'+id,this.token,{status:'completed',conclusion:'success',completed_at:new Date(controls.providerClock(api)).toISOString(),output:{title:'G1N assessment passed',summary}});}
-      this.journal.save();return {...closed(),admissionId:cert.admissionId};
+      this.journal.save();this.#recordValidated(packet);return {...closed(),admissionId:cert.admissionId};
     }catch(error){return await this.hold(typed(error).code);}finally{this.busy=false;}
   }
   async health(nonce){
     if(this.role!=='assurance'||!core.id(nonce)||this.busy)fail('G1N_HEALTH_REQUEST');this.busy=true;let state='HELD',check=null,packet=null,checkpoint=null,now=Date.now();
-    try{if(!this.api||this.tokenExpires<=Date.now())fail('G1N_HEALTH_CREDENTIAL_UNAVAILABLE');const api=new ReadOnlyGitHubApi({token:this.token,fetchImpl:this.fetchImpl});if(this.journal.value.held||!this.journal.value.admission)fail('G1N_HEALTH_HELD');const retained=core.parseCanonical(this.controlBytes).payload?.purpose==='supervised-release',native=await controls.observeNative({api,config:this.config,subject:this.subject,phase:retained?'retained-existing':'held'});packet=await controls.loadPacket({api,config:this.config,bundleBytes:this.bundleBytes,controlBytes:this.controlBytes,subject:this.subject,native,admittedAt:this.journal.value.admission.admittedAt});if(native.phase==='owner-window'&&packet.purpose!=='supervised-release')fail('G1N_WINDOW_CONTROL_PURPOSE');checkpoint=await checkpointPair({config:this.config,packet,fetchImpl:this.fetchImpl,now:controls.providerClock(api),minimum:this.journal.value.sequence});this.journal.value.sequence=checkpoint.sequence;this.journal.save();const row=(await checkSet(api,this.config,this.subject,['assurance']))[0];if(!same(row.certificate,this.journal.value.admission))fail('G1N_HEALTH_ADMISSION');check=row.check;packet=await this.validateCurrent(api,native,packet,this.journal.value.admission);now=controls.providerClock(api);state='PASS';
+    try{if(!this.api||this.tokenExpires<=Date.now())fail('G1N_HEALTH_CREDENTIAL_UNAVAILABLE');const api=new ReadOnlyGitHubApi({token:this.token,fetchImpl:this.githubFetch});if(this.journal.value.held||!this.journal.value.admission)fail('G1N_HEALTH_HELD');const retained=core.parseCanonical(this.controlBytes).payload?.purpose==='supervised-release',native=await controls.observeNative({api,config:this.config,subject:this.subject,phase:retained?'retained-existing':'held'});packet=await controls.loadPacket({api,config:this.config,bundleBytes:this.bundleBytes,controlBytes:this.controlBytes,subject:this.subject,native,admittedAt:this.journal.value.admission.admittedAt});if(native.phase==='owner-window'&&packet.purpose!=='supervised-release')fail('G1N_WINDOW_CONTROL_PURPOSE');checkpoint=await checkpointPair({config:this.config,packet,fetchImpl:this.fetchImpl,now:controls.providerClock(api),minimum:this.journal.value.sequence});this.journal.value.sequence=checkpoint.sequence;this.journal.save();const row=(await checkSet(api,this.config,this.subject,['assurance']))[0];if(!same(row.certificate,this.journal.value.admission))fail('G1N_HEALTH_ADMISSION');check=row.check;packet=await this.validateCurrent(api,native,packet,this.journal.value.admission);now=controls.providerClock(api);state='PASS';
     }catch(error){this.journal.value.held=true;this.journal.value.holdCode=typed(error).code;this.journal.save();}finally{this.busy=false;}
     now=Math.max(now,Date.now());let expires=now+10000;
     if(state==='PASS'){try{expires=minimumExpiry(now,[now+10000,packet.currentExpiresAt,packet.expiresAt,checkpoint.expiresAt,evidence.stamp(this.config.healthKey.expiresAt),this.tokenExpires]);}catch(error){state='HELD';this.journal.value.held=true;this.journal.value.holdCode=typed(error).code;this.journal.save();}}
@@ -180,4 +222,4 @@ class NativePublisher{
     return {schema:'apgi-g1n-health-v1',payload,signature:crypto.sign(null,Buffer.concat([Buffer.from('APGI-G1N/v1/health\0'),Buffer.from(core.canonical(payload))]),this.healthPrivateKey).toString('base64')};
   }
 }
-module.exports={NativeJournal,NativePublisher,subjectFor,checkDigest,certificate,checkSet,checkpointPair,verifyHealth,closed,typed,externalPath,minimumExpiry};
+module.exports={NativeJournal,NativePublisher,subjectFor,checkDigest,certificate,checkSet,checkpointPair,verifyHealth,closed,typed,externalPath,minimumExpiry,inputDigest};

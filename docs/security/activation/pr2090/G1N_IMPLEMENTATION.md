@@ -92,6 +92,31 @@ not open listeners or read keys. Public challenge reads use the shared bounded
 HTTPS transport with public-address pinning, TLS/SNI validation, absolute deadline,
 no redirects, no proxy configuration and no credential forwarding.
 
+HostLoop replaces the ten-second network poll with a ten-second local file/digest/
+known-current-deadline check and a 300-second unchanged-input background interval.
+A changed fixed input requests a complete early assessment, subject to every
+persisted restriction; no cached healthy result grants freshness. Local deadline
+expiry latches a negative without GitHub calls. Already-held negative recording
+has priority once quota/backoff permits and does not create another admission.
+Confirmed negative recording ends automatic repeated writes for that host process.
+Default health ingress checks the real loop's fixed input digests before and after
+full current verification; pending changes cannot return an old PASS.
+
+Only publisher-owned fixed-origin GitHub calls use the rate observer, including
+writer, current native reads, formal identity and guard-triggered B health. Actual
+403/429, Retry-After and exhausted remaining/reset metadata persist restrictive
+notBefore/stopped state before another request. Required malformed metadata stops
+automatic work. Provider/health public HTTPS remains on its original transport
+without GitHub credentials. The separate guard read credential is not claimed to
+share this limiter. Exact legacy journals migrate only by adding restrictive rate
+metadata; existing histories, holds and counters are retained. Automatic failed
+network cycles back off 300, 600, 1200 then at most 1800 seconds and stop at six;
+blocked local ticks consume no failure attempt. Generic transport errors do not
+invent provider quota headers: HostLoop owns automatic-cycle backoff, while all
+direct methods still obey actual observed quota restrictions. Values are fixed,
+with no caller/CLI/environment interval override. Actual aggregate capacity and
+latency remain unproved commissioning holds.
+
 Observed B rejection can establish an actual required-check failure when the
 publisher reaches GitHub. Asynchronous outages can leave old native successes;
 there is no native TTL, atomic custom merge predicate or zero-delay unobserved

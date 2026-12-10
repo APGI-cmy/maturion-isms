@@ -1,4 +1,34 @@
-# PR2090 safe activation plan — 10 December 2026
+# PR2090 preparation and approval boundaries — 10 December 2026
+
+**Current work: G1-N native rejection/release integration and credential inventory,
+implementation and independent review only. No merge or activation is approved.**
+
+The [G1-N implementation](G1N_IMPLEMENTATION.md) adds the prospective two-App
+publisher, independent failure check, read-only release guard and protected-source
+router. The committed selector remains null/null and preserves the legacy route.
+The [remaining decisions](G1N_APPROVALS.md) identify the changed final G1 contract
+and exact A1/A2/A3/A4 evidence needed before an operational request. **A1a stays
+deferred.** Existing source, access and commissioning holds are not waived.
+
+The [credential collection](G1N_CREDENTIAL_INVENTORY.md),
+[account-list supplement](g1n-inventory-app-lists-update.json) and
+[OAuth grant supplement](g1n-inventory-oauth-grants-update.json) preserve unresolved
+installed-App, read-token, runtime-consumer, custody and quarantine obligations.
+None is a complete release inventory attestation. Account-wide private grant
+details remain outside this public repository.
+
+G1-N correction evidence, QA-to-RED appointments and immutable source freezes are
+under [the current wave](../../../../.agent-admin/prs/pr-2090/g1n). Final source
+review and published-candidate verification are recorded separately as they finish;
+earlier G2/G1-R review results below do not accept later G1-N source. No App,
+credential grant, provider, host, native policy or production service is activated
+by source review. ISMS remains public; billing and CodeQL settings stay unchanged.
+
+## Historical G2 and G1-R preparation checkpoints
+
+The following records retain their original scope and evidence. Their references
+to missing G1-N engineering describe those earlier candidates, not the current
+source milestone above.
 
 **Status: approved G2 implementation candidate independently reviewed. Merge and activation remain held.**
 

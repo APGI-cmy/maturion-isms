@@ -1,0 +1,49 @@
+{
+  "record_type": "G1N-native-cadence-source-freeze",
+  "date_local": "2026-12-10",
+  "prepared_after_commit": "06a6ee04",
+  "supersedes_for_current_source": [
+    "joint-source-freeze.md",
+    "joint-source-freeze-v2.md"
+  ],
+  "production_sha256_lf": {
+    ".github/scripts/formal-g1n-evidence.cjs": "c998631bb268abdcb5031899851527971ed1c465a393cee8757a995fa8723f72",
+    ".github/scripts/formal-g1n-controls.cjs": "b3c8f725af0424d083958b77dc55d75858f1160121f659375dbf2d56bca8b237",
+    ".github/scripts/formal-g1n-runtime.cjs": "a567fcc6f2b13864ee476a2f3007e16fa2760f482a1663ba279b1251e68ef8b9",
+    ".github/scripts/formal-g1n-host.cjs": "b7697229bf13f3e2e91e8cbceacc4a43a6f63afd1c85a6cd8c77ea619c3aa0bd",
+    ".github/scripts/formal-g1n-guard.cjs": "4bc33bbfdaa813e20718fd4e74407577530dc61d264f16c59360a1d038a06f89",
+    ".github/scripts/formal-g1n-source.cjs": "71d733533276e4fdc4e5f2fcf747d0c952322bbc47c9b523b31ae23f773f585d"
+  },
+  "routing_sha256_lf": {
+    ".github/formal-g1n-policy.json": "7cd7b9db20b9b73e2cfe890663b2e82bcaeffd2135b8012088144c586bd9b4eb",
+    ".github/workflows/merge-gate-interface.yml": "cbe70181c56badc8ca79f1bbe4d7c007f262d3bd7f58ca8e2ad069559b20da95",
+    ".github/workflows/agent-contract-audit.yml": "7b404f2f537a2d6b632d1afe6195fb7ea0e23459d41cd95de0dd578c220c29de",
+    ".github/workflows/agent-contract-format-gate.yml": "0635f1f33ad6b9a96278a971b82e92f7079e0d852a2e9c14f090b6a75bbfbfca"
+  },
+  "qa_sha256_lf": {
+    ".github/scripts/formal-g1n-cadence.test.cjs": "7e3db3ee4d74e7cd464b97b2fda2e62bcb9ae1cf871d20c01739e48b1f50859a",
+    ".github/scripts/formal-g1n-fixture.cjs": "3085482539a84c34798433bc675539aaa1f92e7aafc66b0f02b529e8fb9ab3e9"
+  },
+  "producer": {
+    "tests": 140,
+    "passed": 140,
+    "failed": 0,
+    "skipped": 0,
+    "todo": 0,
+    "report": "g1n-qa-20261210/native-builder-cadence-handoff.json",
+    "report_sha256": "273362d82b42c2e6263c2beabf7a24ee22598c705a87ee8b499e0bbab0630307"
+  },
+  "scope_notes": [
+    "All original raw failed probes and freezes remain preserved.",
+    "The corrected case3 premise is honestly documented in cadence-fixture-disposition.md.",
+    "Universal persisted notBefore restricts direct calls as well as automatic polling; negative retries wait until quota/backoff permits. No override was added.",
+    "Root full regression, independent final review and published-candidate checks are separate subsequent records.",
+    "Null/null selector preserves legacy route. No settings, grants, credentials, hosting, merge or activation are changed."
+  ],
+  "full_inventory_complete": false,
+  "hosted_commissioned": false,
+  "formal_iaa_acceptance": false,
+  "merge_authorized": false,
+  "activation_authorized": false,
+  "live_authority": false
+}
