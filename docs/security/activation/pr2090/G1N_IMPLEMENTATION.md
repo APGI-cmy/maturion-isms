@@ -30,6 +30,13 @@ checks are changed to failure; unreachable GitHub writes are explicitly unconfir
 The current conservative recovery contract is G1N_HELD_NEEDS_NEW_HEAD. A new
 commission grant on the same head cannot erase the history or create duplicate
 checks. Restarted or partial/corrupt state cannot resume cached authority.
+Already-latched retries preserve the first hold and all existing history without
+appending duplicate poll rows, including journals already at their 200-row bound.
+They still retry invalidation of the original owned checks when GitHub becomes
+reachable. The returned invalidation result is confirmed only after authenticated
+negative responses match the exact check IDs, App, context, head and failure state;
+missing or uncertain results remain explicitly unconfirmed. A retry never clears
+the hold, replaces the admission or creates another check.
 
 First admission verifies all core semantic/runtime/provenance/control signatures
 and their validity at the then-current time. Existing unchanged admissions may

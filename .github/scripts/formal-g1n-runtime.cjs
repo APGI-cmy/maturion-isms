@@ -126,9 +126,23 @@ class NativePublisher{
     await controls.loadPacket({api,config:this.config,bundleBytes:this.bundleBytes,controlBytes:this.controlBytes,subject:this.subject,native:finalNative,admittedAt:existing?.admittedAt??null});return finalPacket;
   }
   async hold(code){
-    this.journal.value.held=true;this.journal.value.holdCode=code;this.journal.value.history.push({type:'hold',code,at:Date.now()});if(this.journal.value.history.length>200)fail('G1N_JOURNAL_HISTORY');this.journal.save();
-    if(this.api&&this.token){try{const checks=await this.api.list(PREFIX+'/commits/'+this.subject.head+'/check-runs','check_runs'),id=this.config[this.role==='formal'?'formalApp':'assuranceApp'].id,names=this.role==='formal'?CONTEXTS:[B_CONTEXT];for(const check of checks.filter(row=>row.app?.id===id&&names.includes(row.name))){await this.writer.request('PATCH',PREFIX+'/check-runs/'+check.id,this.token,{status:'completed',conclusion:'failure',completed_at:new Date().toISOString(),output:{title:'G1N held',summary:core.canonical({schema:'apgi-g1n-held-v1',code})}});}}catch{this.journal.value.holdCode='G1N_INVALIDATION_UNCONFIRMED';this.journal.save();}}
-    return {held:true,code:this.journal.value.holdCode,...closed()};
+    const value=this.journal.value,wasHeld=value.held,firstCode=wasHeld&&value.holdCode?value.holdCode:code;let changed=!wasHeld;
+    value.held=true;if(!wasHeld)value.holdCode=code;
+    // Preserve the first hold and every legacy row. Polling the same latched
+    // incident must never exhaust history before the negative safety action.
+    if(!value.history.some(row=>row?.type==='hold')&&value.history.length<200){value.history.push({type:'hold',code:firstCode,at:Date.now()});changed=true;}
+    if(changed)this.journal.save();let confirmed=false;const invalidated=[];
+    if(this.api&&this.token){try{
+      const checks=await this.api.list(PREFIX+'/commits/'+this.subject.head+'/check-runs','check_runs'),id=this.config[this.role==='formal'?'formalApp':'assuranceApp'].id,names=this.role==='formal'?CONTEXTS:[B_CONTEXT],owned=checks.filter(row=>row.app?.id===id&&names.includes(row.name));
+      if(value.checkIds.some(checkId=>!owned.some(check=>check.id===checkId)))fail('G1N_INVALIDATION_MISSING_CHECK');
+      for(const check of owned){
+        if(!core.positive(check.id)||check.head_sha!==this.subject.head)fail('G1N_INVALIDATION_CHECK_BINDING');
+        const result=(await this.writer.request('PATCH',PREFIX+'/check-runs/'+check.id,this.token,{status:'completed',conclusion:'failure',completed_at:new Date().toISOString(),output:{title:'G1N held',summary:core.canonical({schema:'apgi-g1n-held-v1',code})}})).value;
+        if(result.id!==check.id||result.app?.id!==id||result.name!==check.name||result.head_sha!==this.subject.head||result.status!=='completed'||result.conclusion!=='failure')fail('G1N_INVALIDATION_RESULT');invalidated.push(check.id);
+      }
+      confirmed=true;if(value.holdCode!==code){value.holdCode=code;this.journal.save();}
+    }catch{if(value.holdCode!=='G1N_INVALIDATION_UNCONFIRMED'){value.holdCode='G1N_INVALIDATION_UNCONFIRMED';this.journal.save();}}}
+    return {held:true,code:value.holdCode,invalidation_confirmed:confirmed,invalidatedCheckIds:invalidated,...closed()};
   }
   async reconcile(update={}){
     if(this.busy)fail('G1N_RUNTIME_BUSY');this.busy=true;
