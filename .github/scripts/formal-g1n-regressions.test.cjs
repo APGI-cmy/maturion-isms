@@ -45,12 +45,22 @@ test('host rejects Git-owned public inputs or state before touching a nonexisten
   fs.writeFileSync(path.join(gitFileDirectory,'.git'),'gitdir: '+path.join(inside,'.git').replace(/\\/g,'/')+'\n');
   const configFile=path.join(outside,'public-config.json'),bundleFile=path.join(outside,'public-bundle.json'),controlFile=path.join(outside,'public-control.json');
   fs.writeFileSync(configFile,canonical(f.config));fs.writeFileSync(bundleFile,f.bundleBytes);fs.writeFileSync(controlFile,f.controlBytes);
-  const observations=[];
+  const observations=[],dummyKey=path.join(outside,'NO_PRIVATE_KEY_EXISTS');
   for(const [label,configDirectory,stateDirectory]of [['git-directory',inside,outside],['git-metadata-file',gitFileDirectory,outside],['git-owned-state',outside,inside]]){
     const candidate=path.join(configDirectory,'host-public-config-'+label+'.json');fs.writeFileSync(candidate,canonical(f.config));
-    let observed;try{startHost({role:'formal',configFile:candidate,bundleFile,controlFile,stateDirectory,privateKeyFile:path.join(outside,'NO_PRIVATE_KEY_EXISTS'),healthPrivateKeyFile:null,port:43219});}catch(error){observed=error;}
-    observations.push({label,code:observed?.code});
+    const keyTouches=[],originals=new Map();
+    const record=(operation,input)=>{if((typeof input==='string'||Buffer.isBuffer(input))&&path.resolve(String(input))===path.resolve(dummyKey))keyTouches.push(operation);};
+    for(const operation of ['lstatSync','statSync','realpathSync','readFileSync','openSync','existsSync','accessSync']){
+      const original=fs[operation],guarded=function(...args){record(operation,args[0]);return Reflect.apply(original,fs,args);};
+      if(typeof original.native==='function')guarded.native=function(...args){record(operation+'.native',args[0]);return Reflect.apply(original.native,fs,args);};
+      originals.set(operation,original);fs[operation]=guarded;
+    }
+    let observed;
+    try{startHost({role:'formal',configFile:candidate,bundleFile,controlFile,stateDirectory,privateKeyFile:dummyKey,healthPrivateKeyFile:null,port:43219});}
+    catch(error){observed=error;}
+    finally{for(const [operation,original]of originals)fs[operation]=original;}
+    observations.push({label,code:observed?.code,keyTouches});
   }
-  assert.deepEqual(observations,[{label:'git-directory',code:'G1N_HOST_FILE'},{label:'git-metadata-file',code:'G1N_HOST_FILE'},{label:'git-owned-state',code:'G1N_HOST_FILE'}]);
+  assert.deepEqual(observations,[{label:'git-directory',code:'G1N_HOST_FILE',keyTouches:[]},{label:'git-metadata-file',code:'G1N_HOST_FILE',keyTouches:[]},{label:'git-owned-state',code:'G1N_HOST_FILE',keyTouches:[]}]);
   assert.equal(f.requests.length,0,'no provider interaction or host reconciliation is reached');
 });

@@ -3,7 +3,6 @@
 const fs=require('node:fs');
 const path=require('node:path');
 const crypto=require('node:crypto');
-const {spawnSync}=require('node:child_process');
 const {isDeepStrictEqual:same}=require('node:util');
 const evidence=require('./formal-g1n-evidence.cjs');
 const controls=require('./formal-g1n-controls.cjs');
@@ -13,11 +12,29 @@ const {core,fail,CONTEXTS,B_CONTEXT}=evidence;
 const PREFIX='/repos/'+core.REPOSITORY;
 const closed=()=>({merge_authorized:false,activation_authorized:false,live_authority:false});
 function typed(error,code='G1N_RUNTIME_REFUSED'){if(typeof error?.code==='string'&&/^G1[NR]_/.test(error.code))return error;return new core.G1RError(code);}
+function externalPath(input,{directory=false,code='G1N_EXTERNAL_PATH'}={}){
+  try{
+    if(typeof input!=='string'||!input||fs.lstatSync(input).isSymbolicLink())fail(code);
+    const real=fs.realpathSync(input),stat=fs.statSync(real);
+    if(directory?!stat.isDirectory():!stat.isFile()||stat.size>core.MAX_BYTES)fail(code);
+    if(/(?:^|[\\/])OneDrive(?:[\\/]|$)/i.test(real))fail(code);
+    let cursor=directory?real:path.dirname(real);
+    while(true){if(fs.existsSync(path.join(cursor,'.git')))fail(code);const parent=path.dirname(cursor);if(parent===cursor)break;cursor=parent;}
+    return real;
+  }catch{fail(code);}
+}
+function minimumExpiry(now,values,code='G1N_CURRENT_EXPIRY'){
+  if(!core.positive(now)||!Array.isArray(values)||!values.length||values.some(value=>!core.positive(value)||value<=now))fail(code);return Math.min(...values);
+}
+function installationExpiry(value){
+  if(typeof value!=='string'||!/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{3})?Z$/.test(value))fail('G1N_TOKEN_SCOPE');
+  const parsed=Date.parse(value);if(!Number.isFinite(parsed))fail('G1N_TOKEN_SCOPE');const canonical=new Date(parsed).toISOString(),expected=value.includes('.')?canonical:canonical.replace(/\.000Z$/,'Z'),now=Date.now();
+  if(value!==expected||parsed<=now||parsed>now+3660000)fail('G1N_TOKEN_SCOPE');return parsed;
+}
 class NativeJournal{
   constructor({directory,role,configDigest,sourceSha}){
     if(!['formal','assurance'].includes(role)||!core.digest(configDigest)||!core.sha(sourceSha))fail('G1N_JOURNAL_IDENTITY');
-    const real=fs.realpathSync(directory);if(fs.lstatSync(directory).isSymbolicLink()||/(?:^|[\\/])OneDrive(?:[\\/]|$)/i.test(real))fail('G1N_JOURNAL_DIRECTORY');
-    const git=spawnSync('git',['rev-parse','--show-toplevel'],{cwd:real,encoding:'utf8',timeout:3000,windowsHide:true,env:{...process.env,GIT_DIR:undefined,GIT_WORK_TREE:undefined}});if(git.error||git.signal||git.status===0)fail('G1N_JOURNAL_REPOSITORY');
+    const real=externalPath(directory,{directory:true,code:'G1N_JOURNAL_DIRECTORY'});
     this.directory=real;this.file=path.join(real,'native-journal.json');this.lockFile=path.join(real,'native-journal.lock');this.next=path.join(real,'native-journal.next');
     try{this.lock=fs.openSync(this.lockFile,'wx',0o600);fs.writeFileSync(this.lock,String(process.pid));fs.fsyncSync(this.lock);}catch{fail('G1N_JOURNAL_LOCK');}
     try{
@@ -77,9 +94,10 @@ class NativePublisher{
     const installation=(await this.writer.request('GET','/app/installations/'+identity.installationId,jwt)).value;
     if(installation.id!==identity.installationId||installation.app_id!==identity.id||installation.account?.id!==core.OWNER_ID||installation.account.login!=='APGI-cmy'||installation.account.type!=='User'||installation.repository_selection!=='selected'||installation.suspended_at!==null||!same(installation.permissions,permissions))fail('G1N_INSTALLATION_SCOPE');
     const access=(await this.writer.request('POST','/app/installations/'+identity.installationId+'/access_tokens',jwt,{repository_ids:[core.REPOSITORY_ID],permissions})).value;
-    if(typeof access.token!=='string'||!access.token||/[\r\n]/.test(access.token)||!same(access.permissions,permissions)||access.repository_selection!=='selected'||Date.parse(access.expires_at)<=Date.now()||Date.parse(access.expires_at)>Date.now()+3660000||!same(access.repositories?.map(row=>({id:row.id,full_name:row.full_name})),[{id:core.REPOSITORY_ID,full_name:core.REPOSITORY}]))fail('G1N_TOKEN_SCOPE');
+    const tokenExpires=installationExpiry(access.expires_at);
+    if(typeof access.token!=='string'||!access.token||/[\r\n]/.test(access.token)||!same(access.permissions,permissions)||access.repository_selection!=='selected'||!same(access.repositories?.map(row=>({id:row.id,full_name:row.full_name})),[{id:core.REPOSITORY_ID,full_name:core.REPOSITORY}]))fail('G1N_TOKEN_SCOPE');
     const readApi=new ReadOnlyGitHubApi({token:access.token,fetchImpl:this.fetchImpl}),repositories=await readApi.list('/installation/repositories','repositories');if(!same(repositories.map(row=>({id:row.id,full_name:row.full_name})),[{id:core.REPOSITORY_ID,full_name:core.REPOSITORY}]))fail('G1N_TOKEN_REPOSITORIES');
-    this.token=access.token;this.tokenExpires=Date.parse(access.expires_at);this.api=readApi;return this.api;
+    this.token=access.token;this.tokenExpires=tokenExpires;this.api=readApi;return this.api;
   }
   async acceptIdentity(token){
     if(this.role!=='formal'||this.busy)fail('G1N_IDENTITY_ROLE');
@@ -142,9 +160,10 @@ class NativePublisher{
     if(this.role!=='assurance'||!core.id(nonce)||this.busy)fail('G1N_HEALTH_REQUEST');this.busy=true;let state='HELD',check=null,packet=null,checkpoint=null,now=Date.now();
     try{if(!this.api||this.tokenExpires<=Date.now())fail('G1N_HEALTH_CREDENTIAL_UNAVAILABLE');const api=new ReadOnlyGitHubApi({token:this.token,fetchImpl:this.fetchImpl});if(this.journal.value.held||!this.journal.value.admission)fail('G1N_HEALTH_HELD');const retained=core.parseCanonical(this.controlBytes).payload?.purpose==='supervised-release',native=await controls.observeNative({api,config:this.config,subject:this.subject,phase:retained?'retained-existing':'held'});packet=await controls.loadPacket({api,config:this.config,bundleBytes:this.bundleBytes,controlBytes:this.controlBytes,subject:this.subject,native,admittedAt:this.journal.value.admission.admittedAt});if(native.phase==='owner-window'&&packet.purpose!=='supervised-release')fail('G1N_WINDOW_CONTROL_PURPOSE');checkpoint=await checkpointPair({config:this.config,packet,fetchImpl:this.fetchImpl,now:controls.providerClock(api),minimum:this.journal.value.sequence});this.journal.value.sequence=checkpoint.sequence;this.journal.save();const row=(await checkSet(api,this.config,this.subject,['assurance']))[0];if(!same(row.certificate,this.journal.value.admission))fail('G1N_HEALTH_ADMISSION');check=row.check;packet=await this.validateCurrent(api,native,packet,this.journal.value.admission);now=controls.providerClock(api);state='PASS';
     }catch(error){this.journal.value.held=true;this.journal.value.holdCode=typed(error).code;this.journal.save();}finally{this.busy=false;}
-    const expires=state==='PASS'?Math.min(now+10000,packet.expiresAt,checkpoint.expiresAt,evidence.stamp(this.config.healthKey.expiresAt),this.tokenExpires):now+10000;if(expires<=now)state='HELD';
+    now=Math.max(now,Date.now());let expires=now+10000;
+    if(state==='PASS'){try{expires=minimumExpiry(now,[now+10000,packet.currentExpiresAt,packet.expiresAt,checkpoint.expiresAt,evidence.stamp(this.config.healthKey.expiresAt),this.tokenExpires]);}catch(error){state='HELD';this.journal.value.held=true;this.journal.value.holdCode=typed(error).code;this.journal.save();}}
     const payload={nonce,subjectDigest:core.hash(this.subject),configDigest:core.hash(this.config),appId:this.config.assuranceApp.id,installationId:this.config.assuranceApp.installationId,checkId:state==='PASS'?check.id:null,checkDigest:state==='PASS'?checkDigest(check):null,semanticDigest:state==='PASS'?packet.bundleDigest:null,providerSequence:state==='PASS'?this.journal.value.sequence:null,journalDigest:core.hash(this.journal.value),state,issuedAt:new Date(now).toISOString(),expiresAt:new Date(expires>now?expires:now+1000).toISOString()};
     return {schema:'apgi-g1n-health-v1',payload,signature:crypto.sign(null,Buffer.concat([Buffer.from('APGI-G1N/v1/health\0'),Buffer.from(core.canonical(payload))]),this.healthPrivateKey).toString('base64')};
   }
 }
-module.exports={NativeJournal,NativePublisher,subjectFor,checkDigest,certificate,checkSet,checkpointPair,verifyHealth,closed,typed};
+module.exports={NativeJournal,NativePublisher,subjectFor,checkDigest,certificate,checkSet,checkpointPair,verifyHealth,closed,typed,externalPath,minimumExpiry};

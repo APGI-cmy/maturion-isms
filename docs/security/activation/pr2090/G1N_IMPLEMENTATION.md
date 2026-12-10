@@ -62,10 +62,24 @@ open advice requires the actual owner window and CLEAN/MERGEABLE. Advice always
 has merge_authorized, activation_authorized and live_authority false and expires
 at the earliest current proof/control expiry or 60 seconds.
 
+The verified current deadline includes inventory, global registry, all enrolled
+provider/control/role keys, configured health key and the current G1-N grant.
+Both health receipts and both guard snapshots are clipped to that minimum plus
+their existing checkpoint, token and health bounds. Missing, nonfinite or elapsed
+deadlines cannot yield PASS or advice. Installation-token metadata uses a separate
+strict UTC parser supporting GitHub whole-second Z and millisecond Z timestamps;
+it rejects invalid calendars, missing/nonfinite expiries and excess lifetimes
+before any check write, and retains the same validated numeric expiry.
+
 The host is a prospective loopback-only HTTP service behind a separately approved
 TLS boundary. Explicit external files supply configuration, detached inputs,
-state and a single role's keys. Formal ingress accepts signed OIDC at
-/github/identity and serves only the signed bundle/control packet from
+state and a single role's keys. All public input paths, key paths and state
+resolve outside OneDrive and outside every Git checkout (.git directory or
+worktree metadata file). Public inputs and state are preflighted before any
+private key path is touched. The journal shares this external-directory check
+rather than relying on inherited Git environment.
+
+Formal ingress accepts signed OIDC at /github/identity and serves only the signed bundle/control packet from
 /v1/g1n/evidence. Assurance ingress serves nonce-bound /v1/g1n/health. Imports do
 not open listeners or read keys. Public challenge reads use the shared bounded
 HTTPS transport with public-address pinning, TLS/SNI validation, absolute deadline,

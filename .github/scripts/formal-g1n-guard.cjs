@@ -28,7 +28,7 @@ async function snapshot({api,config,bundleBytes,controlBytes,stage,fetchImpl}){
   let diagnostics;try{diagnostics=await codeqlAndDiagnostics(api,{sourceSha:config.core.sourceSha,codeqlWorkflowId:config.codeqlWorkflowId,codeqlWorkflowSha256:config.codeqlWorkflowSha256},native.pr);}catch{fail('G1N_CODEQL_DIAGNOSTICS');}
   const aggregate=await api.pullRequestGraphql(subject.pr);if(aggregate?.number!==subject.pr||aggregate.state!=='OPEN'||aggregate.isDraft!==false||aggregate.headRefOid!==subject.head||aggregate.baseRefOid!==subject.base||aggregate.autoMergeRequest!==null||aggregate.mergeable!=='MERGEABLE'||!['APPROVED',null].includes(aggregate.reviewDecision)||aggregate.mergeStateStatus!==(stage==='prepare-window'?'BLOCKED':'CLEAN'))fail('G1N_NATIVE_AGGREGATE');
   const finalNative=await controls.observeNative({api,config,subject,phase:native.phase});if(finalNative.nativeDigest!==native.nativeDigest)fail('G1N_RELEASE_NATIVE_CHANGED');const finalRows=await runtime.checkSet(api,config,subject);if(!same(finalRows.map(row=>runtime.checkDigest(row.check)),rows.map(row=>runtime.checkDigest(row.check))))fail('G1N_RELEASE_CHECK_CHANGED');await controls.loadPacket({api,config,bundleBytes,controlBytes,subject,native:finalNative,admittedAt:cert.admittedAt});
-  const now=controls.providerClock(api);if(now>=packet.expiresAt||now>=Date.parse(health.expiresAt)||now>=provider.expiresAt)fail('G1N_RELEASE_EXPIRED');
+  const now=controls.providerClock(api);runtime.minimumExpiry(now,[packet.currentExpiresAt,packet.expiresAt,Date.parse(health.expiresAt),provider.expiresAt],'G1N_RELEASE_EXPIRED');
   return {subject,packet,health,provider,now,state:{native:native.nativeDigest,checks:rows.map(row=>runtime.checkDigest(row.check)),provider:provider.logical,health:{appId:health.appId,checkId:health.checkId,checkDigest:health.checkDigest,semanticDigest:health.semanticDigest,providerSequence:health.providerSequence,journalDigest:health.journalDigest,state:health.state},diagnostics,aggregate}};
 }
 async function inspectNativeRelease(input){
@@ -37,7 +37,7 @@ async function inspectNativeRelease(input){
     const config=evidence.validateConfig(input.config),bundleBytes=Buffer.from(input.bundleBytes),controlBytes=Buffer.from(input.controlBytes),api=new ReadOnlyGitHubApi({token:input.token,fetchImpl:input.fetchImpl}),start=Date.now();
     const args={api,config,bundleBytes,controlBytes,stage:input.stage,fetchImpl:input.fetchImpl},first=await snapshot(args),last=await snapshot(args);
     if(Date.now()-start>45000||!same(first.state,last.state))fail('G1N_RELEASE_CHANGED');
-    const expires=Math.min(last.now+60000,first.packet.expiresAt,last.packet.expiresAt,Date.parse(first.health.expiresAt),Date.parse(last.health.expiresAt),first.provider.expiresAt,last.provider.expiresAt);if(expires<=Date.now())fail('G1N_RELEASE_EXPIRED');
+    const expires=runtime.minimumExpiry(Math.max(Date.now(),last.now),[last.now+60000,first.packet.currentExpiresAt,last.packet.currentExpiresAt,first.packet.expiresAt,last.packet.expiresAt,Date.parse(first.health.expiresAt),Date.parse(last.health.expiresAt),first.provider.expiresAt,last.provider.expiresAt],'G1N_RELEASE_EXPIRED');
     return {schema:'apgi-g1n-release-brief-v1',stage:input.stage,subject:last.subject,configDigest:core.hash(config),stateDigest:core.hash(last.state),eligible_for_owner_window_review:input.stage==='prepare-window',expiresAt:new Date(expires).toISOString(),...runtime.closed()};
   }catch(error){throw runtime.typed(error,'G1N_RELEASE_REFUSED');}
 }

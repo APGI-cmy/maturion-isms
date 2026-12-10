@@ -2,7 +2,7 @@
 // Future loopback ingress; an independently commissioned TLS proxy is required.
 const fs=require('node:fs');
 const http=require('node:http');
-const {NativePublisher,typed}=require('./formal-g1n-runtime.cjs');
+const {NativePublisher,typed,externalPath}=require('./formal-g1n-runtime.cjs');
 const {core,fail}=require('./formal-g1n-evidence.cjs');
 function response(res,status,value){const bytes=Buffer.from(core.canonical(value));res.writeHead(status,{'Content-Type':'application/json','Content-Length':bytes.length,'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});res.end(bytes);}
 async function body(req,maximum=20000){const chunks=[];let size=0;for await(const chunk of req){size+=chunk.length;if(size>maximum)fail('G1N_HOST_BODY');chunks.push(Buffer.from(chunk));}return Buffer.concat(chunks);}
@@ -26,9 +26,13 @@ function serverFor(publisher){
   });
   server.requestTimeout=15000;server.headersTimeout=10000;server.keepAliveTimeout=1000;server.maxHeadersCount=32;server.on('clientError',(_error,socket)=>socket.destroy());return server;
 }
-function externalFile(file){if(typeof file!=='string'||!file||fs.lstatSync(file).isSymbolicLink())fail('G1N_HOST_FILE');const real=fs.realpathSync(file),stat=fs.statSync(real);if(!stat.isFile()||stat.size>core.MAX_BYTES||/(?:^|[\\/])OneDrive(?:[\\/]|$)/i.test(real))fail('G1N_HOST_FILE');return fs.readFileSync(real);}
+function externalFile(file){return fs.readFileSync(externalPath(file,{code:'G1N_HOST_FILE'}));}
 function startHost(options){
   core.exact(options,['role','configFile','bundleFile','controlFile','stateDirectory','privateKeyFile','healthPrivateKeyFile','port']);if(!Number.isInteger(options.port)||options.port<1024||options.port>65535)fail('G1N_HOST_PORT');
+  // Preflight every public input and state before any private-key path is touched.
+  for(const file of [options.configFile,options.bundleFile,options.controlFile])externalPath(file,{code:'G1N_HOST_FILE'});
+  externalPath(options.stateDirectory,{directory:true,code:'G1N_HOST_FILE'});
+  externalPath(options.privateKeyFile,{code:'G1N_HOST_FILE'});if(options.role==='assurance')externalPath(options.healthPrivateKeyFile,{code:'G1N_HOST_FILE'});
   const config=core.parseCanonical(externalFile(options.configFile)),publisher=new NativePublisher({role:options.role,config,bundleBytes:externalFile(options.bundleFile),controlBytes:externalFile(options.controlFile),stateDirectory:options.stateDirectory,privateKey:externalFile(options.privateKeyFile).toString('utf8'),...(options.role==='assurance'?{healthPrivateKey:externalFile(options.healthPrivateKeyFile).toString('utf8')}:{})}),server=serverFor(publisher);
   let reconciling=false;const reconcile=async()=>{if(reconciling)return;reconciling=true;try{await publisher.reconcile({bundleBytes:externalFile(options.bundleFile),controlBytes:externalFile(options.controlFile)});}catch{await publisher.hold('G1N_HOST_RECONCILIATION');}finally{reconciling=false;}};
   const interval=setInterval(reconcile,10000);interval.unref();server.on('close',()=>{clearInterval(interval);publisher.journal.close();});server.listen(options.port,'127.0.0.1');void reconcile();return {server,publisher};
