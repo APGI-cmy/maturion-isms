@@ -186,7 +186,7 @@ test('inspection snapshots trusted manifest and detached bytes before asynchrono
   const args=f.inspectArgs(),result=await inspect(f,args);noAuthority(result);assert.equal(result.subject.head,HEAD);assert.equal(result.subject.source,SOURCE);
 });
 for(const origin of ['http://attest.apgi.example','https://127.0.0.1','https://localhost','https://user:pass@attest.apgi.example','https://attest.apgi.example:8443','https://attest.apgi.example/path','https://attest.apgi.example?redirect=elsewhere'])test('inspection refuses non-enrolled origin form '+origin,async()=>{
-  await rejectsInspect({manifest:m=>{m.providerOrigin=origin;}});
+  const f=await rejectsInspect({registry:r=>{r.providerOrigin=origin;}});assert.equal(f.requests.length,0);
 });
 test('inspection refuses missing read credential with no fallback to an owner token',async()=>{
   const f=makeFixture();await assert.rejects(()=>inspect(f,{token:undefined}),typed);assert.equal(f.requests.length,0);
