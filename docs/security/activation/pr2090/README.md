@@ -22,6 +22,9 @@ tests and lint pass; two independent reviewers report no unresolved finding in
 the frozen closed-only candidate, with 70 and 42 additional probes respectively.
 These are source/offline reviews, not operational enrollment, formal IAA or hosted
 acceptance. A1a remains deferred and no release adapter is enabled.
+The [CodeQL alert 30 correction](G1R_CODEQL30_CORRECTION.md) records the subsequent
+constant-helper naming correction and preserves the original scanner/review
+evidence. Scanner closure requires the corrected commit's actual uploaded scans.
 
 **Reviewed identity/access proposal:** [A1a and G1-R](A1_G1_REQUESTS.md),
 [single-account AI assurance proposal](SINGLE_ACCOUNT_ASSURANCE_DESIGN.md), and
