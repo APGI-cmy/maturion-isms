@@ -3,10 +3,10 @@ const test=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
-const {makeFixture,hash}=require('./formal-g1n-fixture.cjs');
+const {makeFixture,hash,QA_ROOT}=require('./formal-g1n-fixture.cjs');
 const {NativePublisher}=require('./formal-g1n-runtime.cjs');
 const {inspectNativeRelease}=require('./formal-g1n-guard.cjs');
-const BASE='C:\\Users\\Johan\\Codex-Work\\ISMS-Free-Checks-20261203\\pit-gates-20261209\\g1n-qa-20261210';
+const BASE=QA_ROOT;
 function start(f,role){fs.mkdirSync(BASE,{recursive:true});const directory=fs.mkdtempSync(path.join(BASE,'transition-'+role+'-')),publisher=new NativePublisher(f.publisherOptions(role,directory));f.publishers[role]=publisher;return publisher;}
 function close(f){for(const publisher of Object.values(f.publishers))publisher.journal.close();}
 function typed(error){return typeof error?.code==='string'&&/^G1[NR]_/.test(error.code);}

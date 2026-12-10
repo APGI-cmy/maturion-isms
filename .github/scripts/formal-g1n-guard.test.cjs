@@ -3,10 +3,10 @@ const test=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
-const {makeFixture,canonical,hash,B_CONTEXT,HEAD,MERGE,REPOSITORY_ID}=require('./formal-g1n-fixture.cjs');
+const {makeFixture,canonical,hash,B_CONTEXT,HEAD,MERGE,REPOSITORY_ID,QA_ROOT}=require('./formal-g1n-fixture.cjs');
 function typed(error){return typeof error?.code==='string'&&/^G1[NR]_/.test(error.code);}
 async function seed(f){
-  const {NativePublisher}=require('./formal-g1n-runtime.cjs'),base='C:\\Users\\Johan\\Codex-Work\\ISMS-Free-Checks-20261203\\pit-gates-20261209\\g1n-qa-20261210';fs.mkdirSync(base,{recursive:true});
+  const {NativePublisher}=require('./formal-g1n-runtime.cjs'),base=QA_ROOT;fs.mkdirSync(base,{recursive:true});
   for(const role of ['assurance','formal']){const dir=fs.mkdtempSync(path.join(base,'guard-'+role+'-')),p=new NativePublisher(f.publisherOptions(role,dir));f.publishers[role]=p;if(role==='formal')for(let i=0;i<3;i++)await p.acceptIdentity(f.oidc(i));await p.reconcile();}
   f.setControl('prepare-owner-window');
 }

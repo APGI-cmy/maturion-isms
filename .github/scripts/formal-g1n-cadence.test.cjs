@@ -3,10 +3,10 @@ const test=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
-const {makeFixture,hash}=require('./formal-g1n-fixture.cjs');
+const {makeFixture,hash,QA_ROOT}=require('./formal-g1n-fixture.cjs');
 const {NativePublisher}=require('./formal-g1n-runtime.cjs');
 const host=require('./formal-g1n-host.cjs');
-const BASE='C:\\Users\\Johan\\Codex-Work\\ISMS-Free-Checks-20261203\\pit-gates-20261209\\g1n-qa-20261210';
+const BASE=QA_ROOT;
 function setup(edits={},wrap){
   fs.mkdirSync(BASE,{recursive:true});const directory=fs.mkdtempSync(path.join(BASE,'cadence-')),f=makeFixture(edits),stateDirectory=path.join(directory,'state');fs.mkdirSync(stateDirectory);
   const options=f.publisherOptions('assurance',stateDirectory);if(wrap)options.fetchImpl=wrap(f);const publisher=new NativePublisher(options);f.publishers.assurance=publisher;

@@ -4,12 +4,12 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
 const {spawnSync}=require('node:child_process');
-const {makeFixture,realSourceFactory,canonical,REPOSITORY,REPOSITORY_ID,OWNER_ID,HEAD,SOURCE}=require('./formal-g1n-fixture.cjs');
+const {makeFixture,realSourceFactory,canonical,REPOSITORY,REPOSITORY_ID,OWNER_ID,HEAD,SOURCE,QA_ROOT}=require('./formal-g1n-fixture.cjs');
 const ROOT=path.resolve(__dirname,'../..');
 const ROLES=['gate','stop-and-fix','cs2','actor','iaa','self-modification'];
 function legacyEnvironment(){
   const result=spawnSync('git',['rev-parse','HEAD'],{cwd:ROOT,encoding:'utf8'});assert.equal(result.status,0);const base=result.stdout.trim();
-  const dir='C:\\Users\\Johan\\Codex-Work\\ISMS-Free-Checks-20261203\\pit-gates-20261209\\g1n-qa-20261210';fs.mkdirSync(dir,{recursive:true});const file=path.join(fs.mkdtempSync(path.join(dir,'legacy-event-')),'event.json');
+  const dir=QA_ROOT;fs.mkdirSync(dir,{recursive:true});const file=path.join(fs.mkdtempSync(path.join(dir,'legacy-event-')),'event.json');
   fs.writeFileSync(file,canonical({repository:{id:REPOSITORY_ID,full_name:REPOSITORY,owner:{id:OWNER_ID,login:'APGI-cmy'}},pull_request:{number:2090,state:'open',head:{sha:HEAD},base:{sha:base,ref:'main',repo:{id:REPOSITORY_ID,full_name:REPOSITORY}}}}));
   return {...process.env,GITHUB_EVENT_NAME:'pull_request_target',GITHUB_EVENT_PATH:file,GITHUB_REPOSITORY:REPOSITORY,GITHUB_SHA:base,GITHUB_WORKFLOW_SHA:base,GITHUB_WORKSPACE:ROOT,FORMAL_GATE_READ_TOKEN:'',GITHUB_TOKEN:'',GH_TOKEN:''};
 }

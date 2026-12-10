@@ -3,11 +3,11 @@ const test=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
-const {makeFixture,realSourceFactory,canonical}=require('./formal-g1n-fixture.cjs');
+const {makeFixture,realSourceFactory,canonical,QA_ROOT}=require('./formal-g1n-fixture.cjs');
 const {NativePublisher}=require('./formal-g1n-runtime.cjs');
 const {inspectNativeRelease}=require('./formal-g1n-guard.cjs');
 const {startHost}=require('./formal-g1n-host.cjs');
-const BASE='C:\\Users\\Johan\\Codex-Work\\ISMS-Free-Checks-20261203\\pit-gates-20261209\\g1n-qa-20261210';
+const BASE=QA_ROOT;
 function directory(label){fs.mkdirSync(BASE,{recursive:true});return fs.mkdtempSync(path.join(BASE,label+'-'));}
 function start(f,role,fetchImpl=f.fetchImpl){const publisher=new NativePublisher({...f.publisherOptions(role,directory('regression-'+role)),fetchImpl});f.publishers[role]=publisher;return publisher;}
 function close(f){for(const publisher of Object.values(f.publishers))publisher.journal.close();}

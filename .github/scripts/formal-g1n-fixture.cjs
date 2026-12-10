@@ -3,6 +3,7 @@
 const crypto=require('node:crypto');
 const fs=require('node:fs');
 const path=require('node:path');
+const os=require('node:os');
 const {spawnSync}=require('node:child_process');
 const assert=require('node:assert/strict');
 const coreFixture=require('./formal-g1r-fixture.cjs');
@@ -10,6 +11,7 @@ const {WORKFLOWS}=require('./formal-publisher.cjs');
 const {boundAudience}=require('./formal-publisher-identity.cjs');
 const {canonical,hash,fingerprint,REPOSITORY,REPOSITORY_ID,OWNER_ID,SOURCE,HEAD,REGISTRY_PATH}=coreFixture;
 const ROOT=path.resolve(__dirname,'../..'),INVENTORY_COMMIT='c'.repeat(40),HOSTED_COMMIT='d'.repeat(40),MERGE='e'.repeat(40),COLLECTOR_COMMIT='f'.repeat(40);
+const QA_ROOT=process.platform==='win32'?'C:\\Users\\Johan\\Codex-Work\\ISMS-Free-Checks-20261203\\pit-gates-20261209\\g1n-qa-20261210':path.join(os.tmpdir(),'apgi-pr2090-g1n-qa');
 const CONTEXTS=['merge-gate/verdict','governance/alignment','stop-and-fix/enforcement','agent-contract/authority-check'];
 const B_CONTEXT='assurance/independent-verdict';
 const HOSTED_CASES=['five-check-app-source-conjunction','same-head-pass-to-rejection','missing-b-and-wrong-source-denial','duplicate-owned-check-denial','partial-publication-recovery','cold-corrupt-state-denial','head-base-policy-epoch-advance','same-sha-cross-pr-denial','provider-revocation-and-replay','b-health-outage-before-window','outage-during-window-owner-close','held-custody-no-bypass','owner-pr-window-no-direct-push','codeql-analysis-alert-diagnostic-block','owner-credential-quarantine','protected-router-legacy-native','oidc-source-run-attempt-replay','conditional-head-owner-protocol','actual-check-update-ordering','health-origin-and-deadline','public-billing-codeql-preserved'];
@@ -21,7 +23,7 @@ function pub(pair){return pair.publicKey.export({format:'der',type:'spki'}).toSt
 function pem(pair){return pair.privateKey.export({format:'pem',type:'pkcs8'}).toString();}
 function sourceBytes(file){return Buffer.from(fs.readFileSync(path.join(ROOT,file),'utf8').replace(/\r\n/g,'\n'));}
 function realSourceFactory(selectorBytes,protectedFiles){
-  const base='C:\\Users\\Johan\\Codex-Work\\ISMS-Free-Checks-20261203\\pit-gates-20261209\\g1n-qa-20261210';fs.mkdirSync(base,{recursive:true});
+  const base=QA_ROOT;fs.mkdirSync(base,{recursive:true});
   const workspace=fs.mkdtempSync(path.join(base,'protected-source-'));
   for(const [file,bytes]of protectedFiles){assert.equal(path.isAbsolute(file),false);assert.equal(file.split('/').includes('..'),false);const target=path.join(workspace,file);fs.mkdirSync(path.dirname(target),{recursive:true});fs.writeFileSync(target,bytes);}
   assert.deepEqual(fs.readFileSync(path.join(workspace,'.github/formal-g1n-policy.json')),selectorBytes);
@@ -219,7 +221,7 @@ function makeFixture(edits={}){
   f.publisherOptions=(role,stateDirectory)=>({role,config,bundleBytes:f.bundleBytes,controlBytes:f.controlBytes,stateDirectory,privateKey:pem(rsa_[role]),...(role==='assurance'?{healthPrivateKey:pem(keys.health)}:{}),fetchImpl});
   f.guardArgs=stage=>({config,bundleBytes:f.bundleBytes,controlBytes:f.controlBytes,token:'g1n-fixture-read-only-token',stage,fetchImpl});
   f.sourceEnvironment=()=>{
-    const base='C:\\Users\\Johan\\Codex-Work\\ISMS-Free-Checks-20261203\\pit-gates-20261209\\g1n-qa-20261210';fs.mkdirSync(base,{recursive:true});const directory=fs.mkdtempSync(path.join(base,'target-event-')),eventPath=path.join(directory,'event.json');
+    const base=QA_ROOT;fs.mkdirSync(base,{recursive:true});const directory=fs.mkdtempSync(path.join(base,'target-event-')),eventPath=path.join(directory,'event.json');
     fs.writeFileSync(eventPath,canonical({repository:{id:REPOSITORY_ID,full_name:REPOSITORY,owner:{id:OWNER_ID,login:'APGI-cmy'}},pull_request:structuredClone(native.pr)}));
     return {GITHUB_EVENT_NAME:'pull_request_target',GITHUB_REPOSITORY:REPOSITORY,GITHUB_SHA:actualSource,GITHUB_WORKFLOW_SHA:actualSource,GITHUB_WORKSPACE:sourceWorkspace,GITHUB_EVENT_PATH:eventPath,FORMAL_GATE_READ_TOKEN:'g1n-fixture-read-only-token',FORMAL_GATE_REPOSITORY:REPOSITORY,FORMAL_GATE_PR_NUMBER:String(subject.pr),FORMAL_GATE_HEAD_SHA:HEAD,FORMAL_GATE_BASE_SHA:actualSource,FORMAL_GATE_BASE_REF:'main',GATE_PR_NUMBER:String(subject.pr),GATE_PR_HEAD_SHA:HEAD,GATE_PR_BASE_SHA:actualSource,GATE_PR_BASE_REF:'main'};
   };
@@ -227,4 +229,4 @@ function makeFixture(edits={}){
   f._rsaPublic=role=>rsa_[role].publicKey;
   return f;
 }
-module.exports={makeFixture,realSourceFactory,expectedPlan,canonical,hash,fingerprint,CONTEXTS,B_CONTEXT,HOSTED_CASES,A_PERMISSIONS,B_PERMISSIONS,REPOSITORY,REPOSITORY_ID,OWNER_ID,SOURCE,HEAD,MERGE};
+module.exports={makeFixture,realSourceFactory,expectedPlan,canonical,hash,fingerprint,CONTEXTS,B_CONTEXT,HOSTED_CASES,A_PERMISSIONS,B_PERMISSIONS,REPOSITORY,REPOSITORY_ID,OWNER_ID,SOURCE,HEAD,MERGE,QA_ROOT};

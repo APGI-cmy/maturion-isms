@@ -3,8 +3,8 @@ const test=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
-const {makeFixture,realSourceFactory,hash,CONTEXTS,B_CONTEXT,SOURCE}=require('./formal-g1n-fixture.cjs');
-const QA='C:\\Users\\Johan\\Codex-Work\\ISMS-Free-Checks-20261203\\pit-gates-20261209\\g1n-qa-20261210';
+const {makeFixture,realSourceFactory,hash,CONTEXTS,B_CONTEXT,SOURCE,QA_ROOT}=require('./formal-g1n-fixture.cjs');
+const QA=QA_ROOT;
 function directory(label){fs.mkdirSync(QA,{recursive:true});return fs.mkdtempSync(path.join(QA,label+'-'));}
 function runtime(){return require('./formal-g1n-runtime.cjs');}
 function typed(error){return typeof error?.code==='string'&&/^G1[NR]_/.test(error.code);}
