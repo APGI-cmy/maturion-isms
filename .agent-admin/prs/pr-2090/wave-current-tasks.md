@@ -49,7 +49,14 @@ g1n-root-validation-20261210/validation-9b46792d-20261210T155054Z.json SHA256
 Full log SHA2561ab9c7e3febfcd2d58772912a7e65b432507ffabac88c437051f5e0be58231d7.
 Protected agents/canon, old G1R/publisher/release guard and CodeQL workflow bytes
 remain unchanged; no .github reparse points exist. Two final non-producing
-independent reviews and published-candidate checks are pending. G1N_APPROVALS.md
+independent reviews found no unresolved production finding, with10 source and36
+integration probes in addition to their separate140-case executions. The later
+QA-only portability correction preserves every assertion and all six production
+modules. Both applicability records bind03ce47e24ced79f1c0c50a5939beed4aff2a32cd;
+root reran843/843 and17-file lint/syntax on that commit. Current bindings and all
+remaining inventory/operational holds are in
+docs/security/activation/pr2090/g1n-final-readiness.json. Published final-head
+Ubuntu CI and CodeQL remain a separate verification step. G1N_APPROVALS.md
 records concrete remaining decision/evidence boundaries without requesting
 approval for nulls. This is not formal/native assurance or release acceptance.
 

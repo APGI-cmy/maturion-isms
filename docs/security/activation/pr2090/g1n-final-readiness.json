@@ -1,0 +1,103 @@
+{
+  "record_type": "G1N-source-review-readiness",
+  "date_local": "2026-12-10",
+  "repository": "APGI-cmy/maturion-isms",
+  "pr": 2090,
+  "reviewed_source_commit": "9b46792da2bcefdd9d6c250505e0324c8795c8bc",
+  "reviewed_factual_docs_commit": "3043d5bdc8af1266b43542791cef0af550e004a1",
+  "current_qa_commit": "03ce47e24ced79f1c0c50a5939beed4aff2a32cd",
+  "source_freeze": ".agent-admin/prs/pr-2090/g1n/joint-source-freeze-v3.json",
+  "qa_portability_appointment": ".agent-admin/prs/pr-2090/g1n/qa-portability-correction.md",
+  "resulting_behavior": [
+    "Six prospective modules implement authenticated evidence/native control verification, separate formal and assurance publishers, loopback host, read-only guard and protected-source routing.",
+    "Observed rejection or uncertainty latches durable negative state; repeated outage/history capacity cannot prevent retry once persisted quota/backoff allows it. No same-head resurrection or manual cooldown override.",
+    "Host uses10-second local checks and300-second unchanged network assessments; fixed input changes require complete reassessment and health cannot serve stale inputs.",
+    "Canonical null/null selector preserves the legacy route; no future App, runtime, policy or release control is enrolled or activated."
+  ],
+  "validation": {
+    "platform": "Windows",
+    "tests": 843,
+    "old_regressions": 703,
+    "new_G1N_tests": 140,
+    "passed": 843,
+    "failed": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "syntax_and_eslint_files": 17,
+    "syntax_exit": 0,
+    "eslint_exit": 0,
+    "report": "g1n-root-validation-20261210/validation-03ce47e2-20261210T160012Z.json",
+    "report_sha256": "b5ae751421383df6b665ddee53a56f2d475b428a8c0cd10d54b188b77f2e9778",
+    "full_log_sha256": "34ab904158c1145bd375cb5e682e50c1d3cfd560a35eaaa8b5852aea3083b236",
+    "github_reparse_points": 0
+  },
+  "independent_reviews": [
+    {
+      "reviewer": "/root/g2_implementation_independent_review",
+      "scope": "Full production/source/security review; separate non-producing reviewer",
+      "focused_tests": 140,
+      "additional_probes": 10,
+      "unresolved_source_findings": 0,
+      "private_report": "g1n-source-review-20261210/final-source-review-3043d5bd.json",
+      "report_sha256": "1019137563591527d6fb31621ff05cb6c874e93c62b1db90953a80c6c606234e",
+      "qa_delta_report": "g1n-source-review-20261210/qa-portability-applicability-03ce47e2.json",
+      "qa_delta_report_sha256": "1b47523c85137f967eb21dee93b20c76a0dd9f2a3f804454e7646820aa57a86f"
+    },
+    {
+      "reviewer": "/root/g2_integration_independent_review",
+      "scope": "Full default integration, actual signed/native/Git/OIDC/timer/filesystem boundary probes; separate non-producing reviewer",
+      "focused_tests": 140,
+      "additional_probes": 36,
+      "unresolved_source_findings": 0,
+      "private_report": "g1n-integration-review-20261210/final-integration-cadence-review.json",
+      "report_sha256": "18548ff4b42888fbdd434922a001b1be48600ef5cd006cbc1147885f97c8e815",
+      "qa_delta_report": "g1n-integration-review-20261210/qa-portability-final-applicability-03ce47e2.json",
+      "qa_delta_report_sha256": "4af82b1b92db9a5ea2498948a870762c3478b08b84c3b12c1b22c630520785de"
+    }
+  ],
+  "review_boundary": "Source and local fixture reviews, not isolated runtime custody, formal/native IAA acceptance or hosted commissioning. Repeated140-case runs are independent executions, not additional unique cases.",
+  "factual_docs_sha256_lf": {
+    "docs/security/activation/pr2090/G1N_APPROVALS.md": "33e557bd37168295cd0e8236ea0617c57a2c26dd1694ca02b0ee45d342b205f5",
+    "docs/security/activation/pr2090/G1N_IMPLEMENTATION.md": "e97ebcb137ba530f8d58c88596202f5b01b4d286337b0d870a8fb676a20f84cb"
+  },
+  "inventory": {
+    "report": "G1N_CREDENTIAL_INVENTORY.md",
+    "oauth_supplement": "g1n-inventory-oauth-grants-update.json",
+    "oauth_review_binding": "g1n-inventory-oauth-review-binding.json",
+    "private_grant_details_exported": false,
+    "complete_authority_inventory": false,
+    "current_read_pat_grants_verified": false,
+    "installed_and_authorized_GitHub_App_grants_verified": false,
+    "actual_runtime_custody_verified": false,
+    "unattended_owner_paths_quarantined": false
+  },
+  "remaining_holds": [
+    "GitHub owner authentication is required to inspect remaining protected grant settings. Token values must remain out of chat and repository.",
+    "Current issuer/grant/consumer/custody reconciliation and exact approved quarantine changes are required before an owner release window.",
+    "Final G1 must accept the changed admission-time versus current validity, separate App/custody, asynchronous rejection, stored backoff and supervised owner-window contract.",
+    "A1a remains explicitly deferred. Real two-App identities and one-repository grants, host/provider/custody and separate read credential are not provisioned.",
+    "A1c must demonstrate complete native bypass visibility for A/B/guard and protected read-only workflow tokens without unapproved Administration or owner fallback.",
+    "A2 protected-source installation/bootstrap and whole-PR historical chronology/genuine gate holds remain; no failed-check waiver is inferred.",
+    "A3 native overlay/custody payloads and all21 A4 hosted cases require actual identities and independently reviewed commissioning before exact operational approval.",
+    "Actual published Ubuntu CI and CodeQL analyses must match the final head/base/merge; old candidate results cannot be reused."
+  ],
+  "approval_document": "G1N_APPROVALS.md",
+  "preservation": {
+    "old_G1R_publisher_release_guard_agent_canon_CodeQL_sources_changed_by_G1N": false,
+    "authorized_workflow_router_commands_changed": 7,
+    "old_routing_test_expectation_updated_under_explicit_scope": true,
+    "all_failed_reviews_logs_and_freezes_preserved": true
+  },
+  "A1a": "deferred",
+  "ISMS_visibility": "public",
+  "billing_changed_by_this_work": false,
+  "CodeQL_settings_changed_by_this_work": false,
+  "Apps_credentials_or_hosts_provisioned": false,
+  "native_controls_changed": false,
+  "formal_native_IAA_acceptance": false,
+  "hosted_commissioned": false,
+  "merge_authorized": false,
+  "activation_authorized": false,
+  "live_authority": false
+}

@@ -1,7 +1,15 @@
 # PR2090 preparation and approval boundaries — 10 December 2026
 
-**Current work: G1-N native rejection/release integration and credential inventory,
-implementation and independent review only. No merge or activation is approved.**
+**Current checkpoint: G1-N source integration independently reviewed; credential
+authority inventory and operational acceptance remain incomplete. No merge or
+activation is approved.**
+
+The [current source-review checkpoint](g1n-final-readiness.json) binds843 passing
+local tests,17-file lint/syntax, both full independent reviews and their separate
+QA portability applicability checks. Source review is not hosted commissioning
+or formal/native IAA. Actual final-head Ubuntu CI and uploaded CodeQL analyses
+are verified separately after draft publication; older scan results cannot be
+reused for this candidate.
 
 The [G1-N implementation](G1N_IMPLEMENTATION.md) adds the prospective two-App
 publisher, independent failure check, read-only release guard and protected-source
