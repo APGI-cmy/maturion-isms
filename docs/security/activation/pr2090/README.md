@@ -2,13 +2,35 @@
 
 **Status: approved G2 implementation candidate independently reviewed. Merge and activation remain held.**
 
-**Current identity/access decision requests:** [A1a and G1-R](A1_G1_REQUESTS.md),
+**Latest instruction:** [G1-R implementation and independent review approved](owner-g1r-decision.json),
+using existing AI agents and only APGI-cmy; A1a deferred. The
+[existing runtime assessment](G1R_RUNTIME_ASSESSMENT.md) distinguishes repository
+role definitions from verified provider identity and isolated signing custody.
+No live grants or operational authority are approved by G1-R.
+
+**New G1-R source milestone:** [closed-only implementation](G1R_IMPLEMENTATION.md),
+[remaining engineering and decisions](G1R_REMAINING_APPROVALS.md), and
+[native options investigation](G1R_NATIVE_OPTIONS.md). The additive verifier uses
+signed role/session/verdict/control evidence and current provider checkpoints;
+it cannot publish, open custody or release. The original G2 path is preserved.
+Actual runtime enrollment, signing custody, ledger and native rejection/outage
+proof remain holds. The [null enrollment example](g1r-manifest.example.json)
+refuses verification and cannot enable a live route.
+
+[Final source-review checkpoint](g1r-final-readiness.json): 703/703 local regression
+tests and lint pass; two independent reviewers report no unresolved finding in
+the frozen closed-only candidate, with 70 and 42 additional probes respectively.
+These are source/offline reviews, not operational enrollment, formal IAA or hosted
+acceptance. A1a remains deferred and no release adapter is enabled.
+
+**Reviewed identity/access proposal:** [A1a and G1-R](A1_G1_REQUESTS.md),
 [single-account AI assurance proposal](SINGLE_ACCOUNT_ASSURANCE_DESIGN.md), and
-[readiness evidence](A1_G1_READINESS_20261210.json). The owner selected only
+[earlier identity-readiness snapshot](A1_G1_READINESS_20261210.json). The owner selected only
 APGI-cmy and the existing `.github/agents` system; no independent human is
 available. The reviewed native-User G1 mechanism cannot satisfy these choices.
-Its replacement is proposed only; runtime/policy code and live controls are
-unchanged. The earlier reviews below do not accept that future replacement.
+Its operational replacement is proposed only; the original G2 runtime/policy and
+live controls remain unchanged. The earlier reviews below do not accept the new
+G1-R candidate or a future release mechanism.
 
 **Current G2 implementation:** [owner decision](owner-g2-decision.json),
 [implementation checkpoint](G2_IMPLEMENTATION.md) and

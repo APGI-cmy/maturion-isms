@@ -1,5 +1,14 @@
 # A1 and G1 decision requests — 10 December 2026
 
+**Decision update:** the owner has now [approved G1-R implementation and
+independent review only](owner-g1r-decision.json), using existing AI agents and
+only APGI-cmy. **A1a is explicitly deferred.** The quoted requests below are
+preserved as the reviewed proposal, not a request to approve G1-R again. Final
+operational G1 authority, all access grants, merge and activation remain held.
+The resulting [closed-only source candidate](G1R_IMPLEMENTATION.md) and
+[remaining operational decisions](G1R_REMAINING_APPROVALS.md) distinguish what is
+implemented from the still-unavailable release mechanism.
+
 **Prepared requests only. No approval, registration, grant, key, deployment, merge
 or activation is recorded by this document.** The latest owner instruction is to
 use only `APGI-cmy`, with AI roles from the existing `.github/agents` system.
@@ -105,8 +114,8 @@ approved secret store and never supplied in chat.
 | --- | --- | --- |
 | GitHub identity | Only APGI-cmy, ID 253484265 | Supplied; no other user requested |
 | Role selection | Existing `.github/agents` system; this chat is CS2 for preparation | Supplied; no runtime activation inferred |
-| App permissions | A1a above, if registration is desired now | Prepared; not approved |
-| Replacement assurance | G1-R above | Prepared; not approved |
+| App permissions | A1a above | Explicitly deferred by owner; not approved |
+| Replacement assurance | G1-R above | Approved for implementation and independent review only; see direct decision |
 | Agent execution and isolation | Existing invocation route, provider run/session IDs, token/secret boundaries and provenance | To establish technically; no second human reviewer requested |
 | Owner security inspection | Reauthenticate directly in GitHub if needed to inspect installed-App grants and PAT/OAuth metadata | GitHub stopped at Confirm access; no credential requested in chat |
 | Existing automation credential | Issuer/account, token type, scopes, selected repositories, expiry and consumers of MATURION_BOT_TOKEN; metadata only | Unknown; contracts share the secret name, not proven isolated identities |
@@ -119,9 +128,10 @@ behalf, and no service was created or repurposed.
 
 ## Remaining engineering and release blockers
 
-1. Review the single-account design and, if G1-R is approved, implement the
-   authenticated role/control/rejection channel and every affected gate. The
-   current code's native User/CODEOWNERS/APPROVED checks remain intact meanwhile.
+1. The additive G1-R role/control verifier and closed-only inspector are implemented.
+   Complete actual runtime enrollment and a separately reviewed native rejection/
+   publisher/release adapter before operational authority. The old route's native
+   User/CODEOWNERS/APPROVED checks remain intact; this candidate cannot bypass them.
 2. Establish actual sandbox identity, isolation and publisher custody; finish the
    credential-authority inventory and prepare quarantine of unattended owner
    automation. A shared PAT name or separate prompt is not proof of independence.

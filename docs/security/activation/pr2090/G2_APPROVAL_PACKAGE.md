@@ -10,7 +10,9 @@ native-User G1 and second-author control-PR mechanism below cannot meet those
 choices. They describe the preserved reviewed candidate, not a request to use
 another account. See [current A1a/G1-R requests](A1_G1_REQUESTS.md) and the
 [proposed single-account amendment](SINGLE_ACCOUNT_ASSURANCE_DESIGN.md).
-The amendment is not approved or implemented; existing code remains fail-closed.
+[G1-R implementation/review is now approved](owner-g1r-decision.json).
+The original G2 native-User route remains unchanged and fail-closed. Operational
+replacement authority remains unapproved; A1a is explicitly deferred.
 
 ## A1 — exact technical access and protected hosting
 

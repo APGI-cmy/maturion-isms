@@ -1,6 +1,11 @@
-# Single-account AI assurance amendment — proposed only
+# Single-account AI assurance amendment — design basis
 
-**No implementation change or live authority.** This is the design basis for
+**Decision update:** [G1-R is approved for implementation and independent
+review only](owner-g1r-decision.json). The proposed operational authority below
+is not approved or activated. This document is the preserved design basis; the
+implementation's actual supported boundary is recorded separately after review.
+
+**No live authority; the original G2 route remains preserved.** This is the design basis for
 [G1-R](A1_G1_REQUESTS.md), following the owner's identity choices of 10 December
 2026. Existing G2 approval and its reviewed runtime remain preserved. No human
 IAA, secondary GitHub user or future host is silently appointed.
