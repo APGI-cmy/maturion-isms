@@ -1,0 +1,51 @@
+{
+  "record_type": "A1-G1-independent-preparation-review-summary",
+  "date_local": "2026-12-10",
+  "repository": "APGI-cmy/maturion-isms",
+  "reviewed_runtime_commit": "3cd19392aa1cb56067d1a813fa62f3522d390460",
+  "review_scope": "Five preparation documents only; A1a registration/install proposal and G1-R single-account assurance replacement request",
+  "result": "Two independent preparation reviews found no blocking preparation finding. Replacement implementation is absent; all grants and live authority remain held.",
+  "independent_reviews": [
+    {
+      "reviewer": "/root/g2_implementation_independent_review",
+      "report_path": "C:\\Users\\Johan\\Codex-Work\\ISMS-Free-Checks-20261203\\pit-gates-20261209\\a1-g1-preparation-review-20261210\\independent-A1-G1-preparation-review.json",
+      "report_sha256": "112b1a4ccafd6d46832ab7b5e13c2917dc8a4afd81c28ea3e79a32efe140382d",
+      "result": "No blocking preparation finding; seven runtime/CodeQL source files unchanged."
+    },
+    {
+      "reviewer": "/root/g2_integration_independent_review",
+      "report_path": "C:\\Users\\Johan\\Codex-Work\\ISMS-Free-Checks-20261203\\pit-gates-20261209\\a1-g1-integration-review-20261210\\independent-a1-g1-preparation-review.json",
+      "report_sha256": "9c8b21803a3b9faaff5aa64620afd657a50dfecf051b83ae52e2b7a5d22c4772",
+      "negative_and_consistency_probes_passed": 8,
+      "result": "No blocking preparation finding; eleven runtime/policy/contract/CodeQL source files unchanged."
+    }
+  ],
+  "reviewed_document_sha256_lf_bytes": {
+    "docs/security/activation/pr2090/A1_G1_REQUESTS.md": "f229a8c4682aea19efca611dafa2ddd1410a6498177854d442d29ce3baa149b8",
+    "docs/security/activation/pr2090/SINGLE_ACCOUNT_ASSURANCE_DESIGN.md": "2620d38a913fc88bf375b4db0d0636c1ada8b8b10e92f1207ff86a31a7419f5a",
+    "docs/security/activation/pr2090/A1_G1_READINESS_20261210.json": "51956f29a2128f3f0de9e077dfb2d31d335d9a003040d8bd0ef1b0d9924bc0ad",
+    "docs/security/activation/pr2090/README.md": "905c1f3cc2a989161cf5f41cccc818bcfb29d20d3d14294feb8956e6981105ff",
+    "docs/security/activation/pr2090/G2_APPROVAL_PACKAGE.md": "be4c65b6ed5a429b1127c1fa7b30fb60a98608e6157bc0fa5d251e46a1b8f512"
+  },
+  "producer_validation": [
+    "New readiness JSON parses and retains only APGI-cmy as proposed GitHub user; replacement approval is false",
+    "Relative links in all five subject documents resolve",
+    "Git diff whitespace check passes",
+    "No .github or governance source difference from the reviewed runtime commit",
+    "Authenticated GitHub CLI account is APGI-cmy",
+    "PR2090 remains draft/open/unmerged and native baseline CodeQL rules unchanged in the read-only refresh"
+  ],
+  "not_claimed": [
+    "Formal IAA acceptance or live reviewer appointment",
+    "Actual isolated AI runtime, signing custody or complete credential inventory",
+    "Acceptance of an unimplemented native rejection/outage replacement",
+    "A1a or G1-R owner approval",
+    "Key, App, token, host or collaborator grant",
+    "Merge, activation, deployment, privacy, billing or CodeQL change"
+  ],
+  "formal_iaa_acceptance": false,
+  "replacement_implemented": false,
+  "merge_authorized": false,
+  "activation_authorized": false,
+  "live_authority": false
+}

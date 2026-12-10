@@ -1,0 +1,115 @@
+{
+  "record_type": "A1-G1-read-only-readiness-and-owner-constraints",
+  "provider_snapshot_at_utc": "2026-12-10T10:05:19.016135+00:00",
+  "owner_constraints_recorded_date_local": "2026-12-10",
+  "repository": "APGI-cmy/maturion-isms",
+  "repository_id": 1108482416,
+  "owner": {
+    "login": "APGI-cmy",
+    "id": 253484265,
+    "type": "User"
+  },
+  "visibility": "public",
+  "main_sha": "ea356ca6a4f75324b14a57bbe9fbe2632d2ef5ee",
+  "reviewed_runtime_commit": "3cd19392aa1cb56067d1a813fa62f3522d390460",
+  "collaborators_observed_before_owner_identity_reply": [
+    {
+      "login": "JohanRas788",
+      "id": 247353184,
+      "role_name": "write"
+    },
+    {
+      "login": "APGI-cmy",
+      "id": 253484265,
+      "role_name": "admin"
+    }
+  ],
+  "writer_bypass_observed": true,
+  "collaborator_proposal": "Use only APGI-cmy. Do not use JohanRas788, invite another user, or change existing collaborator access under this preparation task.",
+  "installed_apps_visible_in_owner_UI": [
+    {
+      "name": "ChatGPT Codex Connector",
+      "installation_id": 103045644
+    },
+    {
+      "name": "Render",
+      "installation_id": 113303432
+    },
+    {
+      "name": "Supabase",
+      "installation_id": 125580938
+    },
+    {
+      "name": "Vercel",
+      "installation_id": 110461848
+    }
+  ],
+  "App_permission_details_status": "GitHub Confirm access / sudo reauthentication required; no authentication or App settings changed; temporary tab closed and original tab restored.",
+  "Render_workspace_discovery": {
+    "name": "GitHub MCP",
+    "id": "tea-d6i40e4r85hc739rf2vg",
+    "selected_in_connector": false,
+    "service_inventory_refreshed": false,
+    "reason": "No workspace selected; connector requires user confirmation before using a workspace."
+  },
+  "owner_identity_replies": {
+    "source": "direct owner replies in this chat on 2026-12-10; role choices, not live grants",
+    "independent_human_reviewer_quote": "None avilable",
+    "roles_quote": "In my system there will be CS 2. Currently you are CS2, and in Future CS 1. All of these will be AI sanboxes",
+    "account_quote": "NO, Only use APGI-cmy",
+    "runtime_location_quote": "In the isms repo under .github. There are already several agents created there",
+    "only_permitted_GitHub_user": "APGI-cmy",
+    "current_chat_role": "CS2 for owner-authorized preparation; no active-successor activation or self-assurance grant",
+    "future_CS1_authority": "not defined or activated by a role name",
+    "intended_role_system": "existing .github/agents definitions; evaluate existing execution route first",
+    "G1_native_human_model_compatible": false,
+    "replacement_design_approved": false
+  },
+  "source_observations": {
+    "role_contracts_read": [
+      ".github/agents/active-cs2-agent.md",
+      ".github/agents/independent-assurance-agent.md",
+      ".github/agents/CodexAdvisor-agent.md"
+    ],
+    "shared_execution_secret_reference": "MATURION_BOT_TOKEN",
+    "actual_shared_key_or_isolated_runtime_proved": false,
+    "active_cs2_contract_state": "CONTRACT_READY / INACTIVE",
+    "IAA_canon": "different non-producing agent instance with independently loaded governance; no second human required by canon",
+    "existing_workflows": "CS2 Foreman Cycle payload validation and PIT safety controller do not establish a persistent G2 host or general release activation",
+    "unattended_merge_source": ".github/workflows/update-liveness.yml uses MATURION_BOT_TOKEN and gh pr merge --auto; token authority unknown"
+  },
+  "unverified_runtime_properties": [
+    "provider invocation and authenticated role/session identity for the existing agents",
+    "producer versus independent assurance credential isolation",
+    "publisher HTTPS origin/audience, durable state and protected key store",
+    "existing capacity and no new spending",
+    "independent rejection hold and owner-control ceremony under single-account constraints"
+  ],
+  "safe_work_complete": [
+    "new G2 source independently reviewed",
+    "read-only release guard and immutable admission implemented",
+    "App permission profile exact and bounded",
+    "owner identity verified; other existing collaborator observation retained but excluded from proposed use",
+    "App installation-list scope expanded by owner UI list only",
+    "new writer-grant unsafe ordering identified; no additional user now proposed",
+    "existing AI governance and contracts inspected; single-account implementation incompatibilities documented"
+  ],
+  "still_blocked": [
+    "current native-review design incompatible with only APGI-cmy and no human IAA; G1-R replacement approval needed",
+    "agent runtime identity/isolation and persistent publisher custody unproved",
+    "full App permission and PAT/OAuth metadata requires owner authentication/inspection",
+    "actual credential issuers/scopes/isolation not proved",
+    "closed custody and no-bypass protections not applied",
+    "existing legacy workflow failures remain unresolved and guard remains conservative"
+  ],
+  "unchanged_live_boundaries": {
+    "grants": true,
+    "keys": true,
+    "hosting": true,
+    "billing": true,
+    "CodeQL": true,
+    "visibility": true,
+    "merge": true,
+    "activation": true
+  }
+}

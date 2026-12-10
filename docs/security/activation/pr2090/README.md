@@ -2,6 +2,14 @@
 
 **Status: approved G2 implementation candidate independently reviewed. Merge and activation remain held.**
 
+**Current identity/access decision requests:** [A1a and G1-R](A1_G1_REQUESTS.md),
+[single-account AI assurance proposal](SINGLE_ACCOUNT_ASSURANCE_DESIGN.md), and
+[readiness evidence](A1_G1_READINESS_20261210.json). The owner selected only
+APGI-cmy and the existing `.github/agents` system; no independent human is
+available. The reviewed native-User G1 mechanism cannot satisfy these choices.
+Its replacement is proposed only; runtime/policy code and live controls are
+unchanged. The earlier reviews below do not accept that future replacement.
+
 **Current G2 implementation:** [owner decision](owner-g2-decision.json),
 [implementation checkpoint](G2_IMPLEMENTATION.md) and
 [remaining exact approvals](G2_APPROVAL_PACKAGE.md). The supervised lifecycle is

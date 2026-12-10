@@ -4,6 +4,14 @@
 it again.** [The exact owner decision](owner-g2-decision.json) excludes all live
 actions below. No actual identity or unknown future commit is approved here.
 
+**Latest owner constraints, 10 December 2026:** use only APGI-cmy and the existing
+AI role system under `.github/agents`; no independent human is available. The
+native-User G1 and second-author control-PR mechanism below cannot meet those
+choices. They describe the preserved reviewed candidate, not a request to use
+another account. See [current A1a/G1-R requests](A1_G1_REQUESTS.md) and the
+[proposed single-account amendment](SINGLE_ACCOUNT_ASSURANCE_DESIGN.md).
+The amendment is not approved or implemented; existing code remains fail-closed.
+
 ## A1 — exact technical access and protected hosting
 
 Review [g2-implementation-profile.json](g2-implementation-profile.json). The new G2
