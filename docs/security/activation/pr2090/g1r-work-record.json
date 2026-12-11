@@ -1,0 +1,39 @@
+{
+  "record_type": "G1-R-bounded-local-authoring-appointment",
+  "parent": "PR2090",
+  "date_local": "2026-12-10",
+  "approved_request": "owner-g1r-decision.json",
+  "baseline_commit": "cd00c379ded1c1cf11a5580ad3ed56a14162a507",
+  "authorizing_context": "The owner's explicit G1-R implementation instruction includes the gate-engine work described in the approved request. This bounded authoring appointment does not expand generic agent-contract authority or activate any role.",
+  "existing_roles": {
+    "supervision": ".github/agents/foreman-v2-agent.md",
+    "red_test_authoring": ".github/agents/qa-builder.md",
+    "implementation": ".github/agents/integration-builder.md",
+    "independent_review": ".github/agents/independent-assurance-agent.md"
+  },
+  "contract_scope_caveat": "The static builder module write scopes do not include .github/scripts. The specific gate-engine authoring scope below derives from this direct owner-approved task, not a claim that the static contracts already grant it. QA-builder is limited to new tests/fixtures, integration-builder to implementation. No protected contract is edited.",
+  "bounded_new_authoring_paths": [
+    ".github/scripts/formal-g1r*.cjs",
+    "docs/security/activation/pr2090/g1r*.json",
+    "docs/security/activation/pr2090/G1R_IMPLEMENTATION.md"
+  ],
+  "forbidden_mutations": [
+    "existing G2 runtime or policy",
+    ".github/agents contracts",
+    "governance canon",
+    "live workflow, permission, billing, CodeQL, visibility or deployment settings"
+  ],
+  "required_order": [
+    "owner approval",
+    "independent prebrief and frozen architecture",
+    "bounded builder appointment and QA-to-red",
+    "implementation and local integration",
+    "independent final source and integration review",
+    "separate owner access and acceptance decisions before any commissioning"
+  ],
+  "not_runtime_attestation": "Local coding agents share a filesystem. Role loading and separate reviewer instances are not proof of credential-isolated hosted execution.",
+  "no_self_assurance": true,
+  "formal_iaa_acceptance": false,
+  "activation_authorized": false,
+  "merge_authorized": false
+}

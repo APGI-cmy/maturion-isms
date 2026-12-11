@@ -1,0 +1,59 @@
+{
+  "status": "registration-settings-proposal-not-created",
+  "name": "APGI ISMS Formal Gate Publisher",
+  "owner": "APGI-cmy",
+  "homepage": "https://github.com/APGI-cmy/maturion-isms/pull/2090",
+  "public": false,
+  "permissions": {
+    "checks": "write",
+    "actions": "read",
+    "pull_requests": "read"
+  },
+  "automatic_permission": "metadata:read",
+  "webhooks_enabled": true,
+  "webhook_events": ["workflow_run", "pull_request", "pull_request_review", "check_run", "check_suite"],
+  "webhook_url": null,
+  "oauth_user_authorization": false,
+  "selected_repository_ids": [
+    1108482416
+  ],
+  "app_id": null,
+  "installation_id": null,
+  "key_storage": {
+    "kind": "isolated-owner-managed-secret-store",
+    "hosting_target": null,
+    "secret_name": "FORMAL_GATE_APP_PRIVATE_KEY",
+    "webhook_secret_name": "FORMAL_GATE_WEBHOOK_SECRET",
+    "actions_key_access": false,
+    "initial_owner_review_required": true,
+    "private_key_in_repository_secrets": false
+  },
+  "publisher_implementation": "engineering-candidate-not-deployed",
+  "deployment_status": "not-provisioned",
+  "enforcement_status": "unavailable-new-reviewed-implementation-required",
+  "proposal_revision_reason": "An external broker must independently read Actions and PR identity and invalidate stale checks on signed events; a workflow-only key job cannot reliably handle cancellation before startup. This profile is unapproved and grants no access.",
+  "publisher_mode": "probe",
+  "probe_scope": "single-prospective-canary",
+  "probe_pr_number": null,
+  "required_check_names": [
+    "merge-gate/verdict",
+    "governance/alignment",
+    "stop-and-fix/enforcement",
+    "agent-contract/authority-check"
+  ],
+  "probe_check_prefix": "formal-gate-probe/",
+  "workflow_token_permissions": {
+    "contents": "read",
+    "pull-requests": "read",
+    "actions": "read",
+    "issues": "read"
+  },
+  "source_identity_job_permissions": {"contents": "read", "id-token": "write"},
+  "source_identity_job": "formal-source/identity",
+  "source_identity_claims": ["repository_id", "repository_owner_id", "run_id", "run_attempt", "event_name", "workflow_ref", "workflow_sha"],
+  "source_identity_audience": null,
+  "source_identity_audience_binding": ["pr", "head", "base", "run", "attempt"],
+  "public_workflow_variable": "FORMAL_GATE_BROKER_URL",
+  "fallback_to_actions_or_user_token": false,
+  "app_is_ruleset_bypass_actor": false
+}

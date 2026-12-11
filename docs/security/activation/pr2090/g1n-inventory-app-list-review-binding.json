@@ -1,0 +1,26 @@
+{
+  "record_type": "independent-owner-app-list-evidence-review-binding",
+  "date_local": "2026-12-10",
+  "previous_review_binding": "g1n-inventory-review-binding.json",
+  "supplement": {
+    "path": "docs/security/activation/pr2090/g1n-inventory-app-lists-update.json",
+    "lf_sha256": "2ba73633d5149863a62852cef6812738e17bdc50e310e74063f7dc21fb6e8a3f"
+  },
+  "independent_review": {
+    "reviewer": "/root/g2_integration_independent_review",
+    "private_report": "g1n-integration-review-20261210/inventory-app-list-delta-review.json",
+    "sha256": "cad6ae4c1e25b14885932ab2782dbf15cf8f4f07eb96c4ef939e5e0df5316527",
+    "scope": "Direct inspection of five new owner images, current connected installation metadata and sanitized public list counts"
+  },
+  "list_counts_and_declared_limits_accepted": true,
+  "registered_oauth_apps_are_authorized_oauth_apps": false,
+  "public_app_declarations_prove_installed_grants": false,
+  "unrelated_account_names_exported_to_public_report": false,
+  "complete_issuer_and_runtime_authority_inventory": false,
+  "actual_custody_verified": false,
+  "unattended_owner_paths_quarantined": false,
+  "formal_iaa_acceptance": false,
+  "merge_authorized": false,
+  "activation_authorized": false,
+  "live_authority": false
+}

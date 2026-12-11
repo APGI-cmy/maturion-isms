@@ -1,0 +1,71 @@
+{
+  "record_type": "G2-implementation-independent-review-summary",
+  "date": "2026-12-10",
+  "owner_decision": "owner-g2-decision.json",
+  "design_id": "PR2090-G2-SUPERVISED-ADMISSION-v1",
+  "G2_approved_scope": [
+    "implementation",
+    "independent source review"
+  ],
+  "candidate_result": "No remaining blocking source or integration finding in reviewed G2 scope; not live acceptance.",
+  "producer_combined_local_tests": {
+    "passed": 582,
+    "failed": 0,
+    "fixture_only": true
+  },
+  "independent_reviews": [
+    {
+      "reviewer": "separate G2 security/source reviewer",
+      "new_implementation_tests_passed": 178,
+      "additional_adversarial_probes_passed": 46,
+      "source_edits": false
+    },
+    {
+      "reviewer": "separate G2 integration reviewer",
+      "new_implementation_tests_passed": 178,
+      "additional_default_integration_probes_passed": 13,
+      "source_edits": false
+    }
+  ],
+  "integration_scope": "Actual default engine/shared verifier and actual read-only guard transport exercised against synthetic provider responses, including partial write recovery; not a live project.",
+  "lint": "Existing no-inline-config lint profile passed",
+  "closed_findings": [
+    "Read-only credential transport escape removed through private fixed-host transport",
+    "Trusted CodeQL binds actual synthetic PR merge ref/parents and workflow analysis identity/run interval",
+    "Future certificate/check chronology rejected; actual historical admission does not renew",
+    "Known producer/IAA separation includes committers and unknown IDs block",
+    "Journal validates complete immutable certificate/assessment/proof/record hashes and statuses on recovery",
+    "Owner control purpose is mandatory and phase-bound; commissioning does not fabricate already-completed hosted cases",
+    "Native IAA account shape and unknown CodeQL severities fail closed",
+    "A4 operator order explicitly authorizes and opens owner-only window before inspection, then requires a separate exact-head release decision"
+  ],
+  "legacy_probe_and_evidence_helpers_unchanged": true,
+  "codeql_source_and_settings_unchanged": true,
+  "live_authority": false,
+  "merge_authorized": false,
+  "activation_authorized": false,
+  "activation_ready": false,
+  "formal_iaa_acceptance": false,
+  "new_App_collaborator_key_host_grants": false,
+  "provider_settings_writes": false,
+  "open_holds": [
+    "A1 actual publisher/host/credential scopes, IDs, TLS/ACL/state/secrets are unapproved/unprovisioned",
+    "G1 independent IAA/native identity/write eligibility and separate control-PR operator remain unresolved",
+    "Authority inventory remains partial; hidden owner-token/OAuth/App privilege and unattended path isolation are not proved",
+    "A2 reviewed exact bootstrap method/head/main/window and real deployment interlocks/formal disposition remain pending",
+    "A3 actual no-bypass native controls, closed commissioning and hosted proof have not been applied or run",
+    "A4 supervised owner exact-candidate release remains unapproved; successful brief alone cannot merge",
+    "Guard conservatively rejects unresolved legacy/diagnostic failures/cancellations/skips; no automatic waiver/disposition mechanism is implemented"
+  ],
+  "external_review_records": [
+    {
+      "path": "C:\\Users\\Johan\\Codex-Work\\ISMS-Free-Checks-20261203\\pit-gates-20261209\\g2-implementation-review-20261210\\independent-final-implementation-review.json",
+      "sha256": "ae0212f3434ca5e6f42e07e57bbbc17159b28730716bc54babb69f85db1c208b"
+    },
+    {
+      "path": "C:\\Users\\Johan\\Codex-Work\\ISMS-Free-Checks-20261203\\pit-gates-20261209\\g2-integration-review-20261210\\independent-final-integration-review.json",
+      "sha256": "b103ff2bb2a1ef459333d760f16abaa9ed5b5d41d94bb0d18c372029107c7a73"
+    }
+  ],
+  "published_head_applicability": "Reviewers compare frozen hashes against the eventual published commit separately; no future code is preapproved."
+}

@@ -1,0 +1,33 @@
+{
+  "record_type": "independently-reviewed-inventory-collection-with-open-authority-holds",
+  "date_local": "2026-12-10",
+  "document": {
+    "path": "docs/security/activation/pr2090/G1N_CREDENTIAL_INVENTORY.md",
+    "lf_sha256": "d360a2b3dad2add9360fd7881f538ad3bb9dad56dd0cb9b674cdc8f8e77cbc6e"
+  },
+  "private_evidence_base": "credential-inventory-independent-review-20261210",
+  "independent_reviews": [
+    {
+      "file": "final-inventory-accuracy-review-owner-update.json",
+      "sha256": "60d8afae1704bdec6592f769753eb72441af56e511d3b511c007c51f8880eeec",
+      "checks_passed": 37,
+      "scope": "Corrected read-only collector and exact repository/source metadata coverage"
+    },
+    {
+      "file": "final-primary-evidence-document-review.json",
+      "sha256": "87a868e441d32ce32554818ea96e5f8da4c7931336e53d65659b9b5ad36de002",
+      "checks_passed": 26,
+      "scope": "Direct inspection of four owner images, public document sanitization, historical/current distinctions and supplementary metadata"
+    }
+  ],
+  "reviewer": "/root/g2_integration_independent_review",
+  "producer_is_reviewer": false,
+  "collection_accuracy_accepted_within_declared_scope": true,
+  "complete_issuer_and_runtime_authority_inventory": false,
+  "actual_credential_isolation_verified": false,
+  "unattended_owner_paths_quarantined": false,
+  "formal_iaa_token": false,
+  "operational_admission": false,
+  "merge_authorized": false,
+  "activation_authorized": false
+}

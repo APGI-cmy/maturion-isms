@@ -1,0 +1,38 @@
+{
+  "status": "review-only-unprovisioned-example-not-runnable",
+  "repository": "APGI-cmy/maturion-isms",
+  "repositoryId": 1108482416,
+  "ownerId": 253484265,
+  "appId": null,
+  "installationId": null,
+  "probePrNumber": null,
+  "sourceSha": null,
+  "baseBranch": "main",
+  "mode": "probe",
+  "identityAudience": null,
+  "canonSha256": null,
+  "evidencePolicy": null,
+  "workflows": [
+    {
+      "id": null,
+      "path": ".github/workflows/merge-gate-interface.yml",
+      "name": "Merge Gate Interface",
+      "requiredJobs": ["Classify PR Type", "merge-gate/verdict", "governance/alignment", "agent-contract/self-modification-prevention", "stop-and-fix/enforcement", "governance/artifact-path-enforcement", "formal-source/identity"],
+      "optionalJobs": []
+    },
+    {
+      "id": null,
+      "path": ".github/workflows/agent-contract-audit.yml",
+      "name": "Agent Contract Audit",
+      "requiredJobs": ["agent-contract/diff-report", "agent-contract/authority-check", "formal-source/identity"],
+      "optionalJobs": ["agent-contract/cs2-authorization", "agent-contract/actor-authority", "agent-contract/iaa-assurance-token"]
+    },
+    {
+      "id": null,
+      "path": ".github/workflows/agent-contract-format-gate.yml",
+      "name": "Agent Contract Format Gate",
+      "requiredJobs": ["agent-contract-format/detect", "agent-contract-format/verdict", "formal-source/identity"],
+      "optionalJobs": ["agent-contract-format/yaml-validation", "agent-contract-format/placeholder-check"]
+    }
+  ]
+}

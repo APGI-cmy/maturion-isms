@@ -1,0 +1,108 @@
+{
+  "record_type": "G1R-closed-only-source-review-milestone",
+  "date_local": "2026-12-10",
+  "repository": "APGI-cmy/maturion-isms",
+  "repository_id": 1108482416,
+  "owner_decision": "owner-g1r-decision.json",
+  "prepared_after_test_commit": "2cc9387af18246224df5f5f0b1b4f67b972a3afa",
+  "codeql_correction_from_commit": "717df6c4a1ea12a51372a4e2e250612c528279e9",
+  "source_milestone": "Additive closed-only read-only verification candidate implemented and independently source/integration reviewed",
+  "only_enrolled_GitHub_user_in_candidate": "APGI-cmy",
+  "A1a": "explicitly-deferred-by-owner-not-approved",
+  "production_source_sha256_lf": {
+    ".github/scripts/formal-g1r-evidence.cjs": "83972e592fd4245c56eb206c06522e22adad499e1ee37ec904539e3545aaf23b",
+    ".github/scripts/formal-g1r-closed.cjs": "0bc99d4ae724dad6b5755eddea7815defd39ffade83b7340d8a0acf67938621f"
+  },
+  "validation": {
+    "full_tests": 703,
+    "passed": 703,
+    "failed": 0,
+    "skipped": 0,
+    "todo": 0,
+    "composition": "582 existing gate regressions plus 115 G1-R QA tests plus six permanent regression cases",
+    "full_test_log": "C:\\Users\\Johan\\Codex-Work\\ISMS-Free-Checks-20261203\\pit-gates-20261209\\g1r-root-validation-20261210\\full-703-codeql30-correction.log",
+    "full_test_log_sha256": "5a604c00b80c86c17bfaadeae946df64943f6461ebd71dd448b7d8f93fd9d2ba",
+    "eslint_new_cjs_files": 5,
+    "eslint_exit_code": 0,
+    "eslint_warnings": 0,
+    "eslint_log": "C:\\Users\\Johan\\Codex-Work\\ISMS-Free-Checks-20261203\\pit-gates-20261209\\g1r-root-validation-20261210\\eslint-codeql30-correction.log",
+    "eslint_log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "independent_reviews": [
+    {
+      "reviewer": "/root/g2_implementation_independent_review",
+      "scope": "Frozen closed-only source/security, provenance, cryptography, native/data boundaries and factual readiness documents; no formal IAA token",
+      "focused_tests_passed": 121,
+      "additional_probes_passed": 70,
+      "old_paths_independently_compared": 180,
+      "report": "C:\\Users\\Johan\\Codex-Work\\ISMS-Free-Checks-20261203\\pit-gates-20261209\\g1r-source-review-20261210\\final-source-review.json",
+      "report_sha256": "c52019fc680b69ff05aacb5329c448106b7ade94fa3886e611bc1c4882e8805a",
+      "unresolved_source_findings": 0
+    },
+    {
+      "reviewer": "/root/g2_integration_independent_review",
+      "scope": "Default signed wire, native/Git observations, actual builtin HTTPS/DNS transport through offline network mocks, temporal and mutation probes",
+      "focused_tests_passed": 115,
+      "additional_probes_passed": 42,
+      "old_paths_independently_compared": 192,
+      "report": "C:\\Users\\Johan\\Codex-Work\\ISMS-Free-Checks-20261203\\pit-gates-20261209\\g1r-integration-review-20261210\\final-integration-review.json",
+      "report_sha256": "d5949be0af9c19e5fb93b556a1d83acebbad55ad1fd6d25e0547f380d9d1df35",
+      "unresolved_source_findings": 0
+    }
+  ],
+  "corrected_and_rechecked": [
+    "Detached bundle removes Git head/configuration self-reference",
+    "Raw canonical UTF-8 comparison rejects BOM and ambiguous bytes",
+    "Absolute DNS/connect/active-stream deadline cannot renew through activity",
+    "Distinct agent instances may share an enclosing workflow run",
+    "Actual detached-buffer and manifest input snapshots resist asynchronous mutation",
+    "Final-observation expiry and fresh distinct checkpoint nonces are checked",
+    "Constant closed-status helper accurately named closedOnlyOutcome; metadata hashing and all denials unchanged"
+  ],
+  "codeql_alert30_correction": {
+    "classification": "Verified constant-helper name heuristic misclassification; actual tool matches oauth substring in old noAuthority name",
+    "rule": "js/insufficient-password-hash",
+    "alert_number": 30,
+    "original_SARIF_sha256": "feb44bdbb529a1505dbe2e6bc315c2298767c4efd2aad8d7b073f184a195bb1b",
+    "classification_report": "C:\\Users\\Johan\\Codex-Work\\ISMS-Free-Checks-20261203\\pit-gates-20261209\\g1r-source-review-20261210\\alert30-classification.json",
+    "classification_report_sha256": "b2481c52c0fd25776f705dd78b7200fcb7f5b43b0a2f0ea687ed9fc1f195a6a9",
+    "source_delta_report": "C:\\Users\\Johan\\Codex-Work\\ISMS-Free-Checks-20261203\\pit-gates-20261209\\g1r-source-review-20261210\\alert30-renamed-delta-review.json",
+    "source_delta_report_sha256": "493905cdfc7dc3ff5222ec151490f62152c4c936df097ebf9460f027ec80f4c4",
+    "source_delta_independent_checks_passed": 127,
+    "integration_delta_report": "C:\\Users\\Johan\\Codex-Work\\ISMS-Free-Checks-20261203\\pit-gates-20261209\\g1r-integration-review-20261210\\codeql30-delta\\independent-delta-review.json",
+    "integration_delta_report_sha256": "3cc13544702e3c47d5fd1834c310ba1a781aa28647fc4aeebc7c5b39e5550c73",
+    "integration_delta_focused_tests_passed": 121,
+    "integration_delta_additional_probes_passed": 42,
+    "semantic_delta": "Four helper identifiers only; inverse replacement reproduces the prior exact production blobs",
+    "SHA256_metadata_algorithm_changed": false,
+    "CodeQL_configuration_changed": false,
+    "alert_dismissed_or_suppressed": false,
+    "scanner_closure": "Requires corrected published commit analyses and zero current merge-ref open alerts; workflow success alone is insufficient"
+  },
+  "remaining_holds": [
+    "Actual owner/provider role enrollment, execution adapter and isolated signing custody",
+    "Complete durable provider ledger, anti-rollback/revocation operation and full runtime/image/dependency integrity",
+    "Actual credential authority inventory and unattended owner-automation quarantine",
+    "Native independent rejection/outage mechanism and publisher/release adapter remain unimplemented in this path",
+    "Hosted commissioning, valid formal acceptance and exact operational approvals",
+    "Existing whole-PR chronology/bootstrap, mechanical failures and separate PR2089/PIT/credential-retirement obligations"
+  ],
+  "limits": {
+    "build_fingerprint_scope": "two new production modules only; not proof of the loaded runtime image",
+    "role_transcript_scope": "one invocation per registered agent role; unknown or omitted provenance refuses",
+    "provider_statement_is_not_physical_isolation_proof": true,
+    "offline_tests_are_not_hosted_acceptance": true,
+    "local_review_agents_share_filesystem": true,
+    "prior_G2_path_and_refusals_preserved": true,
+    "null_manifest_example_is_unprovisioned": true
+  },
+  "live_control_plane_mutations_performed": false,
+  "formal_iaa_acceptance": false,
+  "operational_G1_approved": false,
+  "native_release_adapter_implemented": false,
+  "publication_authorized": false,
+  "release_eligible": false,
+  "merge_authorized": false,
+  "activation_authorized": false,
+  "live_authority": false
+}

@@ -48,7 +48,7 @@ jobs:
   qa-policy-source-hold:
     uses: ./.github/workflows/qa-policy-source-hold.yml
     secrets:
-      canonical_reader: ${{ secrets.MATURION_BOT_TOKEN }}
+      canonical_reader: ${{ secrets.APGI_CROSS_REPO_READ_TOKEN }}
 
   ripple-sync:
     needs: qa-policy-source-hold

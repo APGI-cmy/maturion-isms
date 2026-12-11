@@ -1,0 +1,116 @@
+{
+  "schema_version": 1,
+  "state": "prepared-not-activated",
+  "repository": "APGI-cmy/maturion-isms",
+  "pr": 2090,
+  "draft_only": true,
+  "activation_ready": false,
+  "live_writes_authorized": false,
+  "approved_design_record": "owner-design-decision.json",
+  "required_contexts": [
+    "merge-gate/verdict",
+    "governance/alignment",
+    "stop-and-fix/enforcement",
+    "agent-contract/authority-check"
+  ],
+  "current_source_app_id": 15368,
+  "proposed_source_app_id": null,
+  "preserve_billing": true,
+  "preserve_codeql": true,
+  "preserve_visibility": "public",
+  "owner_approvals": [
+    {
+      "id": "A1",
+      "status": "not-approved",
+      "action": "Approve exact G2 access/host profile: single ISMS repo; Checks write, Actions/PR/Contents/Issues read plus Metadata read; separate read-only scanning guard credential; actual host/IDs/keys/ACL and issuer identity selection remain unresolved. No grant is made by G2."
+    },
+    {
+      "id": "G1",
+      "status": "not-approved",
+      "action": "Approve the exact proposed protected evidence-policy schema, authenticated native review channel/lifetime and verified numeric independent IAA/CodexAdvisor issuer identities; no formal appointment or chronology waiver is implied. Empty identities remain blocking."
+    },
+    {
+      "id": "A2",
+      "status": "not-approved",
+      "action": "Controlled gate-only protected-base installation at the final reviewed SHA, including any narrowly scoped bootstrap merge exception and deployment interlocks."
+    },
+    {
+      "id": "A3",
+      "status": "not-approved",
+      "action": "Exact event policies and four required-check source bindings to the verified App ID, with publisher remaining in probe mode."
+    },
+    {
+      "id": "A4",
+      "status": "not-approved",
+      "action": "Deferred: this candidate cannot enforce. A new independently reviewed lifecycle/enforcement implementation and exact-head hosted proof must exist before approval to promote can be requested. Approval cannot toggle absent code into authority."
+    }
+  ],
+  "technical_prerequisites": [
+    {
+      "id": "E1",
+      "status": "open",
+      "action": "New G2 admission, shared native/control verifier, closed-commissioning host and authenticated read-only release guard are implemented candidates. Complete independent review and actual A1/G1/A2/A3 provisioning/hosted proof before any live publication; legacy probe enforce remains unavailable."
+    },
+    {
+      "id": "E2",
+      "status": "open",
+      "action": "10 December provider metadata and proposed deployment interlocks are prepared; revalidate freshness and obtain operational approval before applying any control. No live isolation is in place."
+    },
+    {
+      "id": "E3",
+      "status": "open",
+      "action": "Obtain current-head formal review or explicit scoped bootstrap disposition; design approval is not IAA acceptance or a chronology waiver."
+    },
+    {
+      "id": "E4",
+      "status": "open",
+      "action": "Independently review the implemented removal of label/narrative shortcuts and authenticated PR/head/base/canon review binding. Empty IAA/CodexAdvisor issuer allowlists remain fail-closed until exact owner-approved identities are configured."
+    }
+  ],
+  "phases": [
+    "approve-publisher",
+    "implement-and-review-authority",
+    "approve-evidence-contract",
+    "provision-reviewed-publisher",
+    "control-deployments",
+    "approved-bootstrap-install",
+    "bind-required-source-while-probe",
+    "apply-deny-other-policy",
+    "apply-formal-policy",
+    "hosted-adversarial-proof",
+    "owner-promote-enforce"
+  ],
+  "negative_proofs": [
+    "wrong-app-same-name",
+    "head-workflow-replacement",
+    "head-or-base-race",
+    "missing-failed-skipped-review",
+    "cancelled-rerun-after-success",
+    "forged-or-stale-evidence",
+    "untrusted-key-access",
+    "probe-never-required-success",
+    "unrelated-target-event-stays-blocked",
+    "codeql-and-ruleset-unrelated-fields-unchanged",
+    "read-only-no-application-side-effects"
+  ],
+  "rollback": {
+    "retain_app_bound_requirements": true,
+    "restore_actions_source_id": false,
+    "keep_merges_blocked": true,
+    "deny_target_before_source_revert": true,
+    "never_restore_compromised_keys": true
+  },
+  "excluded": [
+    "PR2089-merge",
+    "PIT-commissioning",
+    "credential-retirement",
+    "repository-privacy-change",
+    "billing-change",
+    "CodeQL-change"
+  ],
+  "approval_is_not_self_attestation": true,
+  "g2_owner_decision_record": "owner-g2-decision.json",
+  "g2_implementation_profile": "g2-implementation-profile.json",
+  "current_approval_package": "G2_APPROVAL_PACKAGE.md",
+  "legacy_probe_phases_note": "The phases below describe the earlier probe plan, not an executable G2 activation. Current G2 uses closed native custody commissioning and separate supervised release as recorded in G2_IMPLEMENTATION.md."
+}

@@ -1,0 +1,24 @@
+{
+  "record_type": "independent-oauth-grant-observation-review-binding",
+  "date_local": "2026-12-10",
+  "supplement": {
+    "path": "docs/security/activation/pr2090/g1n-inventory-oauth-grants-update.json",
+    "lf_sha256": "fa7f06653ac1fddf2e8d74fdf32d94e97a5ed4f84d9e0776f769e66d30904e93"
+  },
+  "independent_review": {
+    "reviewer": "/root/g2_integration_independent_review",
+    "private_report": "g1n-integration-review-20261210/oauth-grants-delta-review.json",
+    "sha256": "869357fb7901e2d2951044d4eef3c656dc5cc40c4aa60ec6729318d213be34b4",
+    "checks_passed": 11,
+    "evidence_boundary": "Reviewed recorded owner-account IAB observation and sanitized public counts; reviewer did not personally reopen remote permission pages"
+  },
+  "count_and_privacy_accuracy_accepted": true,
+  "oauth_authorization_proves_installed_app_grants": false,
+  "full_inventory_complete": false,
+  "runtime_isolation_verified": false,
+  "quarantine_performed": false,
+  "formal_iaa_acceptance": false,
+  "merge_authorized": false,
+  "activation_authorized": false,
+  "live_authority": false
+}

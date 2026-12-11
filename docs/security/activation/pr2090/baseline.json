@@ -1,0 +1,147 @@
+{
+  "checked_date": "2026-12-10",
+  "repository": "APGI-cmy/maturion-isms",
+  "repository_id": 1108482416,
+  "owner_type": "User",
+  "visibility": "public",
+  "default_branch": "main",
+  "main_sha": "ea356ca6a4f75324b14a57bbe9fbe2632d2ef5ee",
+  "reviewed_gate_head": "af2a51477dc27bc109c0f07022ec5b15209a496f",
+  "ruleset_id": 12682591,
+  "ruleset_payload": {
+    "name": "Ruleset 1",
+    "target": "branch",
+    "enforcement": "active",
+    "conditions": {
+      "ref_name": {
+        "exclude": [],
+        "include": [
+          "~DEFAULT_BRANCH"
+        ]
+      }
+    },
+    "rules": [
+      {
+        "type": "deletion"
+      },
+      {
+        "type": "required_linear_history"
+      },
+      {
+        "type": "pull_request",
+        "parameters": {
+          "required_approving_review_count": 0,
+          "dismiss_stale_reviews_on_push": true,
+          "required_reviewers": [],
+          "require_code_owner_review": false,
+          "require_last_push_approval": false,
+          "required_review_thread_resolution": true,
+          "require_extra_approval_for_unattributed_changes": true,
+          "allowed_merge_methods": [
+            "merge",
+            "squash",
+            "rebase"
+          ]
+        }
+      },
+      {
+        "type": "required_status_checks",
+        "parameters": {
+          "strict_required_status_checks_policy": true,
+          "do_not_enforce_on_create": false,
+          "required_status_checks": [
+            {
+              "context": "merge-gate/verdict",
+              "integration_id": 15368
+            },
+            {
+              "context": "governance/alignment",
+              "integration_id": 15368
+            },
+            {
+              "context": "stop-and-fix/enforcement",
+              "integration_id": 15368
+            },
+            {
+              "context": "agent-contract/authority-check",
+              "integration_id": 15368
+            }
+          ]
+        }
+      },
+      {
+        "type": "code_scanning",
+        "parameters": {
+          "code_scanning_tools": [
+            {
+              "tool": "CodeQL",
+              "security_alerts_threshold": "high_or_higher",
+              "alerts_threshold": "errors"
+            }
+          ]
+        }
+      },
+      {
+        "type": "code_quality",
+        "parameters": {
+          "severity": "errors"
+        }
+      }
+    ],
+    "bypass_actors": [
+      {
+        "actor_id": 2,
+        "actor_type": "RepositoryRole",
+        "bypass_mode": "always"
+      },
+      {
+        "actor_id": 5,
+        "actor_type": "RepositoryRole",
+        "bypass_mode": "always"
+      },
+      {
+        "actor_id": 8329,
+        "actor_type": "Integration",
+        "bypass_mode": "always"
+      },
+      {
+        "actor_id": 14658,
+        "actor_type": "Integration",
+        "bypass_mode": "always"
+      },
+      {
+        "actor_id": 946600,
+        "actor_type": "Integration",
+        "bypass_mode": "always"
+      },
+      {
+        "actor_id": 1143301,
+        "actor_type": "Integration",
+        "bypass_mode": "always"
+      },
+      {
+        "actor_id": 1144995,
+        "actor_type": "Integration",
+        "bypass_mode": "always"
+      }
+    ]
+  },
+  "ruleset_payload_sha256": "8b9a85708fd0b86c5f3643428244c0e6e4d57af088d7452461861ed976e92466",
+  "explicit_actions_policy_count": 0,
+  "publisher_environment_exists": false,
+  "codeql_workflow_sha256": "5261dbdebd1711aa5b82e86675fa2dd3523d2b2bf4c46b19a679885d9e2352c2",
+  "gate_source_hashes": {
+    ".github/workflows/merge-gate-interface.yml": "b02144055780a68d5832fb467f0fa7197150a2fbdb707f3d33e1fbda121455c5",
+    ".github/workflows/agent-contract-audit.yml": "328c5fb27bb7fdaab5f38768b8321090bff33d6d26eade81b75838ef77a96813",
+    ".github/workflows/agent-contract-format-gate.yml": "8689a9d3a34399a9958ca441c2141ff4ff26ffc9f59c80a397b000ff02b6821a",
+    ".github/scripts/prepare-formal-gate-data.cjs": "7bd347c1fb505c30628c150901cdc652e88c8c02a5e31e4e21e54b57b6c6e02d",
+    ".github/scripts/validate-yaml.sh": "0a82906017659856749c4ce5ff3019b6551f0e0127001ed54d7fe6ca62227531"
+  },
+  "live_activation_performed": false,
+  "source_hash_convention": {
+    "algorithm": "sha256",
+    "bytes": "exact-git-blob",
+    "gate_commit": "af2a51477dc27bc109c0f07022ec5b15209a496f",
+    "codeql_commit": "ea356ca6a4f75324b14a57bbe9fbe2632d2ef5ee"
+  }
+}

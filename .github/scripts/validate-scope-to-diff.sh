@@ -35,6 +35,12 @@ echo ""
 #           > root SCOPE_DECLARATION.md (if not archival)
 SCOPE_FILE=""
 PR_NUMBER="${PR_NUMBER:-}"
+if [ "${GITHUB_EVENT_NAME:-}" = "pull_request_target" ]; then
+  if [[ ! "$PR_NUMBER" =~ ^[1-9][0-9]*$ ]] || [ ! -f ".agent-admin/scope-declarations/pr-${PR_NUMBER}.md" ]; then
+    echo "::error::Formal scope requires the exact current PR declaration; no legacy/base fallback."
+    exit 1
+  fi
+fi
 
 # Pattern for per-PR scope files
 PER_PR_SCOPE_PATTERN="^\.agent-admin/scope-declarations/pr-[0-9]+\.md$"
@@ -131,7 +137,11 @@ SUBMITTED_DIFF_PATH="${SCOPE_DIFF_FILES_PATH:-${CHANGED_FILES_PATH:-}}"
 # Get list of changed files from the authoritative submitted PR file set when
 # available; fall back to local git diff only when no explicit submitted diff
 # snapshot was provided.
-if [ -n "$SUBMITTED_DIFF_PATH" ] && [ -f "$SUBMITTED_DIFF_PATH" ]; then
+if [ -n "$SUBMITTED_DIFF_PATH" ] && [ ! -f "$SUBMITTED_DIFF_PATH" ]; then
+    echo "::error::Explicit submitted diff is absent; refusing local fallback."
+    exit 1
+fi
+if [ -n "$SUBMITTED_DIFF_PATH" ]; then
     CHANGED_FILES="$(normalize_changed_files "$SUBMITTED_DIFF_PATH")"
     CHANGED_FILES_SOURCE="submitted PR file set ($SUBMITTED_DIFF_PATH)"
 elif [ -n "${SCOPE_DIFF_FILES_JSON:-}" ]; then

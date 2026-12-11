@@ -1,0 +1,38 @@
+{
+  "record_type": "direct-owner-engineering-instruction",
+  "work_item": "PR2090-G1N-20261210",
+  "decision_date_local": "2026-12-10",
+  "timezone": "Africa/Johannesburg",
+  "owner": "APGI-cmy",
+  "source": "direct instruction in this existing Codex chat",
+  "instruction": "Please finish the native rejection/release integration and credential inventory, then have them independently reviewed. Keep ISMS public, billing and CodeQL unchanged. Do not merge or activate; leave A1a for later.",
+  "starting_head": "baa94f37813b8fde5b77d80c77d81e1b7d826cbf",
+  "authorized": [
+    "Prospective native rejection/release source implementation and necessary protected-base workflow routing",
+    "Read-only credential authority and consumer inventory without credential values",
+    "Existing AI role orchestration, QA and independent review using only APGI-cmy",
+    "Draft candidate and inspectable evidence preparation"
+  ],
+  "root_path_appointment": {
+    "new_scripts": ".github/scripts/formal-g1n-*.cjs including tests and fixtures",
+    "new_protected_selector": ".github/formal-g1n-policy.json",
+    "existing_workflows": [
+      ".github/workflows/merge-gate-interface.yml",
+      ".github/workflows/agent-contract-audit.yml",
+      ".github/workflows/agent-contract-format-gate.yml"
+    ],
+    "documents": "docs/security/activation/pr2090/g1n*.json and G1N_*.md",
+    "orchestration": ".agent-admin/prs/pr-2090/g1n/ and current task record",
+    "legacy_behavior": "Preserve G1R/G2 modules and genuine validation. Null selector delegates existing legacy evaluation; configured invalid evidence refuses."
+  },
+  "not_authorized": [
+    "Merge, release execution, deployment or activation",
+    "Repository privacy, billing or CodeQL setting changes",
+    "App registration, installation, access grants or actual credential creation (A1a deferred)",
+    "New hosting or spending",
+    "Credential revocation, workflow disabling, collaborator changes or quarantine execution",
+    "Waiver of existing chronology, formal acceptance or hosted commissioning requirements"
+  ],
+  "operational_approval": false,
+  "formal_iaa_token": false
+}

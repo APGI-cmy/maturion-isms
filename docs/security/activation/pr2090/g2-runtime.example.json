@@ -1,0 +1,83 @@
+{
+  "status": "unprovisioned-example-not-runnable",
+  "mode": "supervised-commissioning",
+  "repository": "APGI-cmy/maturion-isms",
+  "repositoryId": 1108482416,
+  "ownerId": 253484265,
+  "baseBranch": "main",
+  "canaryPrNumber": null,
+  "sourceSha": null,
+  "appId": null,
+  "installationId": null,
+  "iaaId": null,
+  "iaaLogin": null,
+  "canonSha256": null,
+  "identityAudience": null,
+  "workflows": [
+    {
+      "id": 233506286,
+      "path": ".github/workflows/merge-gate-interface.yml",
+      "name": "Merge Gate Interface",
+      "requiredJobs": [
+        "Classify PR Type",
+        "merge-gate/verdict",
+        "governance/alignment",
+        "agent-contract/self-modification-prevention",
+        "stop-and-fix/enforcement",
+        "governance/artifact-path-enforcement",
+        "formal-source/identity"
+      ],
+      "optionalJobs": []
+    },
+    {
+      "id": 239866721,
+      "path": ".github/workflows/agent-contract-audit.yml",
+      "name": "Agent Contract Audit",
+      "requiredJobs": [
+        "agent-contract/diff-report",
+        "agent-contract/authority-check",
+        "formal-source/identity"
+      ],
+      "optionalJobs": [
+        "agent-contract/cs2-authorization",
+        "agent-contract/actor-authority",
+        "agent-contract/iaa-assurance-token"
+      ]
+    },
+    {
+      "id": 260185734,
+      "path": ".github/workflows/agent-contract-format-gate.yml",
+      "name": "Agent Contract Format Gate",
+      "requiredJobs": [
+        "agent-contract-format/detect",
+        "agent-contract-format/verdict",
+        "formal-source/identity"
+      ],
+      "optionalJobs": [
+        "agent-contract-format/yaml-validation",
+        "agent-contract-format/placeholder-check"
+      ]
+    }
+  ],
+  "evidencePolicy": null,
+  "nativeExpectedPayloads": null,
+  "rulesetIds": {
+    "baseline": 12682591,
+    "overlay": null,
+    "custody": null
+  },
+  "controlRecord": {
+    "prNumber": null,
+    "headSha": null,
+    "reviewId": null,
+    "evidencePath": null,
+    "evidenceSha256": null
+  },
+  "codeqlWorkflowId": 245612273,
+  "codeqlWorkflowSha256": "5261dbdebd1711aa5b82e86675fa2dd3523d2b2bf4c46b19a679885d9e2352c2",
+  "codeqlJobNames": [
+    "Analyze (javascript-typescript)",
+    "Analyze (python)"
+  ],
+  "codeownersSha256": null
+}

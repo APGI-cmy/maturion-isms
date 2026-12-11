@@ -1,0 +1,26 @@
+{
+  "record_type": "independent-activation-plan-review-summary",
+  "date": "2026-12-10",
+  "reviewer": "separate coding reviewer /root/review_codeql_text",
+  "scope": "PR2090 activation preparation, offline guards and documented approval boundaries",
+  "result": "No blocking findings remain in the reviewed preparation; no live activation readiness claimed.",
+  "plan_tests_passed": 50,
+  "core_gate_tests_unchanged": 60,
+  "independent_negative_probes": 94,
+  "additional_ordering_probes": [
+    "provisioning before implementation review rejected",
+    "event allowance before source binding rejected"
+  ],
+  "closed_findings": [
+    "existing Integration bypass actor accepted by preview renderer",
+    "omitted false protection fields accepted",
+    "platform-dependent working-copy hash provenance"
+  ],
+  "owner_status": "Design exception approved; A1-A4 remain unapproved.",
+  "engineering_status": "E1-E4 remain open.",
+  "formal_iaa_acceptance": false,
+  "merge_or_activation_approval": false,
+  "provider_writes_or_access_grants": false,
+  "local_evidence_file": "C:\\Users\\Johan\\Codex-Work\\ISMS-Free-Checks-20261203\\pit-gates-20261209\\pr2090-activation-20261210\\independent-provision-order-final-review.json",
+  "local_evidence_sha256": "861f0bf6ea7d54f3af408698fdf88148b9c71bce096c81b4a225da212443db77"
+}

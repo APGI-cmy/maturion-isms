@@ -1,0 +1,24 @@
+{
+  "schema": "apgi-g1n-inventory-collection-update-v1",
+  "observedDate": "2026-12-10",
+  "source": "Eight owner-account OAuth authorization permission detail pages inspected read-only through GitHub UI",
+  "privateEvidenceSha256": "b4c7732c3b99c1cb627cc80c3fa1803666218a6eb6cf26b7c95457a3ac34b833",
+  "oauthDetailPagesInspected": 8,
+  "repositoryControlOAuthAuthorizations": 6,
+  "emailOnlyOAuthAuthorizations": 2,
+  "installedGitHubAppGrantsVerified": false,
+  "authorizedGitHubAppGrantsVerified": false,
+  "currentReadPatGrantsVerified": false,
+  "fullInventoryComplete": false,
+  "isolatedRuntimeVerified": false,
+  "quarantinePerformed": false,
+  "operationalApproval": false,
+  "independentReview": "pending",
+  "limitations": [
+    "Account-wide app names and detailed scopes remain in private evidence.",
+    "An OAuth authorization is distinct from an installed GitHub App grant; email-only OAuth does not prove the related installation is read-only.",
+    "Current token-to-consumer mappings, actual use and custody remain unverified.",
+    "GitHub Confirm access blocks installed App configurations and Authorized GitHub App details until the owner completes authentication.",
+    "No authentication credential was accessed and no grant or setting was changed."
+  ]
+}

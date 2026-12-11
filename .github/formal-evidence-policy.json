@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "status": "proposed-requires-owner-approval-before-installation",
+  "repository": "APGI-cmy/maturion-isms",
+  "repository_id": 1108482416,
+  "cs2_user_id": 253484265,
+  "codexadvisor_user_ids": [],
+  "iaa_user_ids": [],
+  "maximum_review_age_seconds": 86400,
+  "allow_cs2_direct_agent_contract_action": true
+}

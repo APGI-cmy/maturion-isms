@@ -1,0 +1,34 @@
+{
+  "record_type": "direct-user-design-decision",
+  "date": "2026-12-10",
+  "timezone": "Africa/Johannesburg",
+  "authority": "Johan Ras / CS2, direct instruction in this Codex chat",
+  "quote": "I approve the scoped governance exception for PR2090’s protected-base gate design. Please proceed with preparing safe activation. Keep ISMS public and leave billing and CodeQL settings unchanged.",
+  "approved_design_commit": "af2a51477dc27bc109c0f07022ec5b15209a496f",
+  "approved_scope": [
+    "protected-base design exception"
+  ],
+  "workflow_paths": [
+    ".github/workflows/merge-gate-interface.yml",
+    ".github/workflows/agent-contract-audit.yml",
+    ".github/workflows/agent-contract-format-gate.yml"
+  ],
+  "canon_exception": {
+    "path": "governance/canon/MERGE_GATE_INTERFACE_STANDARD.md",
+    "section": "3. Required Triggers",
+    "instruction": "on: pull_request is mandatory",
+    "exception": "Only the three listed formal workflows may evaluate using protected-base pull_request_target; PR-head code is never executed."
+  },
+  "not_authorized": [
+    "merge",
+    "live-policy-application",
+    "App-registration-or-access-grant",
+    "key-creation-or-retirement",
+    "production-deployment",
+    "privacy-change",
+    "billing-change",
+    "CodeQL-change",
+    "historical-chronology-waiver"
+  ],
+  "formal_assurance_token": false
+}

@@ -5,7 +5,8 @@ name: Merge Gate Interface
 # Implements: OPOJD v2.0 complete handover doctrine with evidence-based validation
 
 on:
-  # FIX: Changed from pull_request to pull_request_target to bypass Copilot agent approval gate
+  # Protected-base formal evaluator. Remains blocked until reviewed base installation
+  # and an explicit owner-approved scoped event-policy activation; no opt-out is applied here.
   pull_request_target:
     types: [opened, synchronize, reopened, labeled, unlabeled]
 
@@ -13,7 +14,35 @@ permissions:
   contents: read
   pull-requests: read
 
+env:
+  GATE_PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+  GATE_PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+  GATE_PR_LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
+  GATE_PR_HEAD_REF: ${{ github.event.pull_request.head.ref }}
+  GATE_PR_BASE_REF: ${{ github.event.pull_request.base.ref }}
+
 jobs:
+  # No candidate projection or App key: attest only the protected workflow identity.
+  formal-source-identity:
+    name: "formal-source/identity"
+    if: github.event_name == 'pull_request_target'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '22.23.5'
+      - name: Submit signed protected-source identity to the approved broker
+        env:
+          FORMAL_GATE_BROKER_URL: ${{ vars.FORMAL_GATE_BROKER_URL }}
+        run: node .github/scripts/formal-publisher-identity.cjs
   # ============================================================================
   # JOB 1: PR Classification (Deterministic)
   # ============================================================================
@@ -27,8 +56,20 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v5
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
+          ref: ${{ github.event.pull_request.base.sha || github.sha }}
+          persist-credentials: false
           fetch-depth: 0
+
+      - name: Prepare bounded PR metadata with protected-base code
+        if: github.event_name == 'pull_request_target'
+        env:
+          FORMAL_GATE_REPOSITORY: ${{ github.repository }}
+          FORMAL_GATE_PR_NUMBER: ${{ github.event.pull_request.number }}
+          FORMAL_GATE_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          FORMAL_GATE_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          FORMAL_GATE_BASE_REF: ${{ github.event.pull_request.base.ref }}
+          FORMAL_GATE_READ_TOKEN: ${{ github.token }}
+        run: node .github/scripts/prepare-formal-gate-data.cjs
 
       - name: Detect Agent Role
         id: detect_agent
@@ -56,30 +97,12 @@ jobs:
           # Deterministic PR classification per MERGE_GATE_INTERFACE_STANDARD.md
           PR_TYPE="code"
 
-          # Rule 1: Label override
-          if [[ "${{ contains(github.event.pull_request.labels.*.name, 'governance-only') }}" == "true" ]]; then
+          # Classification is informational and based only on the actual submitted diff.
+          CHANGED_FILES=$(git diff --name-only "$GATE_PR_BASE_SHA" "$GATE_PR_HEAD_SHA")
+          if echo "$CHANGED_FILES" | grep -qE '^governance/|^\.github/agents/|^\.agent-admin/'; then
             PR_TYPE="governance"
-          elif [[ "${{ contains(github.event.pull_request.labels.*.name, 'docs-only') }}" == "true" ]]; then
+          elif [ -n "$CHANGED_FILES" ] && ! echo "$CHANGED_FILES" | grep -qvE '\.md$'; then
             PR_TYPE="docs"
-          else
-            # Rule 2: Check changed paths
-            CHANGED_FILES=$(git diff --name-only origin/${{ github.event.pull_request.base.ref }}...HEAD)
-
-            # Check for governance changes
-            if echo "$CHANGED_FILES" | grep -qE '^governance/|^\.github/agents/|^\.agent-admin/'; then
-              PR_TYPE="governance"
-            # Check for docs-only changes
-            elif echo "$CHANGED_FILES" | grep -qE '\.md$'; then
-              # All files are markdown
-              if ! echo "$CHANGED_FILES" | grep -qvE '\.md$'; then
-                PR_TYPE="docs"
-              fi
-            fi
-
-            # Rule 3: Branch patterns (release/* and hotfix/* are always code)
-            if [[ "${{ github.event.pull_request.head.ref }}" =~ ^(release|hotfix)/ ]]; then
-              PR_TYPE="code"
-            fi
           fi
 
           echo "pr_type=$PR_TYPE" >> $GITHUB_OUTPUT
@@ -96,73 +119,31 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v5
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
+          ref: ${{ github.event.pull_request.base.sha || github.sha }}
+          persist-credentials: false
           fetch-depth: 0
 
-      # ✅ NEW: Bypass Merge Gate for Automated Governance PRs
-      - name: Check for Automated Governance PR
-        id: check_governance
-        run: |
-          echo "=== Automated Governance PR Check ==="
-
-          # Get PR labels as comma-separated string
-          PR_LABELS="${{ join(github.event.pull_request.labels.*.name, ',') }}"
-          PR_BRANCH="${{ github.event.pull_request.head.ref }}"
-
-          echo "PR Labels: $PR_LABELS"
-          echo "PR Branch: $PR_BRANCH"
-          echo ""
-
-          # Check if this is an automated governance alignment PR
-          if [[ "$PR_LABELS" == *"governance"* ]] && [[ "$PR_LABELS" == *"automated"* ]] && [[ "$PR_LABELS" == *"agent:liaison"* ]]; then
-            echo "✅ AUTOMATED GOVERNANCE PR DETECTED"
-            echo "   This PR is from the governance alignment system"
-            echo "   Bypassing merge gate validation per governance ripple protocol"
-            echo ""
-            echo "is_governance_auto=true" >> $GITHUB_OUTPUT
-          elif [[ "$PR_BRANCH" == "governance-alignment-auto" ]]; then
-            echo "✅ AUTOMATED GOVERNANCE PR DETECTED (by branch name)"
-            echo "   Branch: governance-alignment-auto"
-            echo "   Bypassing merge gate validation per governance ripple protocol"
-            echo ""
-            echo "is_governance_auto=true" >> $GITHUB_OUTPUT
-          else
-            echo "ℹ️  Regular PR - proceeding with normal merge gate validation"
-            echo "is_governance_auto=false" >> $GITHUB_OUTPUT
-          fi
-
-      - name: Check for PREHANDOVER_PROOF Evidence
-        id: evidence_check
-        if: steps.check_governance.outputs.is_governance_auto != 'true'
-        run: |
-          echo "=== Evidence-Based Validation Check ==="
-          echo "PR Type: ${{ needs.classify-pr.outputs.pr_type }}"
-          echo "Agent Role: ${{ needs.classify-pr.outputs.agent_role }}"
-          echo ""
-
-          EVIDENCE_FOUND="false"
-
-          # Look for PREHANDOVER_PROOF with required gates documented
-          if [ -f "PREHANDOVER_PROOF.md" ]; then
-            echo "✅ Found PREHANDOVER_PROOF.md"
-            EVIDENCE_FOUND="true"
-          elif ls PREHANDOVER_PROOF_*.md 1> /dev/null 2>&1; then
-            echo "✅ Found PREHANDOVER_PROOF file"
-            EVIDENCE_FOUND="true"
-          else
-            echo "ℹ️  No PREHANDOVER_PROOF found - will execute validation gates"
-          fi
-
-          echo "evidence_found=$EVIDENCE_FOUND" >> $GITHUB_OUTPUT
+      - name: Prepare bounded PR metadata with protected-base code
+        if: github.event_name == 'pull_request_target'
+        env:
+          FORMAL_GATE_REPOSITORY: ${{ github.repository }}
+          FORMAL_GATE_PR_NUMBER: ${{ github.event.pull_request.number }}
+          FORMAL_GATE_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          FORMAL_GATE_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          FORMAL_GATE_BASE_REF: ${{ github.event.pull_request.base.ref }}
+          FORMAL_GATE_READ_TOKEN: ${{ github.token }}
+        run: node .github/scripts/prepare-formal-gate-data.cjs
 
       - name: Validate Scope Declaration (BL-027)
         id: scope_diff
-        if: (github.event_name == 'pull_request' || github.event_name == 'pull_request_target') && steps.check_governance.outputs.is_governance_auto != 'true' && steps.evidence_check.outputs.evidence_found != 'true'
+        if: github.event_name == 'pull_request_target'
         uses: actions/github-script@v7
         with:
           script: |
             const fs = require('fs');
             const path = require('path');
+            const current = (await github.rest.pulls.get({owner: context.repo.owner, repo: context.repo.repo, pull_number: context.payload.pull_request.number})).data;
+            if (current.head.sha !== context.payload.pull_request.head.sha || current.base.sha !== context.payload.pull_request.base.sha || current.changed_files > 3000) throw new Error('PR identity changed or diff exceeds API enumeration');
             const files = [];
             let page = 1;
             while (true) {
@@ -177,97 +158,37 @@ jobs:
               if (data.length < 100) break;
               page += 1;
             }
+            if (files.length !== current.changed_files) throw new Error('Submitted diff enumeration incomplete');
+            const refreshed = (await github.rest.pulls.get({owner: context.repo.owner, repo: context.repo.repo, pull_number: context.payload.pull_request.number})).data;
+            if (refreshed.head.sha !== current.head.sha || refreshed.base.sha !== current.base.sha) throw new Error('PR changed during diff enumeration');
             const targetPath = path.join(process.env.RUNNER_TEMP, `submitted-pr-files-${context.payload.pull_request.number}.json`);
             fs.writeFileSync(targetPath, JSON.stringify(files));
             core.setOutput('path', targetPath);
 
       - name: Validate Scope Declaration (BL-027)
-        if: steps.check_governance.outputs.is_governance_auto != 'true' && steps.evidence_check.outputs.evidence_found != 'true'
         env:
           SCOPE_DIFF_FILES_PATH: ${{ steps.scope_diff.outputs.path }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
-          # Check evidence first
-          if bash .github/scripts/check-evidence.sh "Scope-to-Diff" "Scope.*Declaration|scope-to-diff" | grep -q "skip_execution=true"; then
-            echo "✅ Evidence-based validation accepted"
-            exit 0
-          fi
-
           # Run validation script
           bash .github/scripts/validate-scope-to-diff.sh
 
       - name: Validate YAML Syntax (BL-028)
-        if: steps.check_governance.outputs.is_governance_auto != 'true' && steps.evidence_check.outputs.evidence_found != 'true'
+        env:
+          GATE_PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
-          # Check evidence first
-          if bash .github/scripts/check-evidence.sh "YAML Validation" "yamllint|YAML" | grep -q "skip_execution=true"; then
-            echo "✅ Evidence-based validation accepted"
-            exit 0
-          fi
-
-          # Run validation script
+          # Actual candidate syntax cannot be waived by a narrative proof or label.
           bash .github/scripts/validate-yaml.sh
 
-      - name: Validate Evidence Structure
-        if: steps.check_governance.outputs.is_governance_auto != 'true'
-        run: |
-          echo "=== Evidence Structure Validation ==="
-
-          if [ -f "PREHANDOVER_PROOF.md" ] || ls PREHANDOVER_PROOF_*.md 1> /dev/null 2>&1; then
-            echo "✅ Evidence file exists"
-
-            # Check for required sections
-            PROOF_FILE=$(ls PREHANDOVER_PROOF*.md 2>/dev/null | head -1)
-
-            if [ -n "$PROOF_FILE" ]; then
-              # Check for basic structure
-              if grep -qiE "Pre-Gate Validation|Gate.*Validation|Evidence" "$PROOF_FILE"; then
-                echo "✅ Evidence structure appears valid"
-              else
-                echo "⚠️  Evidence file may be incomplete"
-              fi
-            fi
-          else
-            echo "ℹ️  No evidence file found (fallback validation used)"
-          fi
-
       - name: Validate BUILD_PROGRESS_TRACKER Update (BL-029)
-        if: steps.check_governance.outputs.is_governance_auto != 'true'
         run: |
-          # Check evidence first
-          if bash .github/scripts/check-evidence.sh "BUILD_PROGRESS_TRACKER Update" "BUILD_PROGRESS_TRACKER|BL-029|tracker.*update" | grep -q "skip_execution=true"; then
-            echo "✅ Evidence-based validation accepted"
-            exit 0
-          fi
-
           # Run validation script
           bash .github/scripts/validate-tracker-update.sh
 
-      - name: Verdict Summary
-        run: |
-          echo "=== Merge Gate Verdict ==="
-
-          if [[ "${{ steps.check_governance.outputs.is_governance_auto }}" == "true" ]]; then
-            echo "PR Type: Automated Governance Alignment"
-            echo "Validation: BYPASSED (trusted governance system)"
-            echo ""
-            echo "✅ All merge gates PASSED (auto-approved)"
-            echo ""
-            echo "Per CROSS_REPOSITORY_LAYER_DOWN_PROTOCOL.md:"
-            echo "  - Automated governance alignment PRs are pre-validated"
-            echo "  - SHA256 checksums verified during alignment"
-            echo "  - Canonical source is trusted (APGI-cmy/maturion-foreman-governance)"
-          else
-            echo "PR Type: ${{ needs.classify-pr.outputs.pr_type }}"
-            echo "Agent Role: ${{ needs.classify-pr.outputs.agent_role }}"
-            echo "Evidence Found: ${{ steps.evidence_check.outputs.evidence_found }}"
-            echo ""
-            echo "✅ All merge gates PASSED"
-            echo ""
-            echo "Per MERGE_GATE_PHILOSOPHY.md v2.0:"
-            echo "  - Evidence-based validation preferred"
-            echo "  - CI is confirmatory, not diagnostic"
-            echo "  - Agent pre-validated locally before handover"
-          fi
+      - name: Validate authenticated current-head assurance
+        env:
+          FORMAL_GATE_READ_TOKEN: ${{ github.token }}
+        run: node .github/scripts/formal-g1n-source.cjs --role gate
 
   # ============================================================================
   # JOB 3: Governance Alignment
@@ -276,48 +197,33 @@ jobs:
     name: "governance/alignment"
     runs-on: ubuntu-latest
     needs: classify-pr
-    if: needs.classify-pr.outputs.pr_type == 'governance'
     steps:
       - name: Checkout code
         uses: actions/checkout@v5
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
+          ref: ${{ github.event.pull_request.base.sha || github.sha }}
+          persist-credentials: false
+
+      - name: Prepare bounded PR metadata with protected-base code
+        if: github.event_name == 'pull_request_target'
+        env:
+          FORMAL_GATE_REPOSITORY: ${{ github.repository }}
+          FORMAL_GATE_PR_NUMBER: ${{ github.event.pull_request.number }}
+          FORMAL_GATE_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          FORMAL_GATE_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          FORMAL_GATE_BASE_REF: ${{ github.event.pull_request.base.ref }}
+          FORMAL_GATE_READ_TOKEN: ${{ github.token }}
+        run: node .github/scripts/prepare-formal-gate-data.cjs
 
       - name: Check Governance Artifact Integrity
-        run: |
-          echo "=== Governance Alignment Check ==="
-          echo ""
+        env:
+          GATE_PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: node .github/scripts/prepare-formal-gate-data.cjs --json
 
-          # Check for sync_state.json
-          if [ -f "governance/sync_state.json" ]; then
-            echo "✅ governance/sync_state.json exists"
-
-            # Validate JSON syntax
-            if jq empty governance/sync_state.json 2>/dev/null; then
-              echo "✅ sync_state.json is valid JSON"
-            else
-              echo "❌ sync_state.json has invalid JSON syntax"
-              exit 1
-            fi
-          else
-            echo "⚠️  governance/sync_state.json not found"
-          fi
-
-          # Check for CANON_INVENTORY.json
-          if [ -f "governance/CANON_INVENTORY.json" ]; then
-            echo "✅ governance/CANON_INVENTORY.json exists"
-
-            # Validate JSON syntax
-            if jq empty governance/CANON_INVENTORY.json 2>/dev/null; then
-              echo "✅ CANON_INVENTORY.json is valid JSON"
-            else
-              echo "❌ CANON_INVENTORY.json has invalid JSON syntax"
-              exit 1
-            fi
-          fi
-
-          echo ""
-          echo "✅ Governance alignment check PASSED"
+      - name: Validate authenticated governance alignment
+        env:
+          FORMAL_GATE_READ_TOKEN: ${{ github.token }}
+        run: node .github/scripts/formal-g1n-source.cjs --role gate
 
   # ============================================================================
   # JOB 4: Agent Contract Self-Modification Prevention
@@ -330,120 +236,25 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v5
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
+          ref: ${{ github.event.pull_request.base.sha || github.sha }}
+          persist-credentials: false
           fetch-depth: 0
 
-      - name: Check for Agent Self-Modification
-        run: |
-          echo "=== Agent Contract Self-Modification Check ==="
-          echo ""
-          echo "Authority: LIVING_AGENT_SYSTEM.md v6.2.0"
-          echo "Issue: #271 - Governance Violation Prevention"
-          echo ""
+      - name: Prepare bounded PR metadata with protected-base code
+        if: github.event_name == 'pull_request_target'
+        env:
+          FORMAL_GATE_REPOSITORY: ${{ github.repository }}
+          FORMAL_GATE_PR_NUMBER: ${{ github.event.pull_request.number }}
+          FORMAL_GATE_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          FORMAL_GATE_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          FORMAL_GATE_BASE_REF: ${{ github.event.pull_request.base.ref }}
+          FORMAL_GATE_READ_TOKEN: ${{ github.token }}
+        run: node .github/scripts/prepare-formal-gate-data.cjs
 
-          # Get base branch
-          BASE_BRANCH="${{ github.event.pull_request.base.ref }}"
-          echo "Base branch: $BASE_BRANCH"
-          echo ""
-
-          # Get all commits in this PR
-          COMMITS=$(git log origin/$BASE_BRANCH..HEAD --pretty=format:"%H|%an|%ae")
-
-          VIOLATION_FOUND=false
-          VIOLATION_FILES=""
-
-          echo "Checking commits for agent self-modification..."
-          echo ""
-
-          while IFS='|' read -r commit_sha commit_author commit_email; do
-            # Get files changed in this commit
-            FILES=$(git diff-tree --no-commit-id --name-only -r $commit_sha)
-
-            # Check for .github/agents/ modifications
-            while IFS= read -r file; do
-              if [[ "$file" =~ ^\.github/agents/.*-agent\.md$ ]]; then
-                # Extract agent name from file path
-                AGENT_FILE=$(basename "$file" .md)
-
-                echo "🔍 Checking: $file (commit: ${commit_sha:0:7})"
-                echo "   Author: $commit_author <$commit_email>"
-                echo ""
-
-                # Check if the author matches the agent name
-                # Self-modification is detected ONLY when the commit author's identity
-                # literally contains the agent file's name. The GitHub Copilot SWE coding
-                # bot (copilot-swe-agent[bot]) is NOT any of the agents whose contracts
-                # live in .github/agents/ — it is an external coding tool. Treating
-                # "copilot-swe-agent + foreman file" as self-modification was a false
-                # positive (Issue #271 correction — 2026-02-21).
-                # Proper self-modification would be: author "foreman-v2-agent" modifying
-                # "foreman-v2-agent.md", which is caught by the generic checks below.
-                if [[ "$commit_author" =~ $AGENT_FILE ]] || \
-                   [[ "$commit_email" =~ $AGENT_FILE ]]; then
-
-                  VIOLATION_FOUND=true
-                  echo "   ❌ VIOLATION: Agent attempted to modify own contract!"
-                  VIOLATION_FILES="${VIOLATION_FILES}\n     File - $file\n     Commit - $commit_sha\n     Author - $commit_author <$commit_email>\n"
-                else
-                  echo "   ✅ OK: Author is not the agent itself"
-                fi
-                echo ""
-              fi
-            done <<< "$FILES"
-          done <<< "$COMMITS"
-
-          echo ""
-          echo "=== VALIDATION RESULT ==="
-          echo ""
-
-          if [ "$VIOLATION_FOUND" = true ]; then
-            echo "❌ MERGE BLOCKED: Agents may not author or modify their own contracts."
-            echo ""
-            echo "================================================================"
-            echo ""
-            echo "Violations found:"
-            echo -e "$VIOLATION_FILES"
-            echo ""
-            echo "================================================================"
-            echo ""
-            echo "🚨 CONSTITUTIONAL VIOLATION"
-            echo ""
-            echo "Agents may NEVER directly change or write to their own contract."
-            echo "This right is reserved ONLY for:"
-            echo "  • CS2 (Johan Ras)"
-            echo "  • Approved governance agent via governance process"
-            echo ""
-            echo "If an agent wishes to propose contract updates, it must:"
-            echo "  1. Open a formal proposal issue for review by CS2"
-            echo "  2. Wait for CS2 approval"
-            echo "  3. Allow CS2 or governance agent to commit the changes"
-            echo ""
-            echo "The agent may NEVER commit these changes directly."
-            echo ""
-            echo "================================================================"
-            echo ""
-            echo "Action Required:"
-            echo "  1. Close this PR"
-            echo "  2. Revert the unauthorized changes"
-            echo "  3. If changes are needed, create a proposal issue for CS2 review"
-            echo ""
-            echo "Reference:"
-            echo "  - Issue #271: Governance Violation Prevention"
-            echo "  - LIVING_AGENT_SYSTEM.md v6.2.0"
-            echo "  - Authority: CS2 only for agent contract modifications"
-            echo ""
-            exit 1
-          else
-            echo "✅ Agent Contract Self-Modification Check PASSED"
-            echo ""
-            echo "No agent attempted to modify its own contract file."
-            echo ""
-            echo "Per LIVING_AGENT_SYSTEM.md v6.2.0:"
-            echo "  - Only CS2 or governance agents may modify agent contracts"
-            echo "  - Agents may propose changes via formal issues"
-            echo "  - Contract modifications require CS2 approval"
-            echo ""
-          fi
+      - name: Check authenticated actor and contract ownership
+        env:
+          FORMAL_GATE_READ_TOKEN: ${{ github.token }}
+        run: node .github/scripts/formal-g1n-source.cjs --role self-modification
 
   # ============================================================================
   # JOB 5: Stop-and-Fix Enforcement
@@ -456,38 +267,24 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v5
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
+          ref: ${{ github.event.pull_request.base.sha || github.sha }}
+          persist-credentials: false
+
+      - name: Prepare bounded PR metadata with protected-base code
+        if: github.event_name == 'pull_request_target'
+        env:
+          FORMAL_GATE_REPOSITORY: ${{ github.repository }}
+          FORMAL_GATE_PR_NUMBER: ${{ github.event.pull_request.number }}
+          FORMAL_GATE_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          FORMAL_GATE_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          FORMAL_GATE_BASE_REF: ${{ github.event.pull_request.base.ref }}
+          FORMAL_GATE_READ_TOKEN: ${{ github.token }}
+        run: node .github/scripts/prepare-formal-gate-data.cjs
 
       - name: Check for Stop-and-Fix Violations
-        run: |
-          echo "=== Stop-and-Fix Enforcement ==="
-          echo ""
-
-          # Check for evidence of stop-and-fix compliance in PREHANDOVER_PROOF
-          if [ -f "PREHANDOVER_PROOF.md" ] || ls PREHANDOVER_PROOF_*.md 1> /dev/null 2>&1; then
-            PROOF_FILE=$(ls PREHANDOVER_PROOF*.md 2>/dev/null | head -1)
-
-            if [ -n "$PROOF_FILE" ]; then
-              echo "✅ Evidence file found: $PROOF_FILE"
-
-              # Check for stop-and-fix documentation
-              if grep -qiE "stop.*fix|preexisting|discovered.*issue" "$PROOF_FILE"; then
-                echo "✅ Stop-and-Fix documentation found"
-              else
-                echo "ℹ️  No stop-and-fix issues documented (none encountered)"
-              fi
-            fi
-          else
-            echo "ℹ️  No evidence file found"
-          fi
-
-          echo ""
-          echo "✅ Stop-and-Fix enforcement check PASSED"
-          echo ""
-          echo "Per STOP_AND_FIX_DOCTRINE.md:"
-          echo "  - Zero tolerance for discovered defects"
-          echo "  - All preexisting issues must be fixed"
-          echo "  - No test debt allowed"
+        env:
+          FORMAL_GATE_READ_TOKEN: ${{ github.token }}
+        run: node .github/scripts/formal-g1n-source.cjs --role stop-and-fix
 
   # ============================================================================
   # JOB 6: Governance Artifact Path Enforcement
@@ -503,8 +300,20 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v5
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
+          ref: ${{ github.event.pull_request.base.sha || github.sha }}
+          persist-credentials: false
           fetch-depth: 0
+
+      - name: Prepare bounded PR metadata with protected-base code
+        if: github.event_name == 'pull_request_target'
+        env:
+          FORMAL_GATE_REPOSITORY: ${{ github.repository }}
+          FORMAL_GATE_PR_NUMBER: ${{ github.event.pull_request.number }}
+          FORMAL_GATE_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          FORMAL_GATE_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          FORMAL_GATE_BASE_REF: ${{ github.event.pull_request.base.ref }}
+          FORMAL_GATE_READ_TOKEN: ${{ github.token }}
+        run: node .github/scripts/prepare-formal-gate-data.cjs
 
       - name: Enforce Approved Artifact Patterns
         run: |
@@ -513,7 +322,7 @@ jobs:
           echo ""
 
           # Get new files added in .agent-admin/assurance/ (excluding archive/)
-          NEW_ASSURANCE_FILES=$(git diff --name-only --diff-filter=A origin/${{ github.event.pull_request.base.ref }}...HEAD -- '.agent-admin/assurance/' | grep -v '^\.agent-admin/assurance/archive/' || true)
+          NEW_ASSURANCE_FILES=$(git diff --name-only --diff-filter=A origin/"$GATE_PR_BASE_REF"...HEAD -- '.agent-admin/assurance/' | grep -v '^\.agent-admin/assurance/archive/' || true)
 
           if [ -z "$NEW_ASSURANCE_FILES" ]; then
             echo "✅ No new assurance artifacts detected — PASS"

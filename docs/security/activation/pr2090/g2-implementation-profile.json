@@ -1,0 +1,54 @@
+{
+  "record_type": "G2-supervised-commissioning-access-proposal",
+  "status": "not-approved-not-provisioned",
+  "repository": "APGI-cmy/maturion-isms",
+  "selected_repository_ids": [
+    1108482416
+  ],
+  "private_owner_app": true,
+  "permissions": {
+    "actions": "read",
+    "checks": "write",
+    "pull_requests": "read",
+    "contents": "read",
+    "issues": "read"
+  },
+  "automatic_permission": "metadata:read",
+  "scope_reason": {
+    "contents:read": "Immutable CODEOWNERS, protected issuer/canon and owner-reviewed control evidence via the authenticated Git Data API.",
+    "issues:read": "Corroborate the canon-required supporting CS2 layer-down issue; native review remains authoritative."
+  },
+  "supersedes_scope_only_for": "New G2 commissioning App; the old probe implementation and its smaller exact-scope validator remain unchanged.",
+  "extra_read_scopes_require_separate_A1_approval": true,
+  "administration_write": false,
+  "contents_write": false,
+  "pull_requests_write": false,
+  "actions_write": false,
+  "merge_capability": false,
+  "ruleset_bypass_actor": false,
+  "oauth_user_flow": false,
+  "fallback_pat": false,
+  "app_id": null,
+  "installation_id": null,
+  "host": null,
+  "TLS_ingress": null,
+  "state_and_secret_store": null,
+  "private_key_in_Actions_jobs": false,
+  "runtime_mode": "supervised-commissioning-only",
+  "publication_phase": "Real formal check names can be published only under an authenticated A3 closed-custody commissioning grant; publishing them is not currently authorized.",
+  "source_identity": "Signed GitHub OIDC workflow source plus canonical PR/head/base/run/attempt audience binding",
+  "webhooks": "New G2 commissioning adapter polls only the selected candidate and accepts signed OIDC identity; no webhook command or arbitrary PR-controlled conclusion endpoint.",
+  "read_only_release_guard_credential": {
+    "separate_from_publisher": true,
+    "permissions": [
+      "Metadata read",
+      "Contents read",
+      "Actions read",
+      "Pull requests read",
+      "Code scanning alerts / security_events read as required by selected credential type"
+    ],
+    "values_in_chat": false,
+    "GET_and_fixed_GraphQL_query_only": true
+  },
+  "no_live_grants_applied": true
+}

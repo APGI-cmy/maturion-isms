@@ -1,0 +1,30 @@
+{
+  "record_type": "supplemental-owner-grant-list-observation-not-release-attestation",
+  "date_local": "2026-12-10",
+  "previous_reviewed_inventory": "g1n-inventory-review-binding.json",
+  "source": "Five additional owner-provided screenshots; account-wide names retained only in private evidence",
+  "observations": {
+    "classic_personal_access_tokens": 0,
+    "owner_registered_oauth_apps": 0,
+    "installed_github_apps": 4,
+    "authorized_github_apps": 9,
+    "authorized_oauth_apps": 8,
+    "registered_oauth_and_authorized_oauth_are_distinct": true,
+    "connected_codex_installation_repository_selection": "all",
+    "connected_codex_installation_id": 103045644
+  },
+  "private_evidence": [
+    "owner-app-lists-20261210.json",
+    "public-app-declared-metadata.json"
+  ],
+  "public_declared_app_permissions_are_actual_installed_grants": false,
+  "all_current_app_permissions_and_repository_selections_verified": false,
+  "current_read_token_grants_verified": false,
+  "actual_runtime_custody_verified": false,
+  "unattended_owner_paths_quarantined": false,
+  "complete_release_inventory": false,
+  "new_supplement_independent_review": "pending; earlier exact reviews retain their original scope",
+  "grants_or_settings_changed": false,
+  "merge_authorized": false,
+  "activation_authorized": false
+}

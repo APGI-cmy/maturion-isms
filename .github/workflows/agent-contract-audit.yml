@@ -22,8 +22,35 @@ on:
 permissions:
   contents: read
   pull-requests: read
+  issues: read
+
+env:
+  GATE_PR_TITLE: ${{ github.event.pull_request.title }}
+  GATE_PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+  GATE_DISPATCH_REASON: ${{ github.event.inputs.reason }}
 
 jobs:
+  # No candidate projection or App key: attest only the protected workflow identity.
+  formal-source-identity:
+    name: "formal-source/identity"
+    if: github.event_name == 'pull_request_target'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '22.23.5'
+      - name: Submit signed protected-source identity to the approved broker
+        env:
+          FORMAL_GATE_BROKER_URL: ${{ vars.FORMAL_GATE_BROKER_URL }}
+        run: node .github/scripts/formal-publisher-identity.cjs
   # ============================================================================
   # JOB 1: Detect changed agent contract files and generate diff report
   # ============================================================================
@@ -38,7 +65,19 @@ jobs:
         uses: actions/checkout@v5
         with:
           fetch-depth: 0
-          ref: ${{ github.event.pull_request.head.sha }}
+          ref: ${{ github.event.pull_request.base.sha || github.sha }}
+          persist-credentials: false
+
+      - name: Prepare bounded PR metadata with protected-base code
+        if: github.event_name == 'pull_request_target'
+        env:
+          FORMAL_GATE_REPOSITORY: ${{ github.repository }}
+          FORMAL_GATE_PR_NUMBER: ${{ github.event.pull_request.number }}
+          FORMAL_GATE_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          FORMAL_GATE_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          FORMAL_GATE_BASE_REF: ${{ github.event.pull_request.base.ref }}
+          FORMAL_GATE_READ_TOKEN: ${{ github.token }}
+        run: node .github/scripts/prepare-formal-gate-data.cjs
 
       - name: Detect changed agent contract files
         id: detect
@@ -51,7 +90,7 @@ jobs:
           # Handle workflow_dispatch (manual trigger): inventory all agent files
           if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
             echo "ℹ️  Triggered manually (workflow_dispatch)."
-            echo "Reason: ${{ github.event.inputs.reason }}"
+            echo "Reason: $GATE_DISPATCH_REASON"
             echo ""
             echo "=== Agent Contract File Inventory ==="
             if [ -d .github/agents ]; then
@@ -61,7 +100,7 @@ jobs:
             fi
             echo ""
             echo "ℹ️  No PR diff available for workflow_dispatch — full audit checks skipped."
-            echo "agent_files_changed=false" >> $GITHUB_OUTPUT
+            echo "agent_files_changed=unknown" >> $GITHUB_OUTPUT
             echo "changed_files_list=" >> $GITHUB_OUTPUT
             exit 0
           fi
@@ -70,8 +109,7 @@ jobs:
           # git fetch --depth=1 after a full-history checkout creates a shallow boundary
           # that causes git log to include main-branch commits erroneously.
           BASE_SHA="${{ github.event.pull_request.base.sha }}"
-          CHANGED_FILES=$(git diff --name-only "${BASE_SHA}...HEAD" 2>/dev/null || \
-                          git diff --name-only HEAD~1 2>/dev/null || true)
+          CHANGED_FILES=$(git diff --name-only "${BASE_SHA}...HEAD")
 
           AGENT_FILES=""
           while IFS= read -r f; do
@@ -103,7 +141,7 @@ jobs:
               echo "────────────────────────────────────────────────────────────────────"
               echo "File: $f"
               echo "────────────────────────────────────────────────────────────────────"
-              git diff "origin/${BASE_BRANCH}...HEAD" -- "$f" || true
+              git diff "$BASE_SHA" HEAD -- "$f"
               echo ""
             fi
           done <<< "$AGENT_FILES"
@@ -120,85 +158,29 @@ jobs:
     runs-on: ubuntu-latest
     needs: agent-contract-diff-report
     if: needs.agent-contract-diff-report.outputs.agent_files_changed == 'true'
-    env:
-      PR_BODY: ${{ github.event.pull_request.body }}
-      PR_TITLE: ${{ github.event.pull_request.title }}
-      PR_LABELS: ${{ toJSON(github.event.pull_request.labels) }}
     steps:
+      - name: Checkout code
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.base.sha || github.sha }}
+          persist-credentials: false
+
+      - name: Prepare bounded PR metadata with protected-base code
+        if: github.event_name == 'pull_request_target'
+        env:
+          FORMAL_GATE_REPOSITORY: ${{ github.repository }}
+          FORMAL_GATE_PR_NUMBER: ${{ github.event.pull_request.number }}
+          FORMAL_GATE_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          FORMAL_GATE_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          FORMAL_GATE_BASE_REF: ${{ github.event.pull_request.base.ref }}
+          FORMAL_GATE_READ_TOKEN: ${{ github.token }}
+        run: node .github/scripts/prepare-formal-gate-data.cjs
+
       - name: Check for CS2 authorization reference
-        run: |
-          echo "=== CS2 Authorization Check ==="
-          echo "Authority: AGENT_CONTRACT_FILE_PROTECTION_POLICY.md §2"
-          echo ""
-          echo "PR: #${{ github.event.pull_request.number }} — ${{ github.event.pull_request.title }}"
-          echo "Author: ${{ github.event.pull_request.user.login }}"
-          echo ""
-
-          # CS2 identity: @APGI-cmy (Johan Ras)
-          CS2_LOGIN="APGI-cmy"
-          PR_AUTHOR="${{ github.event.pull_request.user.login }}"
-
-          # If the PR was opened directly by CS2, it is authorized by definition
-          if [[ "$PR_AUTHOR" == "$CS2_LOGIN" ]]; then
-            echo "✅ PASS — PR submitted directly by CS2 (@APGI-cmy)."
-            echo "   CS2 has unconditional write authority per AGCFPP §2."
-            exit 0
-          fi
-
-          # If the PR carries the 'CS sign-off: approved' label, CS2 has explicitly
-          # authorized this change via the label mechanism (AGCFPP §2).
-          # Use jq to safely parse the JSON array and match the label name exactly.
-          if echo "$PR_LABELS" | jq -e '.[] | select(.name == "CS sign-off: approved")' > /dev/null 2>&1; then
-            echo "✅ PASS — PR carries 'CS sign-off: approved' label."
-            echo "   CS2 explicit sign-off detected. Authorization confirmed per AGCFPP §2."
-            exit 0
-          fi
-
-          # For non-CS2 authors (including CodexAdvisor via copilot-swe-agent[bot]):
-          # PR description MUST reference a GitHub issue number traceable to CS2 authorization.
-          # Pattern: any of #NNN, Fixes #NNN, Closes #NNN, Issue #NNN, Ref #NNN, issue #NNN
-          echo "PR author is not CS2. Checking PR description for CS2-authorized issue reference..."
-          echo ""
-
-          if echo "$PR_BODY" | grep -qE '(#[0-9]+|([Ff]ixes|[Cc]loses|[Ii]ssue|[Rr]ef|[Aa]uth)[[:space:]]+#[0-9]+)'; then
-            ISSUE_REF=$(echo "$PR_BODY" | grep -oE '(#[0-9]+)' | head -1)
-            echo "✅ PASS — PR description contains issue reference: ${ISSUE_REF}"
-            echo ""
-            echo "Traceability requirement met per AGENT_CONTRACT_FILE_PROTECTION_POLICY.md §3 Step 2."
-            echo "CS2 authorization must be confirmed by reviewing the referenced issue."
-            echo ""
-            echo "Note: This automated check verifies presence of a reference."
-            echo "      CS2 reviewer must confirm the referenced issue grants explicit"
-            echo "      authorization for CodexAdvisor to make these changes."
-          else
-            echo "❌ FAIL — No issue reference found in PR description."
-            echo ""
-            echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-            echo ""
-            echo "🚨 AGCFPP-001 — CS2 AUTHORIZATION REFERENCE MISSING"
-            echo ""
-            echo "This PR modifies .github/agents/ contract files."
-            echo ""
-            echo "Per AGENT_CONTRACT_FILE_PROTECTION_POLICY.md §2:"
-            echo "  Only CodexAdvisor acting with explicit CS2 permission via a"
-            echo "  CS2-approved layer-down issue may modify .github/agents/ files."
-            echo ""
-            echo "REQUIRED: PR description must include a reference to the CS2-approved"
-            echo "issue authorizing this modification. Example:"
-            echo "  - 'CS2 authorization: #NNN'"
-            echo "  - 'Fixes #NNN' (where NNN is the CS2-approved issue)"
-            echo "  - 'Per CS2 directive: maturion-isms#NNN'"
-            echo ""
-            echo "Action Required:"
-            echo "  1. Obtain CS2 (@APGI-cmy) authorization via a layer-down issue."
-            echo "  2. Reference that issue in the PR description."
-            echo "  3. Push to re-trigger CI."
-            echo ""
-            echo "Reference: AGENT_CONTRACT_FILE_PROTECTION_POLICY.md §3 Step 2"
-            echo ""
-            echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-            exit 1
-          fi
+        env:
+          FORMAL_GATE_READ_TOKEN: ${{ github.token }}
+        run: node .github/scripts/formal-g1n-source.cjs --role cs2
 
   # ============================================================================
   # JOB 3: Actor Authority Check
@@ -215,155 +197,24 @@ jobs:
         uses: actions/checkout@v5
         with:
           fetch-depth: 0
-          ref: ${{ github.event.pull_request.head.sha }}
+          ref: ${{ github.event.pull_request.base.sha || github.sha }}
+          persist-credentials: false
+
+      - name: Prepare bounded PR metadata with protected-base code
+        if: github.event_name == 'pull_request_target'
+        env:
+          FORMAL_GATE_REPOSITORY: ${{ github.repository }}
+          FORMAL_GATE_PR_NUMBER: ${{ github.event.pull_request.number }}
+          FORMAL_GATE_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          FORMAL_GATE_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          FORMAL_GATE_BASE_REF: ${{ github.event.pull_request.base.ref }}
+          FORMAL_GATE_READ_TOKEN: ${{ github.token }}
+        run: node .github/scripts/prepare-formal-gate-data.cjs
 
       - name: Verify actor authority for agent contract changes
-        run: |
-          echo "=== Actor Authority Check ==="
-          echo "Authority: AGENT_CONTRACT_FILE_PROTECTION_POLICY.md §2"
-          echo ""
-
-          # CS2 identity — exact values only (no substring matching to prevent spoofing)
-          # CS2_LOGIN: GitHub username used for PR-author check (unconditional write authority)
-          CS2_LOGIN="APGI-cmy"
-          # CS2_NAMES: display names CS2 may use in git commits (matched against commit author name)
-          CS2_NAMES=("APGI-cmy" "Johan Ras")
-          # CS2_EMAILS: email addresses CS2 may use in git commits
-          CS2_EMAILS=("johangraz@me.com" "apgi-cmy@users.noreply.github.com"
-                      "49699333+APGI-cmy@users.noreply.github.com"
-                      "johan.ras@apginc.ca")
-
-          # CodexAdvisor operates via copilot-swe-agent[bot] as the runtime executor
-          # The GitHub Copilot coding agent uses these exact identities:
-          CODEX_AUTHORS=("copilot-swe-agent[bot]" "github-copilot[bot]" "Copilot")
-          CODEX_EMAILS=("copilot-swe-agent[bot]@users.noreply.github.com"
-                        "github-copilot[bot]@users.noreply.github.com"
-                        "198982749+copilot-swe-agent[bot]@users.noreply.github.com"
-                        "198982749+Copilot@users.noreply.github.com")
-
-          PR_AUTHOR="${{ github.event.pull_request.user.login }}"
-
-          echo "PR Author: $PR_AUTHOR"
-          echo ""
-
-          # Use the exact base SHA from the PR event to avoid shallow-fetch corruption.
-          # git fetch --depth=1 after a full-history checkout creates a shallow boundary
-          # that causes git log to include main-branch commits erroneously.
-          BASE_SHA="${{ github.event.pull_request.base.sha }}"
-          COMMITS=$(git log "${BASE_SHA}..HEAD" --pretty=format:"%H|%an|%ae" 2>/dev/null || true)
-
-          VIOLATION_FOUND=false
-          VIOLATION_DETAILS=""
-
-          echo "Checking commits for unauthorized actor..."
-          echo ""
-
-          while IFS='|' read -r commit_sha commit_author commit_email; do
-            # Get agent files changed in this commit
-            FILES=$(git diff-tree --no-commit-id --name-only -r "$commit_sha" 2>/dev/null | \
-                    grep -E '^\.github/agents/.*\.md$' || true)
-
-            if [ -z "$FILES" ]; then
-              continue
-            fi
-
-            echo "🔍 Commit: ${commit_sha:0:7} | Author: $commit_author <$commit_email>"
-            echo "   Agent files: $(echo "$FILES" | tr '\n' ' ')"
-
-            # Check if author is CS2 — exact name, username, or email match only
-            IS_AUTHORIZED=false
-
-            # Check CS2 login (GitHub username) or display name
-            for cs2_name in "${CS2_NAMES[@]}"; do
-              if [[ "$commit_author" == "$cs2_name" ]]; then
-                IS_AUTHORIZED=true
-                echo "   ✅ Author is CS2 (name match: ${cs2_name}) — authorized"
-                break
-              fi
-            done
-
-            # Check CS2 email if name did not match
-            if [ "$IS_AUTHORIZED" = false ]; then
-              for cs2_email in "${CS2_EMAILS[@]}"; do
-                if [[ "$commit_email" == "$cs2_email" ]]; then
-                  IS_AUTHORIZED=true
-                  echo "   ✅ Author is CS2 (email match) — authorized"
-                  break
-                fi
-              done
-            fi
-
-            # Check if author is CodexAdvisor runtime — exact username or exact email match only
-            if [ "$IS_AUTHORIZED" = false ]; then
-              for codex_author in "${CODEX_AUTHORS[@]}"; do
-                if [[ "$commit_author" == "$codex_author" ]]; then
-                  IS_AUTHORIZED=true
-                  echo "   ✅ Author is CodexAdvisor runtime — authorized (pending CS2 auth check)"
-                  break
-                fi
-              done
-            fi
-
-            if [ "$IS_AUTHORIZED" = false ]; then
-              for codex_email in "${CODEX_EMAILS[@]}"; do
-                if [[ "$commit_email" == "$codex_email" ]]; then
-                  IS_AUTHORIZED=true
-                  echo "   ✅ Author is CodexAdvisor runtime (email match) — authorized"
-                  break
-                fi
-              done
-            fi
-
-            if [ "$IS_AUTHORIZED" = false ]; then
-              VIOLATION_FOUND=true
-              VIOLATION_DETAILS="${VIOLATION_DETAILS}  Commit: ${commit_sha:0:7}\n"
-              VIOLATION_DETAILS="${VIOLATION_DETAILS}  Author: ${commit_author} <${commit_email}>\n"
-              VIOLATION_DETAILS="${VIOLATION_DETAILS}  Files:  $(echo "$FILES" | tr '\n' ' ')\n\n"
-              echo "   ❌ UNAUTHORIZED ACTOR — not CS2 or CodexAdvisor"
-            fi
-            echo ""
-          done <<< "$COMMITS"
-
-          echo "=== Actor Authority Result ==="
-          echo ""
-
-          if [ "$VIOLATION_FOUND" = true ]; then
-            echo "❌ FAIL — Unauthorized actor modified agent contract files."
-            echo ""
-            echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-            echo ""
-            echo "🚨 AGCFPP-001 — UNAUTHORIZED AGENT CONTRACT MODIFICATION"
-            echo "   Violation class: CodexAdvisor-only ownership rule (Outcome D)"
-            echo ""
-            echo "Violations:"
-            echo -e "$VIOLATION_DETAILS"
-            echo "Per AGENT_CONTRACT_FILE_PROTECTION_POLICY.md §1 (Absolute Prohibition):"
-            echo "  .github/agents/*.md files are PROTECTED WRITE PATHS."
-            echo "  CodexAdvisor-agent is the ONLY agent authorized to create, modify,"
-            echo "  or delete any file in .github/agents/."
-            echo ""
-            echo "  ALL other agents — including Foreman, ECAP, IAA, and all builders —"
-            echo "  are PROHIBITED from modifying .github/agents/* files."
-            echo "  (CodexAdvisor contract §capabilities.agent_factory.sole_authority)"
-            echo ""
-            echo "Authorized actors:"
-            echo "  - CS2 (Johan Ras / @APGI-cmy): unconditional write authority"
-            echo "  - CodexAdvisor via copilot-swe-agent[bot]: conditional (CS2 issue required)"
-            echo ""
-            echo "Action Required:"
-            echo "  1. Revert unauthorized agent file changes."
-            echo "  2. Follow the mandatory pathway in AGCFPP §3."
-            echo "  3. Obtain CS2 authorization and have CodexAdvisor apply the changes."
-            echo ""
-            echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-            exit 1
-          else
-            echo "✅ PASS — All agent contract commits were made by authorized actors."
-            echo ""
-            echo "Per AGENT_CONTRACT_FILE_PROTECTION_POLICY.md §2:"
-            echo "  Actor authority verified. CS2 or CodexAdvisor runtime only."
-            echo "  CodexAdvisor-only ownership rule (Outcome D): satisfied."
-          fi
+        env:
+          FORMAL_GATE_READ_TOKEN: ${{ github.token }}
+        run: node .github/scripts/formal-g1n-source.cjs --role actor
 
   # ============================================================================
   # JOB 4: IAA Assurance Token Check
@@ -380,133 +231,24 @@ jobs:
         uses: actions/checkout@v5
         with:
           fetch-depth: 0
-          ref: ${{ github.event.pull_request.head.sha }}
+          ref: ${{ github.event.pull_request.base.sha || github.sha }}
+          persist-credentials: false
+
+      - name: Prepare bounded PR metadata with protected-base code
+        if: github.event_name == 'pull_request_target'
+        env:
+          FORMAL_GATE_REPOSITORY: ${{ github.repository }}
+          FORMAL_GATE_PR_NUMBER: ${{ github.event.pull_request.number }}
+          FORMAL_GATE_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          FORMAL_GATE_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          FORMAL_GATE_BASE_REF: ${{ github.event.pull_request.base.ref }}
+          FORMAL_GATE_READ_TOKEN: ${{ github.token }}
+        run: node .github/scripts/prepare-formal-gate-data.cjs
 
       - name: Check for IAA assurance token artifact
         env:
-          PR_BODY: ${{ github.event.pull_request.body }}
-        run: |
-          echo "=== IAA Assurance Token Check ==="
-          echo "Authority: INDEPENDENT_ASSURANCE_AGENT_CANON.md, AGCFPP §4"
-          echo ""
-
-          PR_AUTHOR="${{ github.event.pull_request.user.login }}"
-          CS2_LOGIN="APGI-cmy"
-
-          # CS2 PRs do not require IAA audit (CS2 is the supreme authority)
-          if [[ "$PR_AUTHOR" == "$CS2_LOGIN" ]]; then
-            echo "✅ PASS — PR submitted directly by CS2 (@APGI-cmy)."
-            echo "   IAA assurance token not required for CS2 direct action."
-            exit 0
-          fi
-
-          echo "Checking for IAA assurance token in PR artifacts..."
-          echo ""
-
-          TOKEN_FOUND=false
-
-          # Check 1: IAA token files in .agent-admin/assurance/
-          # Canonical pattern: iaa-token-session-*.md (S-032 fix)
-          # Legacy pattern: assurance-token-*.md (retained for backward compat)
-          ASSURANCE_DIR=".agent-admin/assurance"
-          if [ -d "$ASSURANCE_DIR" ]; then
-            TOKEN_FILES=$(find "$ASSURANCE_DIR" \
-              \( -name "iaa-token-session-*.md" -o -name "assurance-token-*.md" \) \
-              2>/dev/null | head -10)
-            if [ -n "$TOKEN_FILES" ]; then
-              echo "📄 IAA token files found in repository:"
-              echo "$TOKEN_FILES" | sed 's/^/   /'
-              echo ""
-              # Check if any token file contains ASSURANCE-TOKEN (not REJECTION-PACKAGE)
-              for tf in $TOKEN_FILES; do
-                if grep -q "ASSURANCE-TOKEN" "$tf" 2>/dev/null && \
-                   ! grep -q "REJECTION-PACKAGE" "$tf" 2>/dev/null; then
-                  echo "✅ Valid ASSURANCE-TOKEN found in: $tf"
-                  TOKEN_FOUND=true
-                  break
-                fi
-              done
-            fi
-          fi
-
-          # Check 2: IAA session memory with ASSURANCE-TOKEN in IAA memory dir
-          # Search all IAA session files for a valid ASSURANCE-TOKEN (any session)
-          if [ "$TOKEN_FOUND" = false ]; then
-            IAA_MEMORY=".agent-workspace/independent-assurance-agent/memory"
-            if [ -d "$IAA_MEMORY" ]; then
-              if find "$IAA_MEMORY" -name "session-*.md" 2>/dev/null | \
-                 xargs grep -ql "ASSURANCE-TOKEN" 2>/dev/null | head -1 | grep -q .; then
-                echo "✅ ASSURANCE-TOKEN found in IAA session memory."
-                TOKEN_FOUND=true
-              fi
-            fi
-          fi
-
-          # Check 3: PR description references an IAA token
-          if [ "$TOKEN_FOUND" = false ]; then
-            if echo "$PR_BODY" | grep -qiE "(ASSURANCE-TOKEN|IAA-[A-Z0-9]+-[0-9]+-PASS|iaa_audit_token)"; then
-              echo "✅ IAA token reference found in PR description."
-              TOKEN_FOUND=true
-            fi
-          fi
-
-          # Check 4: PREHANDOVER proof referencing IAA invocation in PR artifacts
-          if [ "$TOKEN_FOUND" = false ]; then
-            # Check PREHANDOVER files in CodexAdvisor memory
-            CODEX_MEMORY=".agent-workspace/CodexAdvisor-agent/memory"
-            if [ -d "$CODEX_MEMORY" ]; then
-              if find "$CODEX_MEMORY" -name "PREHANDOVER-*.md" 2>/dev/null | \
-                 xargs grep -ql "IAA\|ASSURANCE-TOKEN\|iaa_audit_token" 2>/dev/null | head -1 | grep -q .; then
-                echo "✅ IAA invocation evidence found in CodexAdvisor PREHANDOVER proof."
-                TOKEN_FOUND=true
-              fi
-            fi
-          fi
-
-          echo ""
-
-          if [ "$TOKEN_FOUND" = true ]; then
-            echo "=== IAA Assurance Check: PASS ==="
-            echo ""
-            echo "IAA assurance evidence present in PR bundle."
-            echo ""
-            echo "Per AGENT_CONTRACT_FILE_PROTECTION_POLICY.md §4:"
-            echo "  IAA audit requirement satisfied."
-            echo "  Merge permitted pending CS2 approval."
-          else
-            echo "❌ FAIL — No IAA assurance token found."
-            echo ""
-            echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-            echo ""
-            echo "🚨 AGCFPP-001 — IAA ASSURANCE TOKEN MISSING"
-            echo ""
-            echo "This PR modifies .github/agents/ contract files."
-            echo ""
-            echo "Per AGENT_CONTRACT_FILE_PROTECTION_POLICY.md §3 Step 4:"
-            echo "  The Independent Assurance Agent (IAA) MUST audit all .github/agents/"
-            echo "  modifications by CodexAdvisor before merge is permitted."
-            echo ""
-            echo "REQUIRED: One of the following must be present:"
-            echo "  a) .agent-admin/assurance/iaa-token-session-*.md with ASSURANCE-TOKEN"
-            echo "     (canonical format per S-032 fix; legacy assurance-token-*.md also accepted)"
-            echo "  b) IAA session memory referencing this PR with ASSURANCE-TOKEN"
-            echo "  c) PR description containing IAA token (format: IAA-XXXX-YYYYMMDD-PASS)"
-            echo "  d) CodexAdvisor PREHANDOVER proof referencing IAA invocation"
-            echo ""
-            echo "Action Required:"
-            echo "  1. Invoke the Independent Assurance Agent (CodexAdvisor Phase 4 §4.4)."
-            echo "  2. Obtain ASSURANCE-TOKEN from IAA."
-            echo "  3. Include the token artifact in the PR bundle."
-            echo "  4. Push to re-trigger CI."
-            echo ""
-            echo "Reference:"
-            echo "  - INDEPENDENT_ASSURANCE_AGENT_CANON.md"
-            echo "  - AGENT_CONTRACT_FILE_PROTECTION_POLICY.md §3 Step 4"
-            echo "  - CodexAdvisor contract Phase 4 §4.4"
-            echo ""
-            echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-            exit 1
-          fi
+          FORMAL_GATE_READ_TOKEN: ${{ github.token }}
+        run: node .github/scripts/formal-g1n-source.cjs --role iaa
 
   # ============================================================================
   # JOB 5: Always-run gate — satisfies the required branch protection check
@@ -515,14 +257,32 @@ jobs:
   authority-check:
     name: "agent-contract/authority-check"
     runs-on: ubuntu-latest
-    needs: [agent-contract-diff-report]
+    needs: [agent-contract-diff-report, cs2-authorization-check, actor-authority-check, iaa-assurance-check]
+    if: always()
+    env:
+      DETECTION_RESULT: ${{ needs.agent-contract-diff-report.result }}
+      CHANGES: ${{ needs.agent-contract-diff-report.outputs.agent_files_changed }}
+      CS2_RESULT: ${{ needs.cs2-authorization-check.result }}
+      ACTOR_RESULT: ${{ needs.actor-authority-check.result }}
+      IAA_RESULT: ${{ needs.iaa-assurance-check.result }}
     steps:
       - name: Authority check
         run: |
-          if [[ "${{ needs.agent-contract-diff-report.outputs.agent_files_changed }}" == "false" ]]; then
-            echo "✅ PASS — No .github/agents/ files changed. Authority check not required."
+          if [[ "$DETECTION_RESULT" != "success" ]]; then
+            echo "::error::Agent-contract change detection did not succeed; authority is unverified."
+            exit 1
+          fi
+          if [[ "$CHANGES" == "false" ]]; then
+            echo "PASS: successful detection found no agent-contract changes."
             exit 0
           fi
-          echo "ℹ️  Agent contract files changed — authority verification delegated to actor-authority-check job."
-          echo "✅ PASS — See actor-authority-check job for violation detection."
-          exit 0
+          if [[ "$CHANGES" != "true" ]]; then
+            echo "::error::Missing or unknown agent-contract change classification."
+            exit 1
+          fi
+          if [[ "$CS2_RESULT" == "success" && "$ACTOR_RESULT" == "success" && "$IAA_RESULT" == "success" ]]; then
+            echo "PASS: CS2, actor-authority and IAA review checks succeeded."
+            exit 0
+          fi
+          echo "::error::Agent-contract authority remains blocked: a required review failed, was cancelled, skipped, or missing."
+          exit 1

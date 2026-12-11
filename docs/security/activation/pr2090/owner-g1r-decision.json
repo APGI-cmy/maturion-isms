@@ -1,0 +1,32 @@
+{
+  "record_type": "direct-owner-G1-R-implementation-decision",
+  "date_local": "2026-12-10",
+  "timezone": "Africa/Johannesburg",
+  "source": "direct user instruction in this chat",
+  "quote": "I approve G1-R for implementation and independent review using the existing AI agents and only APGI-cmy. Keep ISMS public, billing and CodeQL unchanged, and do not merge or activate. Leave A1a for later.",
+  "request_document_commit": "cd00c379ded1c1cf11a5580ad3ed56a14162a507",
+  "request_document": "docs/security/activation/pr2090/A1_G1_REQUESTS.md",
+  "approved_scope": [
+    "G1-R replacement design and implementation candidate",
+    "independent source and integration review",
+    "reuse existing AI role definitions without activating their contracts",
+    "only APGI-cmy as GitHub user"
+  ],
+  "A1a": "explicitly deferred; not approved",
+  "implementation_boundary": "Additive closed-only read-only candidate; no publication or release route until independent native rejection/outage design and actual runtime isolation are separately proved and approved.",
+  "not_authorized": [
+    "merge",
+    "activation",
+    "App or collaborator access grant",
+    "key or token creation",
+    "host provisioning or paid resources",
+    "native gate, ruleset or event policy change",
+    "production deployment",
+    "privacy, billing or CodeQL change",
+    "IAA appointment, historical chronology waiver or formal assurance token"
+  ],
+  "formal_iaa_acceptance": false,
+  "live_authority": false,
+  "merge_authorized": false,
+  "activation_authorized": false
+}

@@ -74,7 +74,7 @@ jobs:
       toJSON(github.event.issue.labels) == '[]')
     uses: ./.github/workflows/qa-policy-source-hold.yml
     secrets:
-      canonical_reader: ${{ secrets.MATURION_BOT_TOKEN }}
+      canonical_reader: ${{ secrets.APGI_CROSS_REPO_READ_TOKEN }}
 
   # ──────────────────────────────────────────────────────────────
   # GATE: only process issues that carry both governance labels

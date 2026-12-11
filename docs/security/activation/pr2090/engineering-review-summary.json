@@ -1,0 +1,50 @@
+{
+  "record_type": "independent-engineering-review-summary",
+  "date": "2026-12-10",
+  "scope": "E4 evidence/deployment guard and isolated single-canary probe publisher; enforcing implementation excluded and unavailable",
+  "local_tests": {
+    "passed": 326,
+    "failed": 0,
+    "kind": "synthetic local fixtures; no live OIDC/key/App/host acceptance"
+  },
+  "independent_reviews": [
+    {
+      "reviewer": "separate evidence and deployment reviewer",
+      "targeted_negative_probes": 17,
+      "result": "No remaining blocking finding in reviewed scope"
+    },
+    {
+      "reviewer": "separate publisher reviewer",
+      "publisher_tests_passed": 83,
+      "targeted_negative_probes": 23,
+      "result": "No remaining blocking finding in reviewed probe-only scope"
+    }
+  ],
+  "source_lint": "existing no-inline-config profile passed",
+  "workflow_yaml_parse": "four edited workflows passed",
+  "formal_iaa_acceptance": false,
+  "merge_authorized": false,
+  "activation_ready": false,
+  "live_authority": false,
+  "provider_writes": false,
+  "app_grants_or_live_keys_created": false,
+  "open_requirements": [
+    "E1 enforcing authority mechanism remains unimplemented; native pre-delivery/outage/expiry stale-success condition unresolved",
+    "A1 exact external host/TLS/state/ACL/secrets/App/installation/canary identity unapproved and unprovisioned",
+    "G1 proposed evidence channel/lifetime and real numeric IAA/CodexAdvisor identities unapproved; empty lists block",
+    "E2 operational interlocks and installation-window refresh not applied",
+    "E3 genuine current-head formal acceptance or scoped prospective bootstrap disposition absent",
+    "A2/A3/A4 cannot yet be actionable approvals"
+  ],
+  "external_evidence": [
+    {
+      "file": "C:\\Users\\Johan\\Codex-Work\\ISMS-Free-Checks-20261203\\pit-gates-20261209\\pr2090-engineering-review-20261210\\independent-scope-review.json",
+      "sha256": "9313e4297348175f0606677dce02bcbbbec3a7f9b61a5ff413bcdaf47ff61606"
+    },
+    {
+      "file": "C:\\Users\\Johan\\Codex-Work\\ISMS-Free-Checks-20261203\\pit-gates-20261209\\pr2090-publisher-review-20261210\\independent-final-publisher-review.json",
+      "sha256": "722f454ee740ad8860f36a7cfb98aebecbcd243cabbf3f53bb5a68561f942b99"
+    }
+  ],
+  "binding_note": "Source review reports preserve frozen file hashes; published commit applicability is checked separately. No current-head formal assurance token is asserted."
+}
