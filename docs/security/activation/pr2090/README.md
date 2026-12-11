@@ -1,4 +1,4 @@
-# PR2090 preparation and approval boundaries — 10 December 2026
+# PR2090 preparation and approval boundaries — 11 December 2026
 
 **Current checkpoint: G1-N source integration independently reviewed; credential
 authority inventory and operational acceptance remain incomplete. No merge or
@@ -26,8 +26,14 @@ deferred.** Existing source, access and commissioning holds are not waived.
 
 The [credential collection](G1N_CREDENTIAL_INVENTORY.md),
 [account-list supplement](g1n-inventory-app-lists-update.json) and
-[OAuth grant supplement](g1n-inventory-oauth-grants-update.json) preserve unresolved
-installed-App, read-token, runtime-consumer, custody and quarantine obligations.
+[OAuth grant supplement](g1n-inventory-oauth-grants-update.json) retain their
+historical scope. The [authenticated grant snapshot](g1n-authenticated-grants-20261211.json)
+and its [bounded independent review](g1n-authenticated-grants-review-binding.json)
+clear the owner-authentication and visible read-token-grant collection holds. The
+[additive retirement/hosting record](g1n-inventory-retirement-hosting-update.json)
+records one owner-approved personal-PAT deletion, six Render services and four
+known Vercel project inspections. Managed grants, runtime consumers, custody and
+release quarantine remain incomplete; the earlier four-PAT snapshot is preserved.
 None is a complete release inventory attestation. Account-wide private grant
 details remain outside this public repository.
 

@@ -94,9 +94,13 @@ No real App, key, token, host or paid resource has been provisioned by this work
 supplements retain real grant/consumer/custody unknowns. They are not an
 `apgi-g1n-inventory-v1` release attestation and must fail source admission.
 
-Reconcile the actual current read-PAT selection/grants, installed/authorized App
-and OAuth grants, Actions/Agents namespaces, dynamic/historical registrations and
-external runtime consumers. Public App declared permissions are not installed
+The 11 December owner-authenticated collection confirms the read-PAT selection/
+grants and visible installed-App grants. Reconcile the managed-installation
+discrepancy, unresolved baseline bypass integration, effective grants outside the
+visible list, Actions/Agents namespaces, dynamic/historical registrations and
+external runtime consumers. Render/Vercel direct variable metadata expands
+coverage but does not prove issuer bindings, runtime custody or release quarantine.
+Public App declared permissions are not installed
 grants. Preserve parser failures and remote/computed uncertainty; source names or
 matching aliases do not prove issuer/custody. Keep private account evidence private.
 
@@ -105,7 +109,10 @@ paths: MATURION_BOT_TOKEN consumers, Ripple/Update Liveness merge paths, built-i
 token fallback/defaults and common agent credential declarations. Name each path/
 grant, dependency, exact action, verification and rollback; protected-agent edits
 retain their separate CodexAdvisor route. No revocation, workflow disablement,
-collaborator change or quarantine has occurred. Only demonstrated approved changes
+collaborator change or release quarantine has occurred, except the separately
+owner-approved retirement of one exact personal PAT recorded in the inventory.
+No wider revocation or hosting change is authorized by that exception. Only
+demonstrated approved changes
 can support a sanitized immutable inventory with no unresolved consumers.
 
 ## A2: protected source/main installation and bootstrap

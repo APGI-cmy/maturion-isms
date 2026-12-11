@@ -1,7 +1,10 @@
 # G1-N credential inventory and current release holds
 
-Read-only collection on 10 December 2026. This report supersedes the collection
-coverage of `g2-authority-inventory-20261210.json`; it does not claim operational
+Collection refreshed on 11 December 2026 after owner authentication. The owner
+separately approved permanent retirement of one specific personal PAT; that
+verified exception is recorded below. All other collection was read-only. This
+report supersedes the collection coverage of
+`g2-authority-inventory-20261210.json`; it does not claim operational
 credential isolation, quarantine, formal acceptance or activation readiness.
 Account-wide source evidence stays outside this public repository.
 
@@ -52,9 +55,11 @@ Actions and Agents secret names. Its display name is **APGI cross-repository
 read - agents**, not either secret name. The historical witness records token
 metadata ID24156504, read-only Contents/Issues/Pull requests/Actions/Metadata and
 expiry 3 December 2027. Current secret timestamps and the owner's token-list
-image corroborate the historical mapping/name/expiry. Current full grants and
-repository selection still need confirmation; an issuer's grants can change
-without a repository secret update. This cross-repository, long-lived credential
+image corroborate the historical mapping/name/expiry. The authenticated owner
+detail page now confirms all owned repositories and those five read-only grants,
+with zero account permissions. Current secret-value equality was not tested; an
+issuer's grants can change without a repository secret update. This
+cross-repository, long-lived credential
 does not satisfy the proposed dedicated short-lived release-guard enrollment.
 
 **Desktop credential.** The current authenticated CLI is APGI-cmy with OAuth
@@ -75,13 +80,22 @@ Later collection updates are additive: the
 original evidence below. All eight current OAuth detail pages were inspected:
 six include repository control and two grant email access only. These are OAuth
 authorization scopes, not installed GitHub App permissions, current token use or
-runtime custody. Installed/authorized GitHub App grants and the current read
-PAT's full selection/permissions remain unverified. GitHub requires owner
-authentication before the blocked App settings views can be inspected.
+runtime custody. The later [authenticated grant snapshot](g1n-authenticated-grants-20261211.json)
+and [bounded independent review](g1n-authenticated-grants-review-binding.json)
+record four installed grant detail pages, nine authorized GitHub App pages and
+all four then-current fine-grained PAT detail pages. Owner authentication is
+complete. The read PAT selection/grants are confirmed. One managed-installation
+discrepancy and one baseline bypass identity remain unresolved; authorized-user
+App text does not enumerate effective repository grants.
 
-1. Confirm the read token's actual current grants/selection and reconcile the
-   remaining fine-grained/classic PAT, OAuth and installed/authorized-App grants.
-   Keep unrelated account metadata in the private evidence, not public Git.
+1. Reconcile the remaining managed-installation discrepancy, unresolved bypass
+   integration and effective grants outside the visible installed-App list. Four
+   installed integrations include ISMS: one has Administration write, two have
+   Contents write and all four have Pull requests write. Three personal PATs
+   remain after the separately approved retirement; one has repository write.
+   Keep unrelated account metadata private. Visible classic tokens and owner-
+   registered GitHub/OAuth applications are zero; this does not mean zero
+   authorized or platform-managed Apps.
 2. Establish current execution/credential bindings for the 11 active registrations
    missing from both source trees. Last-run metadata was collected for all11 and
    exact historical workflow source for the six conventional paths. The remaining
@@ -93,13 +107,49 @@ authentication before the blocked App settings views can be inspected.
    vendor are not issuer/custody proof.
 4. Prepare an exact owner-approved control for unattended privileged merge/write
    paths and demonstrate it before any owner release window. No credential has
-   been revoked, workflow disabled, collaborator altered or quarantine executed.
+   been revoked except the one separately approved personal PAT below. No
+   workflow has been disabled, collaborator altered or release quarantine executed.
 5. Commission isolated real role/service credentials and provider state on the
    eventually approved host. Existing agent Markdown is not runtime isolation.
 
 The new source admission must refuse this inventory. It is a collection/report
 with known open obligations, **not** an `apgi-g1n-inventory-v1` release attestation.
 No candidate completeness Boolean can resolve these obligations.
+
+## Approved retirement and hosting observations — 11 December
+
+The [additive retirement/hosting record](g1n-inventory-retirement-hosting-update.json)
+preserves the earlier four-PAT snapshot. The owner explicitly approved permanent
+deletion of one exact personal PAT. Its identity was rechecked, the final GitHub
+confirmation was submitted, and the deletion toast plus remaining three-token
+list were verified. GitHub's built-in per-job token was not affected. The owner's
+discontinued-use statement is retained as owner evidence; historical consumer
+absence was not proven by the "Never used" label. No other credential was changed.
+
+The selected Render workspace returned six services including previews, with
+four linked to ISMS `main:apps/mat-ai-gateway` and two Training dependencies. All
+six were `not_suspended`; this is not a health or current-use check. Direct
+variable-name counts were 6, 0, 4, 7, 14 and 10 in the private service-list order.
+Names include service-token, Supabase, model-provider and MCP families. No direct
+literal `GITHUB_TOKEN` name was returned. Linked environment groups, secret files
+and injected runtime names were not enumerated, so this does not establish
+absence of GitHub credentials or identify actual token issuers/consumers.
+
+Four known Vercel projects were individually verified against actual ISMS Git
+links and production branch `main`. Their Git provider deployment setting remains
+enabled. Direct environment arrays contained 136, 140, 0 and 0 rows, including
+branch-specific preview settings; repeated key names are not distinct credentials.
+The connector truncated its environment response and returned only three known
+projects. Existing authenticated CLI GET requests recovered all four known direct
+project configurations with `decrypt=false`; only whitelisted metadata was
+inspected/persisted. No decryption was requested. Empty direct arrays do not prove
+empty shared/system settings or credential-free older deployments. This is not a
+fresh deployment-interlock or health test. No hosting setting or deployment changed.
+
+The read-only GitHub metadata refresh retained the 46/1 Actions/Agents secret-name
+counts, 17 environments, 72 registrations, existing token defaults and two parser
+failures. Four baseline bypass integration identities were resolved through
+read-only App metadata; one remains unresolved. Rules and bypasses were unchanged.
 
 ## Evidence and review boundary
 

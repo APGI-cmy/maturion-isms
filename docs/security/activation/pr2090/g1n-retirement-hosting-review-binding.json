@@ -1,0 +1,26 @@
+{
+  "schema": "apgi-bounded-retirement-hosting-review-binding-v1",
+  "date": "2026-12-11",
+  "reviewer": "/root/engineering_independent_review",
+  "privateReportSha256": "421c32a2f5108774cbd5e57500447b3c6f15291a2110ce334d9bfab872b6991e",
+  "checksPassed": 53,
+  "checksFailed": 0,
+  "reviewedPublicFilesSha256LF": {
+    "docs/security/activation/pr2090/g1n-inventory-retirement-hosting-update.json": "371f17ec239f8e3a4b8990103113a6d06f50b1d19261998d8421724bc30260ae",
+    "docs/security/activation/pr2090/g1n-authenticated-grants-review-binding.json": "ee97889a93893af7715f15851f6200209462b6361b6d9729b71747b273dae1a1",
+    "docs/security/activation/pr2090/G1N_CREDENTIAL_INVENTORY.md": "d2d50dc8aaae6649d37c549a27e23793c19e5e37de1ee551fc30712149eb0992",
+    "docs/security/activation/pr2090/G1N_APPROVALS.md": "8bb126a04fda2502576f6a77fed096126c78c0affe54fbefb501749825b2643b",
+    "docs/security/activation/pr2090/README.md": "61eb8eb2180b56fa0852d759c31a8195c492786b3f8f395ecfcdea318966c06e",
+    "docs/security/activation/pr2090/g1n-final-readiness.json": "a4cb9ea1aed4f49125b2a1e67305b1de65ffed680f34efc72a145eb0a5ed559f",
+    "docs/security/activation/pr2090/g1n-authenticated-grants-20261211.json": "9cce2de467ef6a2f11479ade6d4f866e88298942200fca93ba19785a2d28b87b"
+  },
+  "sourceBaselineUnchanged": "0c41522680805e9e84a1c8aaef34f6aa16364201",
+  "scope": "Root-recorded UI deletion/recheck/toast/list observations and root-collected sanitized connector/CLI/API metadata. Reviewer inspected exact local records and collector source; did not reopen dashboards, re-query providers or retrieve credential values. This is not independent eyewitness confirmation of the live deletion.",
+  "initialFailedProbesPreserved": true,
+  "remainingAccuracyOrPrivacyFindings": 0,
+  "fullReleaseInventoryAccepted": false,
+  "formalNativeIAAAcceptance": false,
+  "mergeAuthorized": false,
+  "activationAuthorized": false,
+  "A1a": "deferred"
+}

@@ -1,0 +1,61 @@
+{
+  "schema": "apgi-g1n-authenticated-grant-collection-update-v1",
+  "observedDate": "2026-12-11",
+  "repository": "APGI-cmy/maturion-isms",
+  "ownerAuthenticationCompleted": true,
+  "source": "Read-only visible owner GitHub grant pages; private account-wide metadata kept outside Git",
+  "privateObservationSha256": "8413aa9379406ef6a9085fbc8bac3a450004b47a4ddb37a5013a35e2947f09e1",
+  "counts": {
+    "installedGrantDetailPages": 4,
+    "installedGrantsIncludingISMS": 4,
+    "installedGrantsWithAdministrationWriteForISMS": 1,
+    "installedGrantsWithContentsWriteForISMS": 2,
+    "authorizedGitHubAppDetailPages": 9,
+    "fineGrainedTokenDetailPages": 4,
+    "fineGrainedTokensWithRepositoryWrite": 2,
+    "authorizedOAuthPermissionPages": 8,
+    "OAuthAuthorizationsWithRepositoryControl": 6,
+    "OAuthAuthorizationsWithEmailOnlyScope": 2,
+    "classicTokens": 0,
+    "ownerRegisteredGitHubApps": 0,
+    "ownerRegisteredOAuthApps": 0
+  },
+  "readCredentialObservation": {
+    "currentGrantsVerified": true,
+    "repositorySelection": "all repositories owned by resource owner",
+    "readOnlyPermissions": [
+      "Actions",
+      "Contents",
+      "Issues",
+      "Metadata",
+      "Pull requests"
+    ],
+    "accountPermissions": 0,
+    "expiryDate": "2027-12-03",
+    "historicalAliasMappingCorroborated": true,
+    "currentSecretValueEqualityTested": false,
+    "qualifiedAsDedicatedReleaseGuardCredential": false
+  },
+  "interpretation": {
+    "installedGrantsAreDistinctFromPublicAppDeclarations": true,
+    "authorizedUserActOnBehalfTextDoesNotEnumerateRepositoryGrants": true,
+    "notInstalledTextDoesNotProveNoPlatformManagedAccess": true,
+    "PATDisplayNamesAreDistinctFromBuiltinJobTokens": true,
+    "descriptionIsNotRuntimeBindingProof": true
+  },
+  "unresolved": [
+    "One authorized App reports installation on the owner account but is absent from the four-item installed-App list; effective managed installation and repository grants remain unverified.",
+    "One baseline Integration bypass actor still lacks an independently verified identity/grant mapping; null/404 observations are not proof of absence or revocation.",
+    "Current secret-to-issuer/runtime bindings, remote and computed consumers, custody and actual quarantine remain incomplete.",
+    "An installed integration has Administration write for ISMS. Its control-changing authority requires an exact reviewed dependency/quarantine plan before any release window."
+  ],
+  "accountWideNamesPersonalURLsAndOtherRepoSelectionsExported": false,
+  "credentialValuesRead": false,
+  "grantsOrSettingsChanged": false,
+  "completeReleaseInventory": false,
+  "actualRuntimeCustodyVerified": false,
+  "unattendedOwnerPathsQuarantined": false,
+  "formalNativeIAAAcceptance": false,
+  "mergeAuthorized": false,
+  "activationAuthorized": false
+}

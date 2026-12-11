@@ -1,0 +1,17 @@
+{
+  "schema": "apgi-bounded-grant-metadata-review-binding-v1",
+  "date": "2026-12-11",
+  "reviewer": "/root/engineering_independent_review",
+  "reviewedPublicSupplement": "g1n-authenticated-grants-20261211.json",
+  "reviewedPublicSupplementSha256": "9cce2de467ef6a2f11479ade6d4f866e88298942200fca93ba19785a2d28b87b",
+  "privateObservationSha256": "8413aa9379406ef6a9085fbc8bac3a450004b47a4ddb37a5013a35e2947f09e1",
+  "privateReviewSha256": "7dedb3c981cdad75d9980acc1bec84d1c272ad8d9eeddd2ff9c9d64bce950dff",
+  "checksPassed": 71,
+  "checksFailed": 0,
+  "scope": "Accuracy and privacy of exact root-recorded authenticated UI/API metadata and sanitized pre-retirement supplement; reviewer did not reopen the live pages.",
+  "subsequentRetirementOrHostingDeltaReviewedByThisBinding": false,
+  "completeReleaseInventoryAccepted": false,
+  "formalNativeIAAAcceptance": false,
+  "mergeAuthorized": false,
+  "activationAuthorized": false
+}

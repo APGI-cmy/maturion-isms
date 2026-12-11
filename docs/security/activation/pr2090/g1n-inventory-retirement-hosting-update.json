@@ -1,0 +1,82 @@
+{
+  "schema": "apgi-g1n-inventory-retirement-hosting-update-v1",
+  "observedDate": "2026-12-11",
+  "repository": "APGI-cmy/maturion-isms",
+  "priorGrantSnapshot": "g1n-authenticated-grants-20261211.json",
+  "priorSnapshotRemainsPreRetirement": true,
+  "retirement": {
+    "ownerExplicitlyApprovedOneSpecificPersonalPAT": true,
+    "targetRecheckedBeforeDeletion": true,
+    "deletionToastAndRemainingListVerified": true,
+    "remainingFineGrainedPATs": 3,
+    "remainingFineGrainedPATsWithRepositoryWrite": 1,
+    "builtinPerJobTokenAffected": false,
+    "otherCredentialsOrGrantsChanged": false,
+    "privateEvidenceSha256": "dee83872643ae8cecb87dd1fb5a2cd1d98ade0a8d796f73e28db1bc72f2a7afa",
+    "consumerAbsenceEstablished": false
+  },
+  "render": {
+    "ownerSelectedExistingWorkspace": true,
+    "servicesReturnedIncludingPreviews": 6,
+    "servicesLinkedToISMS": 4,
+    "otherTrainingDependencyServices": 2,
+    "notSuspended": 6,
+    "healthOrActualUseVerified": false,
+    "directVariableNameCountsInServiceListOrder": [
+      6,
+      0,
+      4,
+      7,
+      14,
+      10
+    ],
+    "ISMSServiceSource": "main:apps/mat-ai-gateway",
+    "credentialVariableFamiliesObserved": [
+      "service tokens",
+      "Supabase",
+      "model provider",
+      "MCP"
+    ],
+    "literalGITHUB_TOKENDirectNameObserved": false,
+    "absenceOfGitHubCredentialsInRuntimeProved": false,
+    "linkedEnvironmentGroupsSecretFilesPlatformInjectedVariablesInspected": false,
+    "privateMetadataSha256": "f9771dea918c462581dfe3cc368dc523ffc547d18dcfc3e8d98c7420c1114e0d"
+  },
+  "vercel": {
+    "knownISMSProjectsInspected": 4,
+    "actualGitLinksAndProductionBranchMainVerified": true,
+    "gitProviderCreateDeploymentsEnabled": 4,
+    "directProjectVariableRows": [
+      136,
+      140,
+      0,
+      0
+    ],
+    "customEnvironmentsObservedForConnectorReturnedThreeProjects": 0,
+    "collection": "Connector output was truncated and its list returned only three known projects. Existing authenticated CLI GETs with decrypt=false verified all four known project configurations and complete direct environment arrays; only whitelisted metadata fields were persisted.",
+    "noDecryptionRequestedAndValueFieldsDiscardedWithoutInspection": true,
+    "scope": "Current direct project settings, including branch-specific preview rows. Shared/team/system variables, frozen deployments and runtime bindings not established.",
+    "privateMetadataSha256": "d5eb6d74023dde30add79300833b0b778c0cc22e83d9e07faf7445969f129517"
+  },
+  "repositoryMetadataRefreshSha256": "34140f40b6cd006a3a53dd14100ee2feb8661490ed66896bc517d75153672e3e",
+  "nativeBypassIdentityObservationSha256": "38ea7e933fd7b4c90bcf266f9683358138e373fdc93f8deb2fe6facba423b9df",
+  "bypassObservation": {
+    "baselineIntegrationActorsMapped": 4,
+    "baselineIntegrationActorsUnresolved": 1,
+    "roleBypassesRemainUnchanged": true,
+    "nullOr404IsNotAbsenceProof": true
+  },
+  "credentialValuesOrCredentialDigestsPublished": false,
+  "accountWideNamesPersonalURLsOtherRepoSelectionsPublished": false,
+  "hostingSettingsOrDeploymentChanged": false,
+  "ISMSVisibility": "public",
+  "billingChanged": false,
+  "CodeQLSettingsChanged": false,
+  "completeReleaseInventory": false,
+  "actualRuntimeCustodyVerified": false,
+  "unattendedOwnerPathsQuarantined": false,
+  "formalNativeIAAAcceptance": false,
+  "A1a": "deferred",
+  "mergeAuthorized": false,
+  "activationAuthorized": false
+}

@@ -1,6 +1,6 @@
 {
   "record_type": "G1N-source-review-readiness",
-  "date_local": "2026-12-10",
+  "date_local": "2026-12-11",
   "repository": "APGI-cmy/maturion-isms",
   "pr": 2090,
   "reviewed_source_commit": "9b46792da2bcefdd9d6c250505e0324c8795c8bc",
@@ -58,7 +58,7 @@
   ],
   "review_boundary": "Source and local fixture reviews, not isolated runtime custody, formal/native IAA acceptance or hosted commissioning. Repeated140-case runs are independent executions, not additional unique cases.",
   "factual_docs_sha256_lf": {
-    "docs/security/activation/pr2090/G1N_APPROVALS.md": "33e557bd37168295cd0e8236ea0617c57a2c26dd1694ca02b0ee45d342b205f5",
+    "docs/security/activation/pr2090/G1N_APPROVALS.md": "8bb126a04fda2502576f6a77fed096126c78c0affe54fbefb501749825b2643b",
     "docs/security/activation/pr2090/G1N_IMPLEMENTATION.md": "e97ebcb137ba530f8d58c88596202f5b01b4d286337b0d870a8fb676a20f84cb"
   },
   "inventory": {
@@ -67,13 +67,26 @@
     "oauth_review_binding": "g1n-inventory-oauth-review-binding.json",
     "private_grant_details_exported": false,
     "complete_authority_inventory": false,
-    "current_read_pat_grants_verified": false,
+    "current_read_pat_grants_verified": true,
     "installed_and_authorized_GitHub_App_grants_verified": false,
     "actual_runtime_custody_verified": false,
-    "unattended_owner_paths_quarantined": false
+    "unattended_owner_paths_quarantined": false,
+    "authenticated_grants_supplement": "g1n-authenticated-grants-20261211.json",
+    "authenticated_grants_review_binding": "g1n-authenticated-grants-review-binding.json",
+    "retirement_and_hosting_supplement": "g1n-inventory-retirement-hosting-update.json",
+    "owner_authentication_completed": true,
+    "visible_installed_grant_detail_pages_inspected": 4,
+    "authorized_GitHub_App_pages_inspected": 9,
+    "remaining_fine_grained_PATs": 3,
+    "remaining_repository_write_PATs": 1,
+    "one_specific_personal_PAT_retired_under_separate_owner_approval": true,
+    "render_services_inspected": 6,
+    "render_services_linked_to_ISMS": 4,
+    "known_vercel_projects_inspected": 4,
+    "hosting_settings_changed": false
   },
   "remaining_holds": [
-    "GitHub owner authentication is required to inspect remaining protected grant settings. Token values must remain out of chat and repository.",
+    "Visible owner grant pages are inspected, but one managed-installation discrepancy, one baseline bypass identity and effective remote/platform-managed grants remain unresolved. Credential values must remain out of chat and repository.",
     "Current issuer/grant/consumer/custody reconciliation and exact approved quarantine changes are required before an owner release window.",
     "Final G1 must accept the changed admission-time versus current validity, separate App/custody, asynchronous rejection, stored backoff and supervised owner-window contract.",
     "A1a remains explicitly deferred. Real two-App identities and one-repository grants, host/provider/custody and separate read credential are not provisioned.",
