@@ -37,6 +37,15 @@ release quarantine remain incomplete; the earlier four-PAT snapshot is preserved
 None is a complete release inventory attestation. Account-wide private grant
 details remain outside this public repository.
 
+The [later access/credential follow-up](G1N_ACCESS_CREDENTIAL_FOLLOWUP.md) maps
+all five baseline integration identities, verifies managed policy, closes current
+shared-setting collection gaps and expands tracked application-source coverage.
+It prepares two read-only canonical-reader bindings in existing Ripple workflows;
+the six G1-N modules and formal routing remain unchanged. Its separate source
+scope and independent review do not inherit acceptance from the older freeze.
+The [13 control rows](g1n-proposed-credential-controls.json) and exact C1-WF
+proposal preserve the unexecuted credential, quarantine and operational decisions.
+
 G1-N correction evidence, QA-to-RED appointments and immutable source freezes are
 under [the current wave](../../../../.agent-admin/prs/pr-2090/g1n). Final source
 review and published-candidate verification are recorded separately as they finish;

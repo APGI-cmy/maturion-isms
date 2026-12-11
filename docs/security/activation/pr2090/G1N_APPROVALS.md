@@ -95,9 +95,11 @@ supplements retain real grant/consumer/custody unknowns. They are not an
 `apgi-g1n-inventory-v1` release attestation and must fail source admission.
 
 The 11 December owner-authenticated collection confirms the read-PAT selection/
-grants and visible installed-App grants. Reconcile the managed-installation
-discrepancy, unresolved baseline bypass integration, effective grants outside the
-visible list, Actions/Agents namespaces, dynamic/historical registrations and
+grants and visible installed-App grants. The later
+[access follow-up](G1N_ACCESS_CREDENTIAL_FOLLOWUP.md) maps the fifth baseline App,
+explains the managed installation-list difference and verifies repository policy.
+Reconcile effective managed grants, Actions/Agents namespaces, dynamic/historical
+registrations and
 external runtime consumers. Render/Vercel direct variable metadata expands
 coverage but does not prove issuer bindings, runtime custody or release quarantine.
 Public App declared permissions are not installed
@@ -114,6 +116,13 @@ owner-approved retirement of one exact personal PAT recorded in the inventory.
 No wider revocation or hosting change is authorized by that exception. Only
 demonstrated approved changes
 can support a sanitized immutable inventory with no unresolved consumers.
+
+The follow-up prepares **C1-WF**, an exact later owner decision to enable only
+the existing repository workflow-approval control. It is currently Off and has
+not been changed. This is separate from G1/A1 role enrollment or activation;
+all validation tools including CodeQL and every unrelated setting remain intact.
+No public configuration-write API is invented. The wider automation/grant/
+quarantine plan is not operationally ready.
 
 ## A2: protected source/main installation and bootstrap
 

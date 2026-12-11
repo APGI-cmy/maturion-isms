@@ -342,3 +342,24 @@ No concrete pre-build blocker remains in the clarified finite cadence contract. 
 `````
 
 End of preserved G1-N transcript. This is a layout-only amendment; no formal/native IAA acceptance or release approval is issued.
+
+## 11 December 2026 — access and credential follow-up record
+
+The owner requested remaining access/credential engineering and independent
+review, while preserving public visibility, billing and CodeQL, no merge or
+activation, and deferred A1a. The exact request and two prepared reader bindings
+are recorded in `../prs/pr-2090/g1n/access-credential-followup-20261211.json`.
+Only canonical_reader in the two Ripple callers changes from the shared writer
+to the existing read alias. Callee/helper and all other source routing remain
+unchanged. The new source delta requires separate independent review; no earlier
+freeze/report is claimed to accept it.
+
+This is an actually dated follow-up record after the two draft substitutions,
+not a retrospective pre-build IAA appointment, formal verdict or gate waiver.
+The earlier carrier prefix and complete transcript remain intact. Broader source
+coverage, resolved access mappings, shared-setting observations and proposed
+controls are collection/preparation only. Current issuer/runtime/custody,
+effective managed grants, approved quarantine, historical/formal/bootstrap and
+hosted commissioning holds remain. No live grant, credential, workflow state or
+native control changed during this follow-up. A1a stays deferred; no merge or
+activation authority is issued.

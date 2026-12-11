@@ -58,7 +58,7 @@
   ],
   "review_boundary": "Source and local fixture reviews, not isolated runtime custody, formal/native IAA acceptance or hosted commissioning. Repeated140-case runs are independent executions, not additional unique cases.",
   "factual_docs_sha256_lf": {
-    "docs/security/activation/pr2090/G1N_APPROVALS.md": "8bb126a04fda2502576f6a77fed096126c78c0affe54fbefb501749825b2643b",
+    "docs/security/activation/pr2090/G1N_APPROVALS.md": "bf8082ce0876a00326436006e7074fbe4cdb001fa9fa584f37c19944c2ee942c",
     "docs/security/activation/pr2090/G1N_IMPLEMENTATION.md": "e97ebcb137ba530f8d58c88596202f5b01b4d286337b0d870a8fb676a20f84cb"
   },
   "inventory": {
@@ -83,10 +83,18 @@
     "render_services_inspected": 6,
     "render_services_linked_to_ISMS": 4,
     "known_vercel_projects_inspected": 4,
-    "hosting_settings_changed": false
+    "hosting_settings_changed": false,
+    "access_credential_followup": "g1n-access-credential-followup.json",
+    "proposed_control_register": "g1n-proposed-credential-controls.json",
+    "baseline_integration_identities_mapped": 5,
+    "unresolved_baseline_integration_identity_count": 0,
+    "managed_repository_policy_verified": true,
+    "effective_managed_permission_manifests_verified": false,
+    "render_current_group_and_secret_file_UI_coverage_complete_for_six_known_services": true,
+    "vercel_project_filtered_shared_and_custom_metadata_coverage_complete_for_four_known_projects": true
   },
   "remaining_holds": [
-    "Visible owner grant pages are inspected, but one managed-installation discrepancy, one baseline bypass identity and effective remote/platform-managed grants remain unresolved. Credential values must remain out of chat and repository.",
+    "All baseline integration identities and managed repository selection are mapped, but effective managed permission manifests, actual deployed credential issuer/consumer/custody bindings and release quarantine remain unproven. Values stay out of chat and Git.",
     "Current issuer/grant/consumer/custody reconciliation and exact approved quarantine changes are required before an owner release window.",
     "Final G1 must accept the changed admission-time versus current validity, separate App/custody, asynchronous rejection, stored backoff and supervised owner-window contract.",
     "A1a remains explicitly deferred. Real two-App identities and one-repository grants, host/provider/custody and separate read credential are not provisioned.",
@@ -126,5 +134,15 @@
   "hosted_commissioned": false,
   "merge_authorized": false,
   "activation_authorized": false,
-  "live_authority": false
+  "live_authority": false,
+  "credential_reader_followup": {
+    "baseline": "e51e4ad235aa3faa2ac9e35d3fcbcaa7df42b86b",
+    "sourcePaths": [
+      ".github/workflows/ripple-integration.yml",
+      ".github/workflows/governance-ripple-sync.yml"
+    ],
+    "scope_record": ".agent-admin/prs/pr-2090/g1n/access-credential-followup-20261211.json",
+    "live_binding_changed": false,
+    "old_source_freeze_does_not_accept_new_delta": true
+  }
 }

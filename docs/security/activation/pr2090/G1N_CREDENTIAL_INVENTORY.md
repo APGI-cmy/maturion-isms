@@ -84,12 +84,15 @@ runtime custody. The later [authenticated grant snapshot](g1n-authenticated-gran
 and [bounded independent review](g1n-authenticated-grants-review-binding.json)
 record four installed grant detail pages, nine authorized GitHub App pages and
 all four then-current fine-grained PAT detail pages. Owner authentication is
-complete. The read PAT selection/grants are confirmed. One managed-installation
-discrepancy and one baseline bypass identity remain unresolved; authorized-user
-App text does not enumerate effective repository grants.
+complete. The read PAT selection/grants are confirmed. The
+[later access follow-up](G1N_ACCESS_CREDENTIAL_FOLLOWUP.md) resolves the managed-
+installation list difference and fifth baseline integration identity, verifies
+actual managed repository policy, and expands source/shared-hosting coverage.
+Authorized-user App text still does not enumerate effective repository grants.
 
-1. Reconcile the remaining managed-installation discrepancy, unresolved bypass
-   integration and effective grants outside the visible installed-App list. Four
+1. Complete effective managed/platform grants and current runtime/issuer/custody
+   bindings; installation identity, list behavior and repository selection are
+   now reconciled. Four
    installed integrations include ISMS: one has Administration write, two have
    Contents write and all four have Pull requests write. Three personal PATs
    remain after the separately approved retirement; one has repository write.
@@ -132,7 +135,9 @@ six were `not_suspended`; this is not a health or current-use check. Direct
 variable-name counts were 6, 0, 4, 7, 14 and 10 in the private service-list order.
 Names include service-token, Supabase, model-provider and MCP families. No direct
 literal `GITHUB_TOKEN` name was returned. Linked environment groups, secret files
-and injected runtime names were not enumerated, so this does not establish
+and injected runtime names were not enumerated in that initial collection. The
+later follow-up observes zero linked groups and secret files for all six service
+pages; injected or older runtime state remains unverified. This does not establish
 absence of GitHub credentials or identify actual token issuers/consumers.
 
 Four known Vercel projects were individually verified against actual ISMS Git
@@ -143,13 +148,28 @@ The connector truncated its environment response and returned only three known
 projects. Existing authenticated CLI GET requests recovered all four known direct
 project configurations with `decrypt=false`; only whitelisted metadata was
 inspected/persisted. No decryption was requested. Empty direct arrays do not prove
-empty shared/system settings or credential-free older deployments. This is not a
+empty shared/system settings or credential-free older deployments. A later
+project-filtered collection verifies zero linked shared variables and custom
+environments for all four known projects; system/frozen runtime settings remain
+unverified. This is not a
 fresh deployment-interlock or health test. No hosting setting or deployment changed.
 
 The read-only GitHub metadata refresh retained the 46/1 Actions/Agents secret-name
 counts, 17 environments, 72 registrations, existing token defaults and two parser
 failures. Four baseline bypass integration identities were resolved through
-read-only App metadata; one remains unresolved. Rules and bypasses were unchanged.
+read-only App metadata; the later follow-up maps the fifth through GitHub Bot
+metadata and pinned Microsoft source. Effective managed permission manifests
+remain unproven. Rules and bypasses were unchanged.
+
+## Current follow-up and control plan
+
+The [11 December access/credential follow-up](G1N_ACCESS_CREDENTIAL_FOLLOWUP.md)
+and [13 proposed controls](g1n-proposed-credential-controls.json) add the exact
+two-reader draft correction, expanded immutable tracked-source scan, computed
+GitHub Models environment lookup, ambient-auth legacy deployment path and
+precise remaining owner/runtime dependencies. Earlier reviews remain bound to
+their original bytes; the new scope requires its own independent review. No
+additional live credential was changed, and no quarantine was demonstrated.
 
 ## Evidence and review boundary
 
