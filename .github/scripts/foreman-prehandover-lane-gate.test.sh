@@ -118,7 +118,7 @@ JSON
     local status=$?
     set -e
 
-    if [ "$status" -eq 0 ] || ! grep -q "current_head_sha must equal PR head SHA" "$fixture/output" && [ "$findings" = "[]" ]; then
+    if [ "$status" -eq 0 ] || { [ "$findings" = "[]" ] && ! grep -q "current_head_sha must equal or be an ancestor of PR head SHA" "$fixture/output"; }; then
         record_fail "$name" "gate did not fail with the expected control validation error: $(cat "$fixture/output")"
         return
     fi
@@ -273,6 +273,133 @@ run_full_control_case \
     "genuine final handover state with consistent fields passes" \
     "IAA_FINAL_PASS" "true" "true" "true" "42" \
     "pass"
+
+# Publish a verified intermediate ECAP checkpoint without claiming its future result.
+node - "$GATE" "$TEST_ROOT" <<'NODE'
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { spawnSync } = require('node:child_process');
+const [gate, root] = process.argv.slice(2);
+// Use a real Git range for the checkpoint. Substitute only the historical commit
+// in a temporary copy, since a synthetic repository cannot reproduce that object.
+const { execFileSync } = require('node:child_process');
+const history = fs.mkdtempSync(path.join(root, 'history-'));
+const git = (...args) => execFileSync('git', ['-c', 'user.name=Fixture',
+  '-c', 'user.email=fixture@example.invalid', '-c', 'commit.gpgsign=false',
+  ...args], {cwd:history,encoding:'utf8'}).trim();
+git('init','--quiet');
+git('commit','--quiet','--allow-empty','-m','base');
+const head = git('rev-parse','HEAD');
+const file = '.agent-admin/control/handover-allowed.json';
+fs.mkdirSync(path.dirname(path.join(history,file)),{recursive:true});
+fs.writeFileSync(path.join(history,file),'{}');
+git('add','-f',file);
+git('commit','--quiet','-m','publish control');
+git('commit','--quiet','--allow-empty','-m','unrelated last commit');
+const current = git('rev-parse','HEAD');
+// Exercise the exact shipped gate before constructing any synthetic source pin.
+// No previous checkpoint or short changed-file hint may hide a removed control.
+for (const [name, base, changed] of [
+  ['missing control and unresolved range', 'b'.repeat(40), ''],
+  ['missing control and truncated list', head, '.github/scripts/foreman-prehandover-lane-gate.js'],
+  ['missing control with full range', head, ''],
+]) {
+  const cwd = fs.mkdtempSync(path.join(root, 'absent-'));
+  const r = spawnSync(process.execPath, [gate], {cwd, encoding:'utf8', env:{
+    ...process.env, GIT_DIR:path.join(history,'.git'), GIT_WORK_TREE:cwd,
+    PR_NUMBER:'2072', GITHUB_REPOSITORY:'APGI-cmy/maturion-isms', GITHUB_EVENT_NAME:'pull_request',
+    PR_BASE_SHA:base, PR_HEAD_SHA:current, CHANGED_FILES:changed,
+  }});
+  assert.equal(r.status,1,name + ': ' + r.stdout + r.stderr);
+  assert.match(r.stderr,/checkpoint requires readable claim evidence|Missing .agent-admin/);
+  assert.ok(fs.existsSync(path.join(cwd,'.agent-admin/control/cs2-trigger.json')));
+}
+console.log('Exact missing-control checks passed: 3');
+const subject = path.join(root,'fixture-gate.js');
+const historical = '48e52964551dfa8160668ed1292b4b3d8072568c';
+const source = fs.readFileSync(gate,'utf8');
+assert.equal(source.split(historical).length, 2, 'exactly one verified source pin');
+fs.writeFileSync(subject,source.replace(historical,head));
+const pending = 'preflight/foreman-prehandover-lane-gate failed at PR head ' + head +
+  ' (job 115282309275); the approved order defers this required control to the later pre-IAA stage, and it must be rerun after this control is published.';
+const checkpoint = {
+  schema_version: '1.0.0', wave_id: 'pr-2072-setup-repair', pr_number: 2072, current_head_sha: head,
+  state: 'ECAP_ADMIN_VALIDATED', ecap_required: true, ecap_admin_validated: true,
+  pre_iaa_submission_allowed: false, final_cs2_handover_allowed: false, handover_allowed: false,
+  foreman_qp_pass: true, builder_delegation_verified: false, delegation_precedes_implementation: false,
+  iaa_prebrief_ready: true, scope_current: true, all_required_checks_green: false,
+  iaa_final_required: true, blocking_findings: [pending],
+};
+const control = '.agent-admin/control/handover-allowed.json';
+const claim = '.agent-workspace/foreman-v2/memory/PREHANDOVER-fixture.md';
+const cases = [
+  ['checkpoint', {}, true],
+  ['full diff without override', {}, true],
+  ['different repository', {}],
+  ['workflow dispatch', {}],
+  ['wrong source even with matching text', {current_head_sha:current,blocking_findings:[pending.replace(head,current)]}],
+  ['unknown job', {blocking_findings: [pending.replace('115282309275','1')]}],
+  ['wrong nonempty wave', {wave_id:'other-wave'}],
+  ['other matching PR', {pr_number: 42}, false, '', '42'],
+  ['unresolved base', {}, false, '', '2072', current, 'b'.repeat(40)],
+  ['unresolved head', {}, false, '', '2072', 'b'.repeat(40)],
+  ['missing base', {}, false, '', '2072', current, ''],
+  ['wrong checkout', {}, false, '', '2072', head],
+  ['unreadable lane intent', {}, false, '.agent-workspace/foreman-v2/memory/PREHANDOVER-absent.md'],
+  ['missing ECAP', {ecap_admin_validated: false}],
+  ['ECAP not required', {ecap_required: false}],
+  ['absent QP', {foreman_qp_pass: false}],
+  ['stale scope', {scope_current: false}],
+  ['missing prebrief', {iaa_prebrief_ready: false}],
+  ['missing IAA requirement', {iaa_final_required: false}],
+  ['wrong PR', {pr_number: 43}],
+  ['malformed PR', {pr_number: '2072x'}],
+  ['missing PR context', {}, false, '', ''],
+  ['missing head context', {}, false, '', '2072', ''],
+  ['other source', {blocking_findings: [pending.replace(head, 'b'.repeat(40))]}],
+  ['invalid job number', {blocking_findings: [pending.replace('115282309275', '0')]}],
+  ['extra blocker', {blocking_findings: [pending, 'unresolved']}],
+  ['extra finding in same string', {blocking_findings: [pending + ' additional failure']}],
+  ['no finding', {blocking_findings: []}],
+  ['premature submission', {pre_iaa_submission_allowed: true}],
+  ['premature green', {all_required_checks_green: true}],
+  ['premature final', {handover_allowed: true, final_cs2_handover_allowed: true}],
+  ['wrong state', {state: 'PRE_HANDOVER_GATE_PASS'}],
+  ['undelegated implementation', {}, false, 'apps/testapp/src/code.ts'],
+  ['final claim', {}, false, claim],
+  ['readable claim with no handover', {}, true, claim.replace('fixture', 'neutral')],
+  ['missing Foreman evidence', {}, false, claim.replace('fixture', 'absent')],
+  ['missing ECAP evidence', {}, false, '.agent-workspace/execution-ceremony-admin-agent/bundles/absent.md'],
+];
+for (const [name, change, allow = false, extra = '', pr = '2072', sha = current, base = head] of cases) {
+  const cwd = fs.mkdtempSync(path.join(root, 'lane-'));
+  fs.mkdirSync(path.dirname(path.join(cwd, control)), {recursive:true});
+  fs.writeFileSync(path.join(cwd, control), JSON.stringify({...checkpoint, ...change}));
+  if (name === 'readable claim with no handover') {
+    fs.mkdirSync(path.dirname(path.join(cwd, extra)), {recursive:true});
+    fs.writeFileSync(path.join(cwd, extra), 'handover_allowed: false\n');
+  }
+  if (extra === claim) {
+    fs.mkdirSync(path.dirname(path.join(cwd, claim)), {recursive:true});
+    fs.writeFileSync(path.join(cwd, claim), 'handover_allowed: true\n');
+  }
+  const r = spawnSync(process.execPath, [subject], {cwd, encoding: 'utf8', env: {
+    ...process.env, GITHUB_SHA: '', PR_BASE_SHA:base, GIT_DIR:path.join(history,'.git'),
+    GIT_WORK_TREE:cwd, GITHUB_REPOSITORY:name === 'different repository' ? 'other/repo' : 'APGI-cmy/maturion-isms',
+    GITHUB_EVENT_NAME:name === 'workflow dispatch' ? 'workflow_dispatch' : 'pull_request', PR_HEAD_SHA: sha, PR_NUMBER: pr,
+    CHANGED_FILES: ['unresolved base', 'full diff without override'].includes(name) ? '' : [control, extra].filter(Boolean).join('\n')
+  }});
+  assert.equal(r.status, allow ? 0 : 1, name + ': ' + r.stdout + r.stderr);
+  if (/^missing (Foreman|ECAP) evidence$/.test(name)) {
+    assert.match(r.stderr, /checkpoint requires readable claim evidence/);
+  }
+  if (allow) assert.match(r.stdout, /ECAP checkpoint only/);
+  else assert.match(r.stderr, /Pre-handover lane gate failed:/, name);
+  assert.equal(fs.existsSync(path.join(cwd, '.agent-admin/control/cs2-trigger.json')), !allow, name);
+}
+console.log('Administrative checkpoint checks passed: ' + cases.length);
+NODE
 
 echo ""
 echo "Passed: $PASS"

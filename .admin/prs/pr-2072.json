@@ -1,0 +1,123 @@
+{
+  "pr": 2072,
+  "issue": 2073,
+  "parent_issue": 2068,
+  "type": "governance-change",
+  "owner": "APGI-cmy",
+  "branch": "codex/clarify-copilot-setup-authority-20261008",
+  "job_id": "job-CS2-AUTOMATION-W1-W2-20261008",
+  "job_alias": "CS2-AUTOMATION-W1-W2-20261008",
+  "substantive_source_sha": "f0d4209541ce0addfef72753314cb1fbc459111e",
+  "scope": [
+    ".admin/prs/pr-2072.json",
+    ".agent-admin/assurance/iaa-wave-record-pr-2072-setup-repair-20261009.md",
+    ".agent-admin/control/handover-allowed.json",
+    ".agent-admin/gates/gate-results-pr-2072-20261009.json",
+    ".agent-admin/improvements/pr-2072-setup-repair-20261009.md",
+    ".agent-admin/prehandover/proof-pr-2072-setup-repair-20261009.md",
+    ".agent-admin/prs/pr-2072/wave-current-tasks.md",
+    ".agent-admin/rca/ROOT_CAUSE_CORRECTIVE_ACTION_ASSESSMENT-pr-2072.md",
+    ".agent-admin/scope-declarations/pr-2072.md",
+    ".agent-workspace/execution-ceremony-admin-agent/bundles/PREHANDOVER-pr-2072-setup-repair-20261009.md",
+    ".agent-workspace/execution-ceremony-admin-agent/bundles/session-pr-2072-setup-repair-20261009.md",
+    ".github/copilot-setup-steps.yml",
+    ".github/scripts/foreman-prehandover-lane-gate.js",
+    ".github/scripts/foreman-prehandover-lane-gate.test.sh",
+    ".github/workflows/copilot-setup-steps.yml",
+    ".github/workflows/maturion-bot-writer.yml"
+  ],
+  "risk": "high",
+  "pr_tier": "T4",
+  "requires_iaa": true,
+  "requires_ecap": true,
+  "merge_authority": "CS2",
+  "posture": "STOP_AND_FIX",
+  "evidence_required": [
+    "Exact-source setup run37775683802/job113305806192",
+    "Foreman source QP comment6059955248 and staged reentry disposition",
+    "Existing ECAP appointment reconciliation and actual accepted bundle",
+    "Exact sixteen-path scope and current PR admin manifest, including checkpoint source and test",
+    "Independent IAA canonical record/verdict/token and preserved rejection",
+    "Final source/check/admin coherence and human CS2 merge decision",
+    "New lane predicate source QP, independent review and applicable current-head CI. Retain original setup source QP at original scope only."
+  ],
+  "ceremony_admin_appointed": true,
+  "ceremony_admin_appointment_timestamp_utc": "2026-10-09T07:06:23Z",
+  "appointment_reconciled_at": "2026-10-13T10:38:46Z",
+  "appointment_evidence": "https://github.com/APGI-cmy/maturion-isms/pull/2074#issuecomment-6143552303",
+  "expected_return_artifact_paths": [
+    ".agent-workspace/execution-ceremony-admin-agent/bundles/PREHANDOVER-pr-2072-setup-repair-20261009.md",
+    ".agent-workspace/execution-ceremony-admin-agent/bundles/session-pr-2072-setup-repair-20261009.md"
+  ],
+  "ordered_stage_states": {
+    "ECAP": "ADMIN_VALIDATED_EARLIER_STAGE_ONLY",
+    "IAA": "PENDING_FOR_ORDERED_STAGE",
+    "FINAL_PARITY": "BLOCKED",
+    "LANE": "AWAITING_CURRENT_HEAD_CI"
+  },
+  "authority": "Human CS2 approved the bounded administrative checkpoint correction on 2026-12-13, as proposed in issue #2073 comment 6145957520. Existing order, role separation, original-author publication authority and final requirements retained. No merge, reset or activation.",
+  "iaa_preparation_publication": {
+    "owner": "independent-assurance-agent",
+    "returned_payload": "https://github.com/APGI-cmy/maturion-isms/pull/2074#issuecomment-6144470941",
+    "path": ".agent-admin/assurance/iaa-wave-record-pr-2072-setup-repair-20261009.md",
+    "authorship_date": "2026-10-13",
+    "purpose": "T4 applicability/chronology only; not a retrospective pre-brief or final assurance",
+    "sha256": "271e295a47199c9f5574d0de2affa20644c0044aa34747fae9f9a110aeba8815"
+  },
+  "ecap_staged_publication": {
+    "returned_payload": "https://github.com/APGI-cmy/maturion-isms/pull/2074#issuecomment-6144756902",
+    "owner": "execution-ceremony-admin-agent",
+    "preparation_head": "475f9cd0a801b60d3eed5f5c9aa2c205661c872c",
+    "status": "PREPARED_NOT_ACCEPTED",
+    "published_sha256": {
+      ".agent-workspace/execution-ceremony-admin-agent/bundles/PREHANDOVER-pr-2072-setup-repair-20261009.md": "7c552a132c603fb554d52cac245b354ea62afe7cf4ad7746c3560fdcad19e71d",
+      ".agent-workspace/execution-ceremony-admin-agent/bundles/session-pr-2072-setup-repair-20261009.md": "37c29fed9db7097f083ae04cfadd00a16c5ea84a8c2f908b75e683491c513dcd"
+    },
+    "acceptance": "PENDING_FOREMAN_AND_ECAP_POST_PUBLICATION_VERIFICATION"
+  },
+  "checkpoint_publication": {
+    "source": "https://github.com/APGI-cmy/maturion-isms/pull/2074#issuecomment-6145740588",
+    "assessed_head": "48e52964551dfa8160668ed1292b4b3d8072568c",
+    "original_setup_source": "f0d4209541ce0addfef72753314cb1fbc459111e",
+    "lane_proposal": "https://github.com/APGI-cmy/maturion-isms/issues/2073#issuecomment-6145957520",
+    "prior_failed_job_id": 115282309275,
+    "addendum_sha256": "a2a9e201aae3dac04166ce073c3639c39c082339b54f8afd24d994a0545b3cd8",
+    "sha256": {
+      ".agent-admin/control/handover-allowed.json": "9a3b5e94d1515bb09f990ffa481dd1ad000aa45825a39d49b25b7bf7e0d7c627",
+      ".agent-workspace/execution-ceremony-admin-agent/bundles/PREHANDOVER-pr-2072-setup-repair-20261009.md": "797d857c15dc31ea701adb4b5c28c9bd1c1cf4fe4aa2ddff285518e50ff3b0bd",
+      ".agent-workspace/execution-ceremony-admin-agent/bundles/session-pr-2072-setup-repair-20261009.md": "69d3dded5ad526dcb956430f4cbf7472001ac489bc5116c7f0b810a73471320f"
+    },
+    "gate_source_sha256": {
+      ".github/scripts/foreman-prehandover-lane-gate.js": "b9f5481f53dc04306a5890b7b379196a91dadb4442240f21cb81fccf13fa06b5",
+      ".github/scripts/foreman-prehandover-lane-gate.test.sh": "4171f880fa35e8fcdfac9bec0252b3604d03332985abc8fd6cc5a2e72d173edd"
+    },
+    "current_gate_qp": "PENDING",
+    "final_iaa": "NOT_INVOKED",
+    "prior_failure_evidence": {
+      "run_url": "https://github.com/APGI-cmy/maturion-isms/actions/runs/38393346052/job/115282309275",
+      "workflow": ".github/workflows/foreman-prehandover-lane-gate.yml",
+      "attempt": 1,
+      "event": "pull_request",
+      "pr": 2072,
+      "conclusion": "failure",
+      "wave_id": "pr-2072-setup-repair",
+      "head_sha": "48e52964551dfa8160668ed1292b4b3d8072568c",
+      "foreman_binding": "https://github.com/APGI-cmy/maturion-isms/pull/2074#issuecomment-7676790821"
+    },
+    "rejected_checkpoint": "b7993bfbc088530b72d187b94b0d7f9701885acf",
+    "second_stop": {
+      "head": "a8130efb969cbae69a14b202b1552a0c555e6c55",
+      "source": "https://github.com/APGI-cmy/maturion-isms/pull/2074#issuecomment-7676983081"
+    }
+  },
+  "iaa_preparation_amendment_1": {
+    "owner": "independent-assurance-agent",
+    "returned_payload": "https://github.com/APGI-cmy/maturion-isms/pull/2074#issuecomment-7677326535",
+    "reviewed_head": "6670fd01568245fe620f2e1de4ffe4747a897477",
+    "payload_sha256": "ccdb8791b8cdccc04b48753917f13a34f78e6ea01eca5c72851dfbc061ef3c42",
+    "payload_bytes": 3979,
+    "path": ".agent-admin/assurance/iaa-wave-record-pr-2072-setup-repair-20261009.md",
+    "published_sha256": "0ec7cb0bfcedace94112efe72f72660389e8c4d3664f4211a766e7e5b54d3f26",
+    "purpose": "Prospective affected review only. Preserve the original chronology, unresolved provenance and blocked handover."
+  }
+}
