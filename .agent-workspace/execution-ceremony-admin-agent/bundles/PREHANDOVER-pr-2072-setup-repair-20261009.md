@@ -191,3 +191,94 @@ under their respective authorities. The Foreman parking-station entry was not
 written because the task explicitly limited output paths to the two files above;
 its required update remains a publisher/Foreman action before any accepted
 handover.
+
+## Post-publication ECAP administrative reconciliation — 2026-10-13
+
+- PR #2072; issue #2073; parent #2068.
+- Job: `job-CS2-AUTOMATION-W1-W2-20261008`.
+- Wave: `pr-2072-setup-repair`.
+- Existing appointment effective `2026-10-09T07:06:23Z`; retained without reset.
+- PR branch: `codex/clarify-copilot-setup-authority-20261008`.
+- Current target head assessed: `48e52964551dfa8160668ed1292b4b3d8072568c`.
+- Stable substantive source: `f0d4209541ce0addfef72753314cb1fbc459111e`.
+- ECAP session ID: NOT_SUPPLIED_NOT_INVENTED.
+- Current ECAP disposition: **ADMIN_VALIDATED**, limited to the earlier-stage administrative step approved by CS2.
+- This dated disposition supersedes only the earlier `PREPARED_NOT_ACCEPTED` status as the current ECAP outcome. That status and the 11-path accounting remain preserved as historical preparation-head facts from `475f9cd0a801b60d3eed5f5c9aa2c205661c872c`.
+- Current target paths were verified present at the stated head:
+  - `.agent-workspace/execution-ceremony-admin-agent/bundles/PREHANDOVER-pr-2072-setup-repair-20261009.md` — pre-addendum SHA-256 `7c552a132c603fb554d52cac245b354ea62afe7cf4ad7746c3560fdcad19e71d`
+  - `.agent-workspace/execution-ceremony-admin-agent/bundles/session-pr-2072-setup-repair-20261009.md` — pre-addendum SHA-256 `37c29fed9db7097f083ae04cfadd00a16c5ea84a8c2f908b75e683491c513dcd`
+- These hashes apply to the already-published contents, before this addendum.
+
+### Current gate inventory
+
+`gate_set_checked` at `48e52964551dfa8160668ed1292b4b3d8072568c`:
+
+| Required control | Result | Job |
+|---|---:|---:|
+| `preflight/phase-1-evidence` | PASS | `115282309181` |
+| `preflight/iaa-prebrief-contract-alignment` | PASS | `115282309191` |
+| `preflight/delegation-order-gate` | PASS | `115282308743` |
+| `preflight/ecap-admin-boundary-gate` | PASS | `115282308850` |
+| `preflight/merge-gate-required-checks-alignment` | PASS | `115282308544` |
+| `preflight/foreman-prehandover-lane-gate` | **FAIL — deferred for this earlier ECAP step only** | `115282309275` |
+
+The lane gate remains in the final required set. Foreman must author the accurate PR-2072 lane control and rerun the current required gates; IAA must not begin until those controls pass. The separate watchdog failure `115282300951` is not an ECAP-required control and is not counted as PASS or as an ECAP finding.
+
+Current changed paths: **13**, matching the PR file list and scope declaration:
+
+1. `.admin/prs/pr-2072.json`
+2. `.agent-admin/assurance/iaa-wave-record-pr-2072-setup-repair-20261009.md`
+3. `.agent-admin/gates/gate-results-pr-2072-20261009.json`
+4. `.agent-admin/improvements/pr-2072-setup-repair-20261009.md`
+5. `.agent-admin/prehandover/proof-pr-2072-setup-repair-20261009.md`
+6. `.agent-admin/prs/pr-2072/wave-current-tasks.md`
+7. `.agent-admin/rca/ROOT_CAUSE_CORRECTIVE_ACTION_ASSESSMENT-pr-2072.md`
+8. `.agent-admin/scope-declarations/pr-2072.md`
+9. `.agent-workspace/execution-ceremony-admin-agent/bundles/PREHANDOVER-pr-2072-setup-repair-20261009.md`
+10. `.agent-workspace/execution-ceremony-admin-agent/bundles/session-pr-2072-setup-repair-20261009.md`
+11. `.github/copilot-setup-steps.yml`
+12. `.github/workflows/copilot-setup-steps.yml`
+13. `.github/workflows/maturion-bot-writer.yml`
+
+### Reconciliation matrix
+
+| Row | Result | Evidence / qualification |
+|---|---|---|
+| R01 — Session ID | N/A | No ECAP session ID supplied; none invented. |
+| R02 — IAA token | N/A | No final token issued. |
+| R03 — Issue | PASS | #2073 matches PR manifest and per-PR scope. |
+| R04 — PR | PASS | #2072 matches PR and target artifacts. |
+| R05 — Wave | PASS | Existing `pr-2072-setup-repair` identity retained. |
+| R06 — Branch | PASS | PR head is `codex/clarify-copilot-setup-authority-20261008`; wrapper checkout is not the target-branch truth anchor. |
+| R07 — Changed paths | PASS | Current target diff is 13 paths; the former 11-path list is labeled as the earlier snapshot. |
+| R08 — PREHANDOVER/session consistency | PASS | Publish this dated disposition to both approved paths; earlier staged wording remains historical. |
+| R09 — Token/IAA reference | N/A | No final token or IAA session reference exists. |
+| R10 — Tracker/wave record | PASS, chronology-qualified | Existing pending entries predate this acceptance. Foreman owns the subsequent active lane-control/tracker update. |
+| R11 — Scope/diff | PASS | Current scope’s 13 paths match the PR file list. |
+| R12 — Committed paths | PASS for existing publication | Both approved paths exist at current target head; republish the addendum at those paths and recalculate hashes. |
+| R13 — Canon inventory | N/A | No changed path is a canon file; 217 inventory hashes resolved and matched in the inspected checkout. |
+| R14 — PUBLIC_API ripple | N/A | No changed path is a CANON_INVENTORY `PUBLIC_API` file. |
+| R15 — Status coherence | PASS with dated addendum | Earlier staged status is historical; current status is `ADMIN_VALIDATED` for this stage only. |
+| R16 — Counts | PASS | Current scope and PR both contain 13 paths. |
+| R17 — IAA session reference | N/A | No final IAA session exists. |
+| R18 — Renumber/rebase refresh | N/A | No session/wave/PR/branch renumber or conflict-resolution rebase occurred. |
+
+### AAP scan — required rows
+
+| AAP | Result | Basis |
+|---|---|---|
+| AAP-01 | N/A | No IAA token issued. |
+| AAP-02 | N/A | No version/canon edits in scope. |
+| AAP-03 | PASS | Both approved output paths are committed on the target head. |
+| AAP-04 | PASS | Current scope count matches the 13-file PR diff. |
+| AAP-05 | PASS | Existing target publication hashes are recorded above; recalculate after this append. |
+| AAP-06 | N/A | No IAA session/token reference exists. |
+| AAP-07 | PASS | Current count is 13; the 11-path count is explicitly historical. |
+| AAP-08 | N/A | No PUBLIC_API files changed. |
+| AAP-09 | PASS with dated addendum | The prior staged state is preserved and distinguished from this current disposition. |
+| AAP-15 | PASS | Current six-control inventory is named above. |
+| AAP-16 | PASS | Current lane failure is explicit; no gate is asserted PASS provisionally. |
+
+**Earlier-stage result:** applicable ECAP admin checks and reconciliation complete; no applicable AAP hit. Final-stage controls remain deferred, not passed.
+
+**Still not established or authorized:** final IAA invocation/verdict/token; the deferred pre-IAA lane gate; final merge-gate parity; final handover; merge. No readiness or merge claim is made.

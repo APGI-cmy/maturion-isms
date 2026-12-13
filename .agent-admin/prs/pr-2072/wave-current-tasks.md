@@ -18,7 +18,8 @@ AUTHOR: APGI-cmy via authorized Codex proxy
 - [x] Actual changed-setup run succeeded: https://github.com/APGI-cmy/maturion-isms/actions/runs/37775683802/job/113305806192
 - [x] Foreman task-source QP PASS, attributed to https://github.com/APGI-cmy/maturion-isms/pull/2074#issuecomment-6059955248.
 - [x] Foreman pre-ECAP assessment of publication6e40d595 and named-check mapping; comment6143910595. Final parity is not established.
-- [ ] Accepted ECAP administrative compilation and reconciliation.
+- [x] Earlier administrative step only, per the ECAP return in comment 6145740588.
+- [ ] Current scope, control and final administrative parity after the gate source change.
 - [x] IAA-owned canonical T4 applicability/chronology preparation returned in comment6144470941 and published verbatim; final assurance remains pending.
 - [ ] Valid independent final IAA PASS/token.
 - [ ] Final no-write source/evidence/current-head check coherence and human merge decision.
@@ -132,3 +133,28 @@ acceptance, Foreman judgment, IAA result, new appointment, reset or session ID.
 The actual producer scope owner is the authorized Codex proxy; a separate
 mandatory Foreman-owned personal declaration was not supplied in this return.
 Foreman must verify/correct that ownership/path mapping before final handback.
+
+
+## Administrative checkpoint and narrow lane correction - 2026-12-13
+
+APPROVAL_SCOPE: https://github.com/APGI-cmy/maturion-isms/issues/2073#issuecomment-6145957520
+ECAP_RETURN: https://github.com/APGI-cmy/maturion-isms/pull/2074#issuecomment-6145740588
+ASSESSED_HEAD: 48e52964551dfa8160668ed1292b4b3d8072568c
+ECAP_ACTUAL_DISPOSITION: ADMIN_VALIDATED for the earlier stage only
+PRIOR_LANE_JOB: 115282309275 failed and remains recorded
+CURRENT_PATH_COUNT: 16
+NEXT_OWNER: Foreman under the existing appointment
+CURRENT_GATE_SOURCE_QP: PENDING
+CURRENT_CI: PENDING
+FINAL_IAA_TOKEN: NOT_ISSUED
+FINAL_PARITY: BLOCKED
+HANDOVER_ALLOWED: no
+
+- [x] Append both unchanged role addenda and preserve the returned false-state control.
+- [x] Exercise the bounded predicate locally against positive and negative cases.
+- [ ] Foreman to verify affected source QP, applicable scope and pre-brief coverage and current CI.
+- [ ] Only after the preceding checks, obtain the separate Foreman submission decision and independent IAA review.
+- [ ] Reconcile final ECAP parity and source identity before requesting any merge decision.
+
+Previous entries describe earlier heads. The unchanged setup validation remains at its original scope.
+Neither that result nor the dated checkpoint grants acceptance of the new gate source.

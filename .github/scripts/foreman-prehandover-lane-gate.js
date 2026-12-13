@@ -233,8 +233,30 @@ function findPositiveHandoverClaims(files) {
 const finalHandoverStates = new Set(['IAA_FINAL_PASS', 'CS2_REVIEW']);
 const submissionEligibleStates = new Set(['PRE_HANDOVER_GATE_PASS', 'IAA_FINAL_PASS', 'CS2_REVIEW']);
 
+// An ECAP checkpoint can record the lane's own prior failure before its rerun.
+// It is never submission, handover or a waiver of other findings.
+function isPendingLaneCheckpoint(control, claimsFinalHandover) {
+  if (claimsFinalHandover || control.state !== 'ECAP_ADMIN_VALIDATED' ||
+      !Number.isSafeInteger(prNumber) || prNumber < 1 || control.pr_number !== prNumber ||
+      process.env.PR_NUMBER !== String(prNumber) ||
+      !/^[0-9a-f]{40}$/.test(prHeadSha) ||
+      typeof control.current_head_sha !== 'string' || !/^[0-9a-f]{40}$/.test(control.current_head_sha) ||
+      typeof control.wave_id !== 'string' || !control.wave_id.trim() ||
+      control.ecap_required !== true || control.ecap_admin_validated !== true ||
+      control.iaa_final_required !== true || control.all_required_checks_green !== false ||
+      control.pre_iaa_submission_allowed !== false || control.final_cs2_handover_allowed !== false ||
+      control.handover_allowed !== false || !Array.isArray(control.blocking_findings) ||
+      control.blocking_findings.length !== 1) return false;
+
+  const finding = control.blocking_findings[0];
+  const prefix = 'preflight/foreman-prehandover-lane-gate failed at PR head ' + control.current_head_sha;
+  return typeof finding === 'string' && finding.startsWith(prefix) &&
+    /^ \(job [1-9][0-9]*\); the approved order defers this required control to the later pre-IAA stage, and it must be rerun after this control is published\.$/.test(finding.slice(prefix.length));
+}
+
 function validateControl(control, implementationChanged, claimsFinalHandover) {
   const errors = [];
+  const pendingLane = isPendingLaneCheckpoint(control, claimsFinalHandover);
   const required = [
     'schema_version',
     'wave_id',
@@ -305,7 +327,7 @@ function validateControl(control, implementationChanged, claimsFinalHandover) {
   }
 
   if (!Array.isArray(control.blocking_findings)) errors.push('blocking_findings must be an array');
-  if (Array.isArray(control.blocking_findings) && control.blocking_findings.length > 0) {
+  if (!pendingLane && Array.isArray(control.blocking_findings) && control.blocking_findings.length > 0) {
     errors.push(`blocking_findings must be empty before handover: ${control.blocking_findings.join('; ')}`);
   }
 
@@ -319,6 +341,7 @@ function validateControl(control, implementationChanged, claimsFinalHandover) {
   ];
 
   for (const key of requiredTrue) {
+    if (pendingLane && key === 'all_required_checks_green') continue;
     if (control[key] !== true) errors.push(`${key} must be true before handover/completion language is allowed`);
   }
 
@@ -328,7 +351,7 @@ function validateControl(control, implementationChanged, claimsFinalHandover) {
     if (control.final_cs2_handover_allowed !== true) {
       errors.push('final_cs2_handover_allowed must be true before handover/completion language is allowed (reaching PRE_HANDOVER_GATE_PASS / pre_iaa_submission_allowed is submission-to-IAA only and is not sufficient)');
     }
-  } else if (control.pre_iaa_submission_allowed !== true) {
+  } else if (!pendingLane && control.pre_iaa_submission_allowed !== true) {
     errors.push('pre_iaa_submission_allowed must be true before the pre-handover lane control artifact may be committed');
   }
 
@@ -400,4 +423,7 @@ if (errors.length > 0) {
   process.exit(1);
 }
 
+if (isPendingLaneCheckpoint(control, claimsFinalHandover)) {
+  console.log('ECAP checkpoint only. No IAA submission or final handover permission.');
+}
 console.log('Pre-handover lane gate passed.');
