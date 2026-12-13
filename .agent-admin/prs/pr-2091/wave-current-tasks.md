@@ -5,7 +5,7 @@
 - Authorised planning starting head: `fe50b802f7d454d8842b4be8f659f1dfd0061415`
 - Task-record submission binding: `CURRENT_HEAD` at independent pre-brief invocation.
 - Authority: Maturion adjudication under Johan's explicit approval as supplied in the task; planning and independent pre-brief only.
-- Status: PLANNING; no appointment, dispatch, construction, final assurance, activation, merge or release authorised here.
+- Status: HALTED at Foreman preflight because FAIL-ONLY-ONCE.md has inconsistent active version metadata: its header, index and history say 4.9.0, while its preflight attestation template and footer say 4.4.0; no appointment, dispatch, construction, final assurance, activation, merge or release is authorised here.
 - Scope declaration: `.agent-admin/scope-declarations/pr-2091.md`
 
 ## Foreman preflight and session evidence
@@ -18,8 +18,8 @@ The attached authoring branch and starting head were verified. PR #2089 remained
 
 | ID | Task | Prospective owner | Status |
 |---|---|---|---|
-| P2091-01 | Commit this PR-scoped task list before IAA invocation. | Foreman | In progress |
-| P2091-02 | Independently classify tasks and provide canonical `IAA_PREFLIGHT_BRIEF` under `## PRE-BRIEF` in the matching IAA wave record; bind PR, work item and submitted head. | independent-assurance-agent | Pending |
+| P2091-01 | Commit this PR-scoped task list before IAA invocation. | Foreman | Complete (clarification committed in `ee6b75242619aa76f3d69ddb6cc281f52090d279`) |
+| P2091-02 | Independently classify tasks and provide canonical `IAA_PREFLIGHT_BRIEF` under `## PRE-BRIEF` in the matching IAA wave record; bind PR, work item and submitted head. | independent-assurance-agent | Blocked — Foreman preflight HALT; resolve the FAIL-ONLY-ONCE active version-metadata inconsistency before invocation |
 | P2091-03 | Complete separate ordered pre-build controls, secure necessary authorisation, and appoint and dispatch appropriate builders only after the committed pre-brief. | Foreman / CS2 | Blocked; not authorised in this planning session |
 | P2091-04 | Obtain and verify frozen offline QA inputs, add D7/D8 tests and demonstrate actual failing evidence before construction; preserve original negative tests. | Prospective qa-builder, subject to appointment | Pending |
 | P2091-05 | Reconcile D1–D6 and D7/D8 as needed within the controls below; retain immutable input provenance and preserve G1-R and G1-N records. | Prospective implementation builder, subject to appointment | Pending |
