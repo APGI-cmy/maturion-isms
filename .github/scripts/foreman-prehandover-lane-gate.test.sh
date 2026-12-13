@@ -296,7 +296,26 @@ fs.mkdirSync(path.dirname(path.join(history,file)),{recursive:true});
 fs.writeFileSync(path.join(history,file),'{}');
 git('add','-f',file);
 git('commit','--quiet','-m','publish control');
+git('commit','--quiet','--allow-empty','-m','unrelated last commit');
 const current = git('rev-parse','HEAD');
+// Exercise the exact shipped gate before constructing any synthetic source pin.
+// No previous checkpoint or short changed-file hint may hide a removed control.
+for (const [name, base, changed] of [
+  ['missing control and unresolved range', 'b'.repeat(40), ''],
+  ['missing control and truncated list', head, '.github/scripts/foreman-prehandover-lane-gate.js'],
+  ['missing control with full range', head, ''],
+]) {
+  const cwd = fs.mkdtempSync(path.join(root, 'absent-'));
+  const r = spawnSync(process.execPath, [gate], {cwd, encoding:'utf8', env:{
+    ...process.env, GIT_DIR:path.join(history,'.git'), GIT_WORK_TREE:cwd,
+    PR_NUMBER:'2072', GITHUB_REPOSITORY:'APGI-cmy/maturion-isms', GITHUB_EVENT_NAME:'pull_request',
+    PR_BASE_SHA:base, PR_HEAD_SHA:current, CHANGED_FILES:changed,
+  }});
+  assert.equal(r.status,1,name + ': ' + r.stdout + r.stderr);
+  assert.match(r.stderr,/checkpoint requires readable claim evidence|Missing .agent-admin/);
+  assert.ok(fs.existsSync(path.join(cwd,'.agent-admin/control/cs2-trigger.json')));
+}
+console.log('Exact missing-control checks passed: 3');
 const subject = path.join(root,'fixture-gate.js');
 const historical = '48e52964551dfa8160668ed1292b4b3d8072568c';
 const source = fs.readFileSync(gate,'utf8');

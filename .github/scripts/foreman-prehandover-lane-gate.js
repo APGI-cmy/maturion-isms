@@ -401,26 +401,26 @@ function validateControl(control, implementationChanged, claimsFinalHandover) {
   return errors;
 }
 
-let changedFiles = getChangedFiles();
-// Inspect the full diff before an inapplicable result can be returned. Keep the
-// ordinary path unchanged, including for unrelated PRs inheriting an old control.
-if (prNumber === priorFailure.pr && fs.existsSync(controlPath)) {
-  const candidate = readJson(controlPath);
-  if (!candidate) process.exit(1);
-  if (candidate.state === 'ECAP_ADMIN_VALIDATED') {
-    try {
-      const paths = checkpointPaths();
-      changedFiles = [...new Set([...paths, ...changedFiles])];
-      for (const file of changedFiles.filter((f) => laneIntentPattern.test(f) || handoverLanguageScanPattern.test(f))) {
-        if (!fs.lstatSync(path.join(repoRoot, file)).isFile()) throw new Error('claim path is not a regular file');
-      }
-    } catch (error) {
-      const reason = 'checkpoint requires readable claim evidence and a complete PR diff: ' + error.message;
-      emitCs2Trigger(reason);
-      fail('Pre-handover lane gate failed: ' + reason);
-      process.exit(1);
+// On the bound PR the comparison and control are mandatory before even deciding
+// applicability. Missing records cannot turn a protected check into a no-op.
+let changedFiles;
+if (prNumber === priorFailure.pr) {
+  try {
+    const paths = checkpointPaths();
+    // Extra paths can demand more inspection, never replace the complete range.
+    const extras = process.env.CHANGED_FILES ? getChangedFiles() : [];
+    changedFiles = [...new Set([...paths, ...extras])];
+    for (const file of changedFiles.filter((f) => laneIntentPattern.test(f) || handoverLanguageScanPattern.test(f))) {
+      if (!fs.lstatSync(path.join(repoRoot, file)).isFile()) throw new Error('claim path is not a regular file');
     }
+  } catch (error) {
+    const reason = 'checkpoint requires readable claim evidence and a complete PR diff: ' + error.message;
+    emitCs2Trigger(reason);
+    fail('Pre-handover lane gate failed: ' + reason);
+    process.exit(1);
   }
+} else {
+  changedFiles = getChangedFiles();
 }
 const { hits: handoverHits, unreadable } = findPositiveHandoverClaims(changedFiles);
 const laneIntentFiles = changedFiles.filter((file) => laneIntentPattern.test(file));

@@ -175,3 +175,16 @@ network credential, change to workflow permissions or general exception.
 
 Prior setup evidence is unchanged. The old addendum and control are historical
 inputs only. No final IAA token or handover permission is asserted.
+
+## 13 December 2026 - missing control before applicability
+
+Foreman returned a second STOP_AND_FIX on a8130efb969cbae69a14b202b1552a0c555e6c55.
+See https://github.com/APGI-cmy/maturion-isms/pull/2074#issuecomment-7676983081.
+
+- [x] Reproduce the missing control with a truncated list and an unresolved range.
+- [x] Require the full comparison for PR 2072 before deciding applicability.
+- [x] Exercise the unmodified gate with the missing control in three cases.
+- [ ] Refresh affected QP and independent pre-brief coverage, ECAP and applicable checks.
+- [ ] Await a separate Foreman decision before the next stage.
+
+Existing historical evidence is preserved. No submission or handover authority.

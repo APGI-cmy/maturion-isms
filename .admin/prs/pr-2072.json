@@ -88,8 +88,8 @@
       ".agent-workspace/execution-ceremony-admin-agent/bundles/session-pr-2072-setup-repair-20261009.md": "69d3dded5ad526dcb956430f4cbf7472001ac489bc5116c7f0b810a73471320f"
     },
     "gate_source_sha256": {
-      ".github/scripts/foreman-prehandover-lane-gate.js": "96847122ab8e8acd6907b378b2ee28c0eb54ad4cb14dc0d8a3416983bb4a2eee",
-      ".github/scripts/foreman-prehandover-lane-gate.test.sh": "79536cb1e79481c98368877e3172254f76a5e56d40a0e7ecee2448e4b34fceca"
+      ".github/scripts/foreman-prehandover-lane-gate.js": "b9f5481f53dc04306a5890b7b379196a91dadb4442240f21cb81fccf13fa06b5",
+      ".github/scripts/foreman-prehandover-lane-gate.test.sh": "4171f880fa35e8fcdfac9bec0252b3604d03332985abc8fd6cc5a2e72d173edd"
     },
     "current_gate_qp": "PENDING",
     "final_iaa": "NOT_INVOKED",
@@ -104,6 +104,10 @@
       "head_sha": "48e52964551dfa8160668ed1292b4b3d8072568c",
       "foreman_binding": "https://github.com/APGI-cmy/maturion-isms/pull/2074#issuecomment-7676790821"
     },
-    "rejected_checkpoint": "b7993bfbc088530b72d187b94b0d7f9701885acf"
+    "rejected_checkpoint": "b7993bfbc088530b72d187b94b0d7f9701885acf",
+    "second_stop": {
+      "head": "a8130efb969cbae69a14b202b1552a0c555e6c55",
+      "source": "https://github.com/APGI-cmy/maturion-isms/pull/2074#issuecomment-7676983081"
+    }
   }
 }
