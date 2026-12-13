@@ -158,3 +158,20 @@ HANDOVER_ALLOWED: no
 
 Previous entries describe earlier heads. The unchanged setup validation remains at its original scope.
 Neither that result nor the dated checkpoint grants acceptance of the new gate source.
+
+## 13 December 2026 - response to Foreman on the published checkpoint
+
+Foreman returned STOP_AND_FIX on b7993bfbc088530b72d187b94b0d7f9701885acf.
+See https://github.com/APGI-cmy/maturion-isms/pull/2074#issuecomment-7676790821.
+The author independently checked the historical failed run and job via GitHub.
+The exception is confined to that repository, PR, wave, source and job. The
+entire Git comparison and readable evidence are required. No live query,
+network credential, change to workflow permissions or general exception.
+
+- [x] Reproduce acceptance of an unbound job and unreadable evidence locally.
+- [x] Narrow the intermediate checkpoint and run the updated local regression suite.
+- [ ] Refresh affected QP, independent pre-brief coverage, ECAP and applicable checks.
+- [ ] Require a separate Foreman decision before any subsequent stage.
+
+Prior setup evidence is unchanged. The old addendum and control are historical
+inputs only. No final IAA token or handover permission is asserted.

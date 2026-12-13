@@ -88,10 +88,22 @@
       ".agent-workspace/execution-ceremony-admin-agent/bundles/session-pr-2072-setup-repair-20261009.md": "69d3dded5ad526dcb956430f4cbf7472001ac489bc5116c7f0b810a73471320f"
     },
     "gate_source_sha256": {
-      ".github/scripts/foreman-prehandover-lane-gate.js": "648508dbad27ceffa2f58e4a05fe2189ca0416b851ce3510e9c4c5b2e415617d",
-      ".github/scripts/foreman-prehandover-lane-gate.test.sh": "0ef9fcaa6808524092d8e65697c2aa05d491b6bb4a256efd645159dd74e6d704"
+      ".github/scripts/foreman-prehandover-lane-gate.js": "96847122ab8e8acd6907b378b2ee28c0eb54ad4cb14dc0d8a3416983bb4a2eee",
+      ".github/scripts/foreman-prehandover-lane-gate.test.sh": "79536cb1e79481c98368877e3172254f76a5e56d40a0e7ecee2448e4b34fceca"
     },
     "current_gate_qp": "PENDING",
-    "final_iaa": "NOT_INVOKED"
+    "final_iaa": "NOT_INVOKED",
+    "prior_failure_evidence": {
+      "run_url": "https://github.com/APGI-cmy/maturion-isms/actions/runs/38393346052/job/115282309275",
+      "workflow": ".github/workflows/foreman-prehandover-lane-gate.yml",
+      "attempt": 1,
+      "event": "pull_request",
+      "pr": 2072,
+      "conclusion": "failure",
+      "wave_id": "pr-2072-setup-repair",
+      "head_sha": "48e52964551dfa8160668ed1292b4b3d8072568c",
+      "foreman_binding": "https://github.com/APGI-cmy/maturion-isms/pull/2074#issuecomment-7676790821"
+    },
+    "rejected_checkpoint": "b7993bfbc088530b72d187b94b0d7f9701885acf"
   }
 }

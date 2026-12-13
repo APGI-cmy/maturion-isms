@@ -217,6 +217,7 @@ function bodyHasPositiveHandoverClaim(body) {
 }
 
 function findPositiveHandoverClaims(files) {
+  const unreadable = [];
   const candidates = files.filter((file) => handoverLanguageScanPattern.test(file));
   const hits = [];
   for (const file of candidates) {
@@ -224,10 +225,11 @@ function findPositiveHandoverClaims(files) {
       const body = fs.readFileSync(path.join(repoRoot, file), 'utf8');
       if (bodyHasPositiveHandoverClaim(body)) hits.push(file);
     } catch (error) {
+      unreadable.push(file);
       warn(`Could not inspect ${file}: ${error.message}`);
     }
   }
-  return hits;
+  return { hits, unreadable };
 }
 
 const finalHandoverStates = new Set(['IAA_FINAL_PASS', 'CS2_REVIEW']);
@@ -235,8 +237,36 @@ const submissionEligibleStates = new Set(['PRE_HANDOVER_GATE_PASS', 'IAA_FINAL_P
 
 // An ECAP checkpoint can record the lane's own prior failure before its rerun.
 // It is never submission, handover or a waiver of other findings.
+// Single exception from the independently verified ECAP return. See
+// https://github.com/APGI-cmy/maturion-isms/actions/runs/38393346052/job/115282309275
+// https://github.com/APGI-cmy/maturion-isms/pull/2074#issuecomment-6145740588
+// Closed list, not a syntax check or a general authorisation for future failures.
+const priorFailure = Object.freeze({
+  repository: 'APGI-cmy/maturion-isms', pr: 2072, wave: 'pr-2072-setup-repair',
+  sha: '48e52964551dfa8160668ed1292b4b3d8072568c', job: '115282309275',
+});
+
+function checkpointPaths() {
+  if (!/^[a-f0-9]{40}$/.test(prBaseSha) ||
+      !/^[a-f0-9]{40}$/.test(process.env.PR_HEAD_SHA || '') ||
+      runGit(['rev-parse', '--verify', 'HEAD']) !== prHeadSha) {
+    throw new Error('checkpoint requires resolved PR base and checked-out head');
+  }
+  // A supplied list or a last-commit fallback must not hide earlier claim files.
+  const diff = execFileSync('git', ['diff', '--no-renames', '--name-only', '-z',
+    prBaseSha + '...' + prHeadSha, '--'], {cwd:repoRoot, encoding:'utf8'});
+  const paths = diff.split('\0').filter(Boolean);
+  if (!paths.includes('.agent-admin/control/handover-allowed.json')) {
+    throw new Error('checkpoint control absent from full PR diff');
+  }
+  return paths;
+}
+
 function isPendingLaneCheckpoint(control, claimsFinalHandover) {
-  if (claimsFinalHandover || control.state !== 'ECAP_ADMIN_VALIDATED' ||
+  if (prNumber !== priorFailure.pr || control.wave_id !== priorFailure.wave ||
+      control.current_head_sha !== priorFailure.sha ||
+      process.env.GITHUB_REPOSITORY !== priorFailure.repository || eventName !== 'pull_request' ||
+      claimsFinalHandover || control.state !== 'ECAP_ADMIN_VALIDATED' ||
       !Number.isSafeInteger(prNumber) || prNumber < 1 || control.pr_number !== prNumber ||
       process.env.PR_NUMBER !== String(prNumber) ||
       !/^[0-9a-f]{40}$/.test(prHeadSha) ||
@@ -250,8 +280,8 @@ function isPendingLaneCheckpoint(control, claimsFinalHandover) {
 
   const finding = control.blocking_findings[0];
   const prefix = 'preflight/foreman-prehandover-lane-gate failed at PR head ' + control.current_head_sha;
-  return typeof finding === 'string' && finding.startsWith(prefix) &&
-    /^ \(job [1-9][0-9]*\); the approved order defers this required control to the later pre-IAA stage, and it must be rerun after this control is published\.$/.test(finding.slice(prefix.length));
+  return finding === prefix + ' (job ' + priorFailure.job +
+    '); the approved order defers this required control to the later pre-IAA stage, and it must be rerun after this control is published.';
 }
 
 function validateControl(control, implementationChanged, claimsFinalHandover) {
@@ -371,8 +401,28 @@ function validateControl(control, implementationChanged, claimsFinalHandover) {
   return errors;
 }
 
-const changedFiles = getChangedFiles();
-const handoverHits = findPositiveHandoverClaims(changedFiles);
+let changedFiles = getChangedFiles();
+// Inspect the full diff before an inapplicable result can be returned. Keep the
+// ordinary path unchanged, including for unrelated PRs inheriting an old control.
+if (prNumber === priorFailure.pr && fs.existsSync(controlPath)) {
+  const candidate = readJson(controlPath);
+  if (!candidate) process.exit(1);
+  if (candidate.state === 'ECAP_ADMIN_VALIDATED') {
+    try {
+      const paths = checkpointPaths();
+      changedFiles = [...new Set([...paths, ...changedFiles])];
+      for (const file of changedFiles.filter((f) => laneIntentPattern.test(f) || handoverLanguageScanPattern.test(f))) {
+        if (!fs.lstatSync(path.join(repoRoot, file)).isFile()) throw new Error('claim path is not a regular file');
+      }
+    } catch (error) {
+      const reason = 'checkpoint requires readable claim evidence and a complete PR diff: ' + error.message;
+      emitCs2Trigger(reason);
+      fail('Pre-handover lane gate failed: ' + reason);
+      process.exit(1);
+    }
+  }
+}
+const { hits: handoverHits, unreadable } = findPositiveHandoverClaims(changedFiles);
 const laneIntentFiles = changedFiles.filter((file) => laneIntentPattern.test(file));
 const implementationFiles = changedFiles.filter((file) => implementationPathPattern.test(file) || implementationTestPattern.test(file));
 
@@ -412,6 +462,9 @@ if (!control) process.exit(process.exitCode || 1);
 
 const claimsFinalHandover = handoverHits.length > 0;
 const errors = validateControl(control, implementationChanged, claimsFinalHandover);
+if (unreadable.length && isPendingLaneCheckpoint(control, claimsFinalHandover)) {
+  errors.push('ECAP checkpoint requires readable claim evidence for every listed claim file');
+}
 
 if (errors.length > 0) {
   emitCs2Trigger(errors.join('; '));
