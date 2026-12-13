@@ -109,5 +109,15 @@
       "head": "a8130efb969cbae69a14b202b1552a0c555e6c55",
       "source": "https://github.com/APGI-cmy/maturion-isms/pull/2074#issuecomment-7676983081"
     }
+  },
+  "iaa_preparation_amendment_1": {
+    "owner": "independent-assurance-agent",
+    "returned_payload": "https://github.com/APGI-cmy/maturion-isms/pull/2074#issuecomment-7677326535",
+    "reviewed_head": "6670fd01568245fe620f2e1de4ffe4747a897477",
+    "payload_sha256": "ccdb8791b8cdccc04b48753917f13a34f78e6ea01eca5c72851dfbc061ef3c42",
+    "payload_bytes": 3979,
+    "path": ".agent-admin/assurance/iaa-wave-record-pr-2072-setup-repair-20261009.md",
+    "published_sha256": "0ec7cb0bfcedace94112efe72f72660389e8c4d3664f4211a766e7e5b54d3f26",
+    "purpose": "Prospective affected review only. Preserve the original chronology, unresolved provenance and blocked handover."
   }
 }
