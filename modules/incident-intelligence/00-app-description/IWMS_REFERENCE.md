@@ -2,6 +2,8 @@
 
 **Authoritative application description** · [Version 0.28](../../../docs/governance/IWMS_APP_DESCRIPTION.md) · Approved by Johan Ras on 1 January 2027.
 
+**Historical status.** The second sentence of line 1751 predates the completed written review and approval. See the [dated decision and clarification](../../../.agent-admin/evidence/app-description-checklist/IWMS-20270101.md#owner-decision). All escalation and operational safeguards remain in force.
+
 IWMS is a product within [Incident Intelligence](../module.manifest.json). It covers Incidents, Dispatching, Real-time Situational Awareness, and Intelligence and Investigations. The [existing ISMS overview](app-description.md) remains the wider context. This reference assigns no other product to IWMS and creates no second application description.
 
 ## Verify the approved edition
